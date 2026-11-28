@@ -322,4 +322,6 @@
     <string name="kuma3_crash_none">No crash saved</string>
     <string name="kuma3_crash_share_failed">Could not share the crash log</string>
     <string name="kuma3_crash_log_entry">Crash log</string>
+    <string name="kuma3_rwkv_log_title">RWKV could not load</string>
+    <string name="kuma3_rwkv_log_message">Reviews use the standard order for now. An RWKV log was saved: copy it or share it with whoever helps you with kuma3, so it can be fixed.</string>
 </resources>

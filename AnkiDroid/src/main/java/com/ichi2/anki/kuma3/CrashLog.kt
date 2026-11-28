@@ -21,6 +21,7 @@ import androidx.core.content.pm.PackageInfoCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.ichi2.anki.R
+import com.ichi2.anki.RwkvOffline
 import com.ichi2.anki.common.time.TimeManager
 import com.ichi2.anki.common.utils.android.showThemedToast
 import java.io.ByteArrayOutputStream
@@ -41,6 +42,12 @@ object CrashLog {
     private const val SHARE_AS_FILE_OVER = 100_000
     private const val MAX_TRACE = 200_000
     private const val MAX_COPY = 100_000
+
+    /** Marks an RWKV log (RWKV gave up loading) in place of a crash: its own dialog title. */
+    private const val RWKV_KIND = "Kind: RWKV could not load\n"
+
+    /** The same RWKV failure is saved (and shown) at most once in this long. */
+    private const val RWKV_REPEAT_MS = 24 * 60 * 60 * 1000L
 
     /** The DeckPicker that last asked [showIfUnseen]: told when the exit-reason scan writes a file. */
     @Volatile private var deckPicker: WeakReference<Activity>? = null
@@ -113,6 +120,35 @@ object CrashLog {
         if (Build.VERSION.SDK_INT >= 30) {
             Thread { readExitReasons(app) }.start()
         }
+        RwkvOffline.onLoadFailed = ::rwkvLoadFailed
+    }
+
+    /**
+     * RWKV gave up loading: an RWKV log (reason, settings, memory, the app's logcat) in the crash
+     * file's place, shown on the deck list. Not again for the same first reason line within a day
+     * (a phone whose RWKV always fails would get the dialog at every start).
+     */
+    private fun rwkvLoadFailed(
+        context: Context,
+        reason: String,
+    ) {
+        val app = context.applicationContext ?: context
+        val line = "Reason: " + reason.lineSequence().first() + "\n"
+        val last = latest(app)
+        if (last != null && TimeManager.time.intTimeMS() - last.lastModified() < RWKV_REPEAT_MS) {
+            val old = last.readText()
+            if (old.contains(RWKV_KIND) && old.contains(line)) return
+        }
+        write(app, header(app) + RWKV_KIND + "Reason: $reason\n\n--- logcat ---\n${logcat()}")
+        showOnDeckPicker()
+    }
+
+    /** A new file was written while the app runs: the deck list shows it if it is in front. */
+    private fun showOnDeckPicker() {
+        Handler(Looper.getMainLooper()).post {
+            val a = deckPicker?.get() ?: return@post
+            if ((a as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) == true) showIfUnseen(a)
+        }
     }
 
     @RequiresApi(30)
@@ -162,12 +198,7 @@ object CrashLog {
             }
             val newest = reasons.maxOfOrNull { it.timestamp } ?: 0L
             prefs.edit { putLong(PREF_EXIT_SEEN, maxOf(newest, seen, 0L)) }
-            if (wrote) {
-                Handler(Looper.getMainLooper()).post {
-                    val a = deckPicker?.get() ?: return@post
-                    if ((a as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) == true) showIfUnseen(a)
-                }
-            }
+            if (wrote) showOnDeckPicker()
         } catch (_: Throwable) {
         }
     }
@@ -192,10 +223,11 @@ object CrashLog {
         }
         val text = f.readText()
         val mtime = f.lastModified()
+        val rwkv = text.contains(RWKV_KIND)
         AlertDialog
             .Builder(activity)
-            .setTitle(R.string.kuma3_crash_title)
-            .setMessage(R.string.kuma3_crash_message)
+            .setTitle(if (rwkv) R.string.kuma3_rwkv_log_title else R.string.kuma3_crash_title)
+            .setMessage(if (rwkv) R.string.kuma3_rwkv_log_message else R.string.kuma3_crash_message)
             .setPositiveButton(R.string.kuma3_crash_copy) { _, _ ->
                 try {
                     val cm = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager

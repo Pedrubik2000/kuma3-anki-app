@@ -330,4 +330,6 @@
     <string name="kuma3_crash_none">No hay ningún fallo guardado</string>
     <string name="kuma3_crash_share_failed">No se pudo compartir el registro</string>
     <string name="kuma3_crash_log_entry">Registro de fallos</string>
+    <string name="kuma3_rwkv_log_title">RWKV no pudo cargar</string>
+    <string name="kuma3_rwkv_log_message">Por ahora los repasos usan el orden estándar. Se guardó un registro de RWKV: cópialo o compártelo con quien te ayude con kuma3 para que se pueda corregir.</string>
 </resources>

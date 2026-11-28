@@ -4,6 +4,7 @@ package com.ichi2.anki
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.app.Notification
 import android.content.Context
 import android.content.pm.PackageManager
@@ -11,6 +12,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.util.Log
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -124,6 +126,40 @@ object RwkvOffline {
     val ready: SharedFlow<Unit> = readyFlow
 
     /**
+     * Told when RWKV gives up loading, with the reason, settings and memory: the app module's
+     * crash log (which this module cannot see) saves an RWKV log the user can copy or share.
+     */
+    @Volatile
+    var onLoadFailed: ((Context, String) -> Unit)? = null
+
+    /** RWKV gave up loading: the standard order applies until the next prepare. */
+    private fun loadFailed(
+        context: Context,
+        reason: String,
+    ) {
+        Timber.w("RWKV gave up loading: %s", reason)
+        val report = onLoadFailed ?: return
+        // off the collection queue: the log reads logcat (up to 1.5 s)
+        scope.launch {
+            try {
+                report(context, reason + "\n" + describe(context))
+            } catch (e: Exception) {
+                Timber.w(e, "RWKV log not saved")
+            }
+        }
+    }
+
+    /** The RWKV settings and the memory left, for the log. */
+    private fun describe(context: Context): String {
+        val memory = ActivityManager.MemoryInfo()
+        (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(memory)
+        val heap = Runtime.getRuntime()
+        return "Model: ${size(context).key}, one model ${singleModel(context)}, precision ${statePrecision(context).ifEmpty { "int8" }}\n" +
+            "Memory: ${memory.availMem shr 20} MB free of ${memory.totalMem shr 20} MB (low ${memory.lowMemory}); " +
+            "app heap ${(heap.totalMemory() - heap.freeMemory()) shr 20} of ${heap.maxMemory() shr 20} MB"
+    }
+
+    /**
      * Queues [prepare] behind the open of the collection: whoever opened it (often the main
      * thread, e.g. BootService) doesn't wait for the backend's read of the review history, seconds
      * on a big collection (4M reviews: ~7 s on a Pixel 8a). It waits for the deck list's first
@@ -158,6 +194,7 @@ object RwkvOffline {
     ) {
         try {
             val started = SystemClock.elapsedRealtime()
+            Timber.i("RWKV prepare: %s", describe(context))
             val size = size(context)
             val twoHead = installModel(context, size.twoHead)
             val instant = installModel(context, size.instant)
@@ -180,6 +217,7 @@ object RwkvOffline {
         } catch (e: Exception) {
             Timber.w(e, "RWKV preparation failed; using the standard scheduler")
             showToast(context, context.getString(R.string.kuma3_rwkv_unavailable))
+            loadFailed(context, "prepare failed: ${Log.getStackTraceString(e).take(4000)}")
         }
     }
 
@@ -229,6 +267,7 @@ object RwkvOffline {
                             } catch (e: Exception) {
                                 // an uncaught error here, on this scope, kills the app
                                 Timber.w(e, "RWKV status failed; stopped waiting")
+                                loadFailed(context, "status failed: ${Log.getStackTraceString(e).take(4000)}")
                                 return@launch
                             }
                         if (status.available) {
@@ -238,6 +277,11 @@ object RwkvOffline {
                                 val seconds = (SystemClock.elapsedRealtime() - started + 999) / 1000
                                 notifyReady(context, context.getString(R.string.kuma3_rwkv_rebuilt, replayed, seconds))
                             }
+                            return@launch
+                        }
+                        // the backend tried twice and starts nothing more by itself: stop waiting
+                        if (status.buildError.isNotEmpty()) {
+                            loadFailed(context, "build failed: ${status.buildError} (replay ${status.replayDone}/${status.replayTotal})")
                             return@launch
                         }
                         progress.update(status.replayDone, status.replayTotal)
@@ -253,6 +297,7 @@ object RwkvOffline {
                                 status.replayDone,
                                 status.replayTotal,
                             )
+                            loadFailed(context, "not ready after $polls polls (replay ${status.replayDone}/${status.replayTotal})")
                             return@launch
                         }
                     }
