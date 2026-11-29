@@ -28,7 +28,6 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.parcelize.Parcelize
-import org.intellij.lang.annotations.Language
 import org.jetbrains.annotations.VisibleForTesting
 
 class TemplatePreviewerViewModel(
@@ -257,8 +256,9 @@ class TemplatePreviewerViewModel(
         }
 
     companion object {
-        @Language("HTML")
-        private const val EMPTY_FRONT_LINK = """<a href='https://docs.ankiweb.net/templates/errors.html#front-of-card-is-blank'>"""
+        // kuma3: only the anchor. Anki 26.11 moved the manual (templates/errors.html -> manual/templates/errors),
+        // and with the whole old link the empty-front badge was never shown.
+        private const val EMPTY_FRONT_LINK = "#front-of-card-is-blank'>"
     }
 }
 

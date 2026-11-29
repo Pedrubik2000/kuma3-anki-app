@@ -44,6 +44,7 @@ class PreferencesAnalyticsTest : RobolectricTest() {
             R.string.kuma3_rwkv_forecast_graph_key,
             R.string.kuma3_rwkv_toast_key,
             R.string.kuma3_rwkv_model_key,
+            R.string.kuma3_rwkv_single_model_key,
             R.string.kuma3_rwkv_precision_key,
             R.string.kuma3_answer_fade_key,
             R.string.kuma3_update_check_key,
