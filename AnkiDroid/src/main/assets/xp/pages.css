@@ -342,3 +342,252 @@ button.btn-close.btn-close {
     background: transparent var(--bs-btn-close-bg) center / 1em auto no-repeat !important;
     border: 0 !important;
 }
+
+/* ===== Deck options "Study" layout (fork 2026-11): everything below is scoped to .deck-options-page.study (or the
+   deck options top bar), so Statistics, Card Info and the classic deck options keep the rules above. ===== */
+
+/* Tahoma everywhere: the RWKV and FSRS parts set their own fonts */
+.deck-options-page.study, .deck-options-page.study :not(svg, svg *) {
+    font-family: "XP Tahoma", Tahoma, Roboto, sans-serif !important;
+}
+
+/* secondary text: Muted Text, not the sheet's #444 everywhere */
+.deck-options-page.study :is(.caption, .reasons, .rail small, .study-muted, .rwkv-description, .rwkv-mode-subtitle,
+    .model-heading p, .stat-caption, .text-muted) {
+    color: #595959 !important;
+}
+
+/* the section's own header row (title, deck combo, help): a flex row again, not an absolute legend */
+.deck-options-page.study .container > .position-relative.inline-heading {
+    justify-content: space-between !important;
+}
+
+/* Session Preview tiles are <button>s: no push-button frame, they are list items of a preview */
+.deck-options-page.study .rail button {
+    background: #ffffff !important;
+    border: 1px solid #7f9db9 !important;
+    border-radius: 0 !important;
+    color: #000000 !important;
+    min-height: 44px;
+}
+
+.deck-options-page.study .rail .held button {
+    background: transparent !important;
+    border-style: dashed !important;
+    color: #595959 !important;
+}
+
+.deck-options-page.study .rail button:hover {
+    background: #c1d2ee !important;
+}
+
+.deck-options-page.study .rail button[aria-pressed="true"],
+.deck-options-page.study .rail button:active {
+    background: #316ac5 !important;
+    border-color: #003c74 !important;
+    color: #ffffff !important;
+}
+
+.deck-options-page.study .rail button[aria-pressed="true"] small {
+    color: #ffffff !important;
+}
+
+.deck-options-page.study .reasons .highlight {
+    background: #316ac5 !important;
+    box-shadow: none !important;
+    color: #ffffff !important;
+}
+
+.deck-options-page.study .reasons .highlight :is(strong, span) {
+    color: #ffffff !important;
+}
+
+/* plain check boxes and option buttons become XP ones (the sheet only covered .form-switch) */
+.deck-options-page.study input[type="checkbox"]:not(.form-check-input),
+.deck-options-page.study input[type="radio"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0 6px 0 0;
+    align-self: center;
+    border: 1px solid #1c5180;
+    border-radius: 0;
+    background: linear-gradient(135deg, #dcdcd7, #ffffff 70%);
+}
+
+.deck-options-page.study input[type="radio"] {
+    border-radius: 50%;
+}
+
+.deck-options-page.study input[type="checkbox"]:not(.form-check-input):checked {
+    background:
+        url("data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3e%3cpath d=%27M3 8.2l3.2 3.2L13 4.6%27 fill=%27none%27 stroke=%27%2321a121%27 stroke-width=%272.6%27/%3e%3c/svg%3e") center / 14px no-repeat,
+        linear-gradient(135deg, #dcdcd7, #ffffff 70%);
+}
+
+.deck-options-page.study input[type="radio"]:checked {
+    background: radial-gradient(circle, #21a121 0 4px, transparent 4.5px), linear-gradient(135deg, #dcdcd7, #ffffff 70%);
+}
+
+/* disabled: XP's grey frame and face, label still readable (#66645A, 4.9:1 on the face) */
+.deck-options-page.study input[type="checkbox"]:disabled,
+.deck-options-page.study input[type="radio"]:disabled {
+    border-color: #a6a495 !important;
+    background: #f4f3ee !important;
+}
+
+.deck-options-page.study label:has(> input:disabled) {
+    color: #66645a !important;
+    cursor: default !important;
+}
+
+.deck-options-page.study :is(input[type="checkbox"], input[type="radio"]):focus-visible {
+    outline: 1px dotted #000000 !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+}
+
+/* each check box row is a 32 px touch target */
+.deck-options-page.study .study-line label {
+    align-items: center !important;
+    min-height: 32px;
+}
+
+/* RWKV model sizes: the chosen one in Selection Blue (One Selection Rule), not a pale tint */
+.deck-options-page.study .model-size {
+    background: #ffffff !important;
+    border: 1px solid #7f9db9 !important;
+    border-radius: 0 !important;
+}
+
+.deck-options-page.study .model-size.selected {
+    border: 2px solid #316ac5 !important;
+}
+
+.deck-options-page.study .model-size.selected .size-header {
+    background: #316ac5;
+    color: #ffffff;
+    margin: -0.75rem -0.75rem 0 -0.75rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.deck-options-page.study .model-size.selected .size-header .default-badge {
+    color: #000000;
+}
+
+.deck-options-page.study .rwkv-mode-badge,
+.deck-options-page.study .default-badge {
+    border-radius: 3px !important;
+}
+
+/* top bar: Classic view, preset combo, Save */
+.sticky-container:has(.button-bar) .select-container:not(.inline-value) {
+    border: 1px solid #7f9db9 !important;
+    border-radius: 0 !important;
+}
+
+/* an empty help slot must not push the deck combo to the middle of the header row */
+.deck-options-page.study .container > .position-relative > .help-badge:empty {
+    display: none !important;
+}
+
+/* the drop arrow sits in the value, without the fork's divider line */
+.deck-options-page.study .select-container.inline-value .chevron {
+    border: 0 !important;
+}
+
+/* Scheduling's "Apply Schedule to All Presets": a whole push button on a 32 px target, never cut by the frame */
+.deck-options-page.study button.apply-schedule {
+    flex: none;
+    min-height: 32px;
+    padding: 0 10px !important;
+    margin-right: 4px;
+    white-space: nowrap;
+}
+
+/* ----- Option A: XP Properties sheet. Group boxes on the face (as above), values as sunken white edit boxes and
+   combo boxes, sub-headings bold black. ----- */
+.deck-options-page.study h2,
+.deck-options-page.study .rwkv-subheading,
+.deck-options-page.study h3 {
+    color: #000000 !important;
+    font-weight: bold !important;
+    font-size: 14px !important;
+    letter-spacing: 0 !important;
+}
+
+.deck-options-page.study .study-behavior h2 {
+    border-top: 1px solid #b9b6a1 !important;
+    box-shadow: inset 0 1px 0 #ffffff;
+}
+
+/* the deck combo sits in the top edge of the frame, at the right, like the help badge */
+.deck-options-page.study .container > .position-relative.inline-heading {
+    margin-bottom: 4px !important;
+    min-height: 0;
+}
+
+.deck-options-page.study .inline-heading > span[slot="header-actions"] {
+    position: absolute;
+    top: -17px;
+    right: 6px;
+    padding: 0 4px;
+    background: #ece9d8;
+}
+
+/* numbers: XP edit boxes */
+.deck-options-page.study input.study-value {
+    box-sizing: content-box !important;
+    height: 24px;
+    padding: 3px 5px !important;
+    margin: 0 2px;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #7f9db9 !important;
+    border-radius: 0 !important;
+    vertical-align: baseline;
+    min-width: 2ch;
+}
+
+/* choices: XP combo boxes (white field + the blue arrow button) */
+.deck-options-page.study .select-container.inline-value {
+    align-items: stretch;
+    min-height: 30px;
+    margin: 0 2px;
+    padding: 0 0 0 6px !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #7f9db9 !important;
+    border-radius: 0 !important;
+    text-decoration: none !important;
+    vertical-align: middle;
+}
+
+.deck-options-page.study .select-container.inline-value .inner {
+    display: flex;
+    align-items: center;
+}
+
+.deck-options-page.study .select-container.inline-value .chevron {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    margin-left: 6px;
+    border: 1px solid #ffffff;
+    border-radius: 2px;
+    background: linear-gradient(#e6eefc, #b9cdf5);
+    color: #4d6185;
+}
+
+.deck-options-page.study :is(input.study-value, .select-container.inline-value):focus-visible {
+    outline: 1px dotted #000000 !important;
+    outline-offset: 2px;
+    border-color: #316ac5 !important;
+}
+
+.deck-options-page.study .select-container.inline-value:hover {
+    border-color: #316ac5 !important;
+}
