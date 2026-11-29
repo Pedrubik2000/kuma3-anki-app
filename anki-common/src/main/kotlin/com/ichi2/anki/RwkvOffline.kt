@@ -58,7 +58,7 @@ object RwkvOffline {
     )
 
     /**
-     * A model size of the desktop fork (build 115): its two-head model (RWKV-Curve's intervals and
+     * A model size of the desktop fork (build 118): its two-head model (RWKV-Curve's intervals and
      * S90, and RWKV-Instant when it runs alone) and its Instant model. The backend picks which run
      * from the presets' schedulers, as the desktop. [desktopKey] is the desktop's profile value.
      */
@@ -78,19 +78,20 @@ object RwkvOffline {
                 Model("rwkv/big.bin", "rwkv-sm91s2.bin", 11_082_637L),
                 Model("rwkv/big-instant.bin", "rwkv-sm99.bin", 11_082_637L),
             ),
-            // the show-time retrain (SM92) and the Small Instant-Only model (SM98); the default
+            // the show-time two-head cool-down for Small (SM118) and the longer Small Instant-Only model
+            // (SM113); the default
             Size(
                 "small",
                 "sm72e25",
-                Model("rwkv/small.bin", "rwkv-sm92.bin", 1_351_553L),
-                Model("rwkv/small-instant.bin", "rwkv-sm98.bin", 1_351_553L),
+                Model("rwkv/small.bin", "rwkv-sm118.bin", 1_351_553L),
+                Model("rwkv/small-instant.bin", "rwkv-sm113.bin", 1_351_553L),
             ),
-            // the Tiny two-head model (SM106) and the Tiny Instant-Only model (SM101): one card layer
+            // the six-layer Tiny two-head and Instant-Only models (SM130)
             Size(
                 "tiny",
                 "tiny",
-                Model("rwkv/tiny.bin", "rwkv-sm106.bin", 1_270_749L),
-                Model("rwkv/tiny-instant.bin", "rwkv-sm101.bin", 1_270_749L),
+                Model("rwkv/tiny.bin", "rwkv-sm130th.bin", 752_409L),
+                Model("rwkv/tiny-instant.bin", "rwkv-sm130io.bin", 752_409L),
             ),
         )
     private const val DEFAULT_SIZE = "small"

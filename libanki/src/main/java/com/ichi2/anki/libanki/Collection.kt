@@ -1463,7 +1463,9 @@ class Collection(
         expected: String,
         provided: String,
         combining: Boolean = true,
-    ): String = backend.compareAnswer(expected = expected, provided = provided, combining = combining)
+        // Anki 26.11's {{type:ci:Field}}; the type-answer parsers here do not read "ci" yet
+        ignoreCase: Boolean = false,
+    ): String = backend.compareAnswer(expected = expected, provided = provided, combining = combining, ignoreCase = ignoreCase)
 
     @CheckResult
     @LibAnkiAlias("extract_cloze_for_typing")
