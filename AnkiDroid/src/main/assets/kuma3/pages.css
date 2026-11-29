@@ -22,8 +22,12 @@
     border: 1px solid rgba(128, 128, 128, 0.4); border-radius: 0.35em; background: var(--canvas-elevated, transparent);
 }
 :root .deck-options-page .select-container.inline-value .chevron { display: flex; align-items: center; width: 1.1em; opacity: 0.7; }
-/* typed values (numbers, steps): a faint field behind them, so an empty one ("Learning steps") is still visible */
-:root .deck-options-page.study input.study-value { background: rgba(128, 128, 128, 0.14); }
+/* typed values (numbers, steps) were blue text on a dotted line: the same box as the dropdowns, so an empty
+   one ("Learning steps") is visible too */
+:root .deck-options-page.study input.study-value {
+    box-sizing: content-box; padding: 0.05em 0.35em; text-align: center; color: var(--fg);
+    border: 1px solid rgba(128, 128, 128, 0.4); border-radius: 0.35em; background: var(--canvas-elevated, transparent);
+}
 /* dark themes: the FSRS table's Again and Good rows used the light theme's dark red / dark green */
 :root:is([data-bs-theme="dark"], .night-mode) .deck-options-page .interval-preview-table tr.interval-again > * { color: #ff8a80; }
 :root:is([data-bs-theme="dark"], .night-mode) .deck-options-page .interval-preview-table tr.interval-good > * { color: #5fd08a; }
