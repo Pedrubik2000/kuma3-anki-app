@@ -5,9 +5,12 @@ package com.ichi2.anki.pages
 
 import android.app.Activity
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.edit
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import anki.collection.OpChanges
+import com.google.protobuf.ByteString
+import com.ichi2.anki.AnkiDroidApp
 import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.NoteEditorFragment
@@ -138,7 +141,38 @@ val collectionMethods =
         // https://github.com/ankitects/anki/pull/4326 -> saveCustomColours should be no-op in mobile clients
         "saveCustomColours" to { bytes -> backendIdentity(bytes) },
         "getCustomColours" to { bytes -> getCustomColoursRaw(bytes) },
+        // kuma3: the fork's build 118 Deck Options (Session Preview; "Classic view" is a desktop profile setting)
+        "previewStudySession" to { bytes -> backend.previewStudySessionRaw(input = bytes) },
+        "getProfileConfigJson" to { bytes -> getProfileConfigJson(bytes) },
+        "setProfileConfigJson" to { bytes -> setProfileConfigJson(bytes) },
     ).apply { putAll(SearchStatsExtended.methods) } // kuma3: the statistics page's Search Stats Extended
+
+/**
+ * kuma3: the desktop keeps these in its profile (per device, not synced); here they are app
+ * preferences. A key never set answers JSON null, as the desktop's `profile.get`.
+ */
+private const val PROFILE_CONFIG_PREFIX = "kuma3ProfileConfig_"
+
+private fun getProfileConfigJson(bytes: ByteArray): ByteArray {
+    val key =
+        anki.generic.String
+            .parseFrom(bytes)
+            .`val`
+    val json = AnkiDroidApp.sharedPrefs().getString(PROFILE_CONFIG_PREFIX + key, null) ?: "null"
+    return anki.generic.Json
+        .newBuilder()
+        .setJson(ByteString.copyFromUtf8(json))
+        .build()
+        .toByteArray()
+}
+
+private fun setProfileConfigJson(bytes: ByteArray): ByteArray {
+    val request = anki.frontend.SetSettingJsonRequest.parseFrom(bytes)
+    AnkiDroidApp.sharedPrefs().edit {
+        putString(PROFILE_CONFIG_PREFIX + request.key, request.valueJson.toStringUtf8())
+    }
+    return byteArrayOf()
+}
 
 suspend fun handleCollectionPostRequest(
     methodName: String,
