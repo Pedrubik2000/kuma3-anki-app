@@ -403,7 +403,7 @@ button.btn-close.btn-close {
 }
 
 /* plain check boxes and option buttons become XP ones (the sheet only covered .form-switch) */
-.deck-options-page.study input[type="checkbox"]:not(.form-check-input),
+.deck-options-page input[type="checkbox"]:not(.form-check-input),
 .deck-options-page.study input[type="radio"] {
     -webkit-appearance: none;
     appearance: none;
@@ -421,7 +421,7 @@ button.btn-close.btn-close {
     border-radius: 50%;
 }
 
-.deck-options-page.study input[type="checkbox"]:not(.form-check-input):checked {
+.deck-options-page input[type="checkbox"]:not(.form-check-input):checked {
     background:
         url("data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3e%3cpath d=%27M3 8.2l3.2 3.2L13 4.6%27 fill=%27none%27 stroke=%27%2321a121%27 stroke-width=%272.6%27/%3e%3c/svg%3e") center / 14px no-repeat,
         linear-gradient(135deg, #dcdcd7, #ffffff 70%);
@@ -432,18 +432,18 @@ button.btn-close.btn-close {
 }
 
 /* disabled: XP's grey frame and face, label still readable (#66645A, 4.9:1 on the face) */
-.deck-options-page.study input[type="checkbox"]:disabled,
+.deck-options-page input[type="checkbox"]:disabled,
 .deck-options-page.study input[type="radio"]:disabled {
     border-color: #a6a495 !important;
     background: #f4f3ee !important;
 }
 
-.deck-options-page.study label:has(> input:disabled) {
+.deck-options-page label:has(> input:disabled) {
     color: #66645a !important;
     cursor: default !important;
 }
 
-.deck-options-page.study :is(input[type="checkbox"], input[type="radio"]):focus-visible {
+.deck-options-page :is(input[type="checkbox"], input[type="radio"]):focus-visible {
     outline: 1px dotted #000000 !important;
     outline-offset: 2px;
     box-shadow: none !important;
@@ -499,12 +499,17 @@ button.btn-close.btn-close {
 }
 
 /* Scheduling's "Apply Schedule to All Presets": a whole push button on a 32 px target, never cut by the frame */
-.deck-options-page.study button.apply-schedule {
+.deck-options-page button.apply-schedule {
     flex: none;
     min-height: 32px;
     padding: 0 10px !important;
     margin-right: 4px;
     white-space: nowrap;
+}
+
+/* new layout: the revert arrow of a check box row sat on the group box's right border: left of the box instead */
+.deck-options-page.study .config-input:has(.form-switch) > .revert {
+    right: calc(100% + 2px);
 }
 
 /* ----- Option A: XP Properties sheet. Group boxes on the face (as above), values as sunken white edit boxes and

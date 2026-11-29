@@ -116,10 +116,17 @@ open class PageWebViewClient : SafeWebViewClient() {
                 """document.body.style.setProperty("background-color", "$bgColor", "important");
                     console.log("Background color set");""",
             )
-            // kuma3: the Anki XP day theme restyles the backend pages (assets/xp/pages.css)
-            if (Themes.currentTheme == DayTheme.XP) {
+            // kuma3: the Anki XP day theme restyles the backend pages (assets/xp/pages.css); the other themes
+            // get small fixes to the fork's Deck Options page (assets/kuma3/pages.css)
+            val xp = Themes.currentTheme == DayTheme.XP
+            run {
                 // the congrats page also gets the XP desktop and window (assets/xp/congrats.css)
-                val sheets = if (url.orEmpty().contains("/congrats")) listOf("xp/pages.css", "xp/congrats.css") else listOf("xp/pages.css")
+                val sheets =
+                    when {
+                        !xp -> listOf("kuma3/pages.css")
+                        url.orEmpty().contains("/congrats") -> listOf("xp/pages.css", "xp/congrats.css")
+                        else -> listOf("xp/pages.css")
+                    }
                 val css =
                     sheets.joinToString("\n") { sheet ->
                         webView.context.assets
@@ -131,7 +138,7 @@ open class PageWebViewClient : SafeWebViewClient() {
                     "var s = document.createElement('style'); s.textContent = ${JSONObject.quote(css)}; document.head.appendChild(s);",
                 )
                 // and its Easter egg (assets/xp/congrats.js)
-                if (url.orEmpty().contains("/congrats")) {
+                if (xp && url.orEmpty().contains("/congrats")) {
                     webView.evaluateAfterDOMContentLoaded(
                         webView.context.assets
                             .open("xp/congrats.js")
