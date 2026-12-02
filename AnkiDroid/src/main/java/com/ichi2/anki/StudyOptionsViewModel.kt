@@ -72,11 +72,17 @@ class StudyOptionsViewModel : ViewModel() {
             if (!backend.getDeckConfig(configId).config.rwkvReviewInstantOrderEnabled) {
                 null
             } else {
-                // the status call RwkvOffline's poller makes
-                val status = backend.rwkvOfflineInstantPassStep(restart = false, statusOnly = true)
+                // the status call RwkvOffline's poller makes; a status that cannot be read is a failed load
+                val status =
+                    try {
+                        backend.rwkvOfflineInstantPassStep(restart = false, statusOnly = true)
+                    } catch (e: Exception) {
+                        Timber.w(e, "RWKV status not read for the deck overview")
+                        null
+                    }
                 when {
-                    status.available -> null
-                    status.buildError.isNotEmpty() -> R.string.kuma3_rwkv_reviews_failed
+                    status?.available == true -> null
+                    status == null || status.buildError.isNotEmpty() || RwkvOffline.gaveUp -> R.string.kuma3_rwkv_reviews_failed
                     else -> R.string.kuma3_rwkv_reviews_waiting
                 }
             }

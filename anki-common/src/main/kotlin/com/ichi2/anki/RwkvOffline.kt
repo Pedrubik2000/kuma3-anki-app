@@ -130,6 +130,15 @@ object RwkvOffline {
     val ready: SharedFlow<Unit> = readyFlow
 
     /**
+     * True from the moment loading is given up (prepare threw, the build failed twice, the status
+     * call failed, the wait timed out) until the next prepare or rebuild: the backend's own
+     * `buildError` is set in only one of those.
+     */
+    @Volatile
+    var gaveUp = false
+        private set
+
+    /**
      * Told when RWKV gives up loading, with the reason, settings and memory: the app module's
      * crash log (which this module cannot see) saves an RWKV log the user can copy or share.
      */
@@ -142,6 +151,7 @@ object RwkvOffline {
         reason: String,
     ) {
         Timber.w("RWKV gave up loading: %s", reason)
+        gaveUp = true
         // the deck overview's note changes from "not ready yet" to "could not load"
         readyFlow.tryEmit(Unit)
         val report = onLoadFailed ?: return
@@ -198,6 +208,7 @@ object RwkvOffline {
         context: Context,
         backend: Backend,
     ) {
+        gaveUp = false
         try {
             val started = SystemClock.elapsedRealtime()
             Timber.i("RWKV prepare: %s", describe(context))
@@ -247,6 +258,7 @@ object RwkvOffline {
         replayed: Long,
         announced: Boolean,
     ) {
+        gaveUp = false
         val previous = watcher
         watcher =
             scope.launch {
