@@ -123,7 +123,10 @@ object RwkvOffline {
     private var watcher: Job? = null
     private val readyFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    /** Emits when the backend's model state is installed; the deck list redraws its counts. */
+    /**
+     * Emits when the backend's model state is installed, and when loading was given up: the deck
+     * list redraws its counts, the deck overview its "RWKV is not ready" note.
+     */
     val ready: SharedFlow<Unit> = readyFlow
 
     /**
@@ -139,6 +142,8 @@ object RwkvOffline {
         reason: String,
     ) {
         Timber.w("RWKV gave up loading: %s", reason)
+        // the deck overview's note changes from "not ready yet" to "could not load"
+        readyFlow.tryEmit(Unit)
         val report = onLoadFailed ?: return
         // off the collection queue: the log reads logcat (up to 1.5 s)
         scope.launch {
