@@ -258,12 +258,13 @@ object RwkvOffline {
         replayed: Long,
         announced: Boolean,
     ) {
-        gaveUp = false
         val previous = watcher
         watcher =
             scope.launch {
                 // its `finally` stops the service: before this one starts it
                 previous?.cancelAndJoin()
+                // after the join: the previous poller could still give up until it is gone
+                gaveUp = false
                 val started = SystemClock.elapsedRealtime()
                 val progress = ReplayProgress(context)
                 // a rebuild, not a normal start: keep the app running until it is done
