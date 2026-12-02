@@ -111,6 +111,8 @@ class StudyOptionsFragment :
         // Subscribe once per fragment: returning from another panel can recreate its view.
         ChangeManager.subscribe(this)
         viewModel.flowOfState.launchCollectionInLifecycleScope(::rebuildUi)
+        // kuma3: the reviews arrive when RWKV is ready (see DeckStudyData.rwkvReviewsWaiting)
+        RwkvOffline.ready.launchCollectionInLifecycleScope { refreshInterface() }
     }
 
     override fun onCreateView(
@@ -417,7 +419,9 @@ class StudyOptionsFragment :
         reviewCountText.text = data.revCardsToday.toString()
 
         // set bury numbers
-        buryInfoLabel.isVisible = data.hasBuriedCards
+        buryInfoLabel.isVisible = data.hasBuriedCards || data.rwkvReviewsWaiting
+        buryInfoLabel.text =
+            if (data.rwkvReviewsWaiting) getString(R.string.kuma3_rwkv_reviews_waiting) else TR.studyingCountsDiffer()
 
         fun TextView.updateBuryText(count: Int) {
             this.isVisible = count > 0

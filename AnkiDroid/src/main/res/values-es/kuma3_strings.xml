@@ -4,9 +4,9 @@
 <resources>
     <!-- Statistics: Search Stats Extended's RWKV graphs -->
     <string name="kuma3_cal_fsrs">FSRS se está evaluando con repasos con los que no se entrenó (una vez por pliegue de prueba, como en el escritorio). Tiempo restante: %s.</string>
-    <string name="kuma3_cal_rwkv">RWKV está recorriendo todo tu historial una vez (%1$d%%). Tiempo restante: %2$s. Hasta que termine, los repasos usan el orden normal; puedes salir de las estadísticas.</string>
+    <string name="kuma3_cal_rwkv">RWKV está recorriendo todo tu historial una vez (%1$d%%). Tiempo restante: %2$s. Hasta que termine, los mazos con orden RWKV-Instant no muestran repasos; puedes salir de las estadísticas.</string>
     <string name="kuma3_cal_rwkv_wait">Esperando a que RWKV termine de cargar (%d%%).</string>
-    <string name="kuma3_cal_confirm">Para su línea, RWKV tiene que recorrer todo tu historial una vez: %s. Hasta que termine, los repasos usan el orden normal; puedes salir de las estadísticas. Se guarda después.</string>
+    <string name="kuma3_cal_confirm">Para su línea, RWKV tiene que recorrer todo tu historial una vez: %s. Hasta que termine, los mazos con orden RWKV-Instant no muestran repasos; puedes salir de las estadísticas. Se guarda después.</string>
     <string name="kuma3_cal_start" maxLength="41">Empezar</string>
     <string name="kuma3_cal_minutes">unos %d min</string>
     <string name="kuma3_cal_under_minute">menos de un minuto</string>
@@ -331,5 +331,6 @@
     <string name="kuma3_crash_share_failed">No se pudo compartir el registro</string>
     <string name="kuma3_crash_log_entry">Registro de fallos</string>
     <string name="kuma3_rwkv_log_title">RWKV no pudo cargar</string>
-    <string name="kuma3_rwkv_log_message">Por ahora los repasos usan el orden estándar. Se guardó un registro de RWKV: cópialo o compártelo con quien te ayude con kuma3 para que se pueda corregir.</string>
+    <string name="kuma3_rwkv_log_message">Los mazos con orden RWKV-Instant no muestran repasos hasta que RWKV cargue (desactiva ese orden en las opciones del mazo para repasar por fecha). Se guardó un registro de RWKV: cópialo o compártelo con quien te ayude con kuma3 para que se pueda corregir.</string>
+    <string name="kuma3_rwkv_reviews_waiting">RWKV aún no está listo: los repasos de este mazo aparecen cuando lo esté.</string>
 </resources>

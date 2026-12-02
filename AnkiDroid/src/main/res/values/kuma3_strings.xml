@@ -5,9 +5,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="DuplicateCrowdInStrings">
     <!-- Statistics: Search Stats Extended's calibration graphs (pages/SearchStatsExtended.kt) -->
     <string name="kuma3_cal_fsrs">FSRS is being tested on reviews it was not trained on (once per test fold, as on the desktop). Time left: %s.</string>
-    <string name="kuma3_cal_rwkv">RWKV is going through your whole history once (%1$d%%). Time left: %2$s. Until it is done, reviews use the standard order; you can leave the statistics.</string>
+    <string name="kuma3_cal_rwkv">RWKV is going through your whole history once (%1$d%%). Time left: %2$s. Until it is done, decks with RWKV-Instant order show no reviews; you can leave the statistics.</string>
     <string name="kuma3_cal_rwkv_wait">Waiting for RWKV to finish loading (%d%%).</string>
-    <string name="kuma3_cal_confirm">For its line, RWKV has to go through your whole history once: %s. Until it is done, reviews use the standard order; you can leave the statistics. It is kept afterwards.</string>
+    <string name="kuma3_cal_confirm">For its line, RWKV has to go through your whole history once: %s. Until it is done, decks with RWKV-Instant order show no reviews; you can leave the statistics. It is kept afterwards.</string>
     <string name="kuma3_cal_start" maxLength="41">Start</string>
     <string name="kuma3_cal_minutes">about %d min</string>
     <string name="kuma3_cal_under_minute">less than a minute</string>
@@ -323,5 +323,6 @@
     <string name="kuma3_crash_share_failed">Could not share the crash log</string>
     <string name="kuma3_crash_log_entry">Crash log</string>
     <string name="kuma3_rwkv_log_title">RWKV could not load</string>
-    <string name="kuma3_rwkv_log_message">Reviews use the standard order for now. An RWKV log was saved: copy it or share it with whoever helps you with kuma3, so it can be fixed.</string>
+    <string name="kuma3_rwkv_log_message">Decks with RWKV-Instant order show no reviews until RWKV loads (turn that order off in the deck options to review by due date). An RWKV log was saved: copy it or share it with whoever helps you with kuma3, so it can be fixed.</string>
+    <string name="kuma3_rwkv_reviews_waiting">RWKV is not ready yet: this deck\'s reviews appear when it is.</string>
 </resources>

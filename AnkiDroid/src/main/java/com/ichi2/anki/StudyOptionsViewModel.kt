@@ -67,6 +67,15 @@ class StudyOptionsViewModel : ViewModel() {
     /**
      * See https://github.com/ankitects/anki/blob/b05c9d15986ab4e33daa2a47a947efb066bb69b6/qt/aqt/overview.py#L226-L272
      */
+    private fun Collection.rwkvInstantNotReady(configId: Long): Boolean =
+        try {
+            backend.getDeckConfig(configId).config.rwkvReviewInstantOrderEnabled &&
+                !backend.rwkvOfflineInstantPassStep(restart = false, statusOnly = true).available
+        } catch (e: Exception) {
+            Timber.w(e, "RWKV state not read for the deck overview")
+            false
+        }
+
     private fun Collection.updateStateFromCollection() {
         val deck = decks.current()
         val deckId = deck.id
@@ -80,6 +89,10 @@ class StudyOptionsViewModel : ViewModel() {
             buriedLearning = tree.learnCount - counts.lrn
             buriedReview = tree.reviewCount - counts.rev
         }
+        // kuma3: with RWKV-Instant order a review is queued only once RWKV has scored it (fork
+        // build 119), while the deck list falls back to due dates: that difference is not burying.
+        val rwkvReviewsWaiting = buriedReview > 0 && !deck.isFiltered && rwkvInstantNotReady(deck.conf)
+        if (rwkvReviewsWaiting) buriedReview = 0
         val isDynamic = deck.isFiltered
         val fullName = deck.getString("name")
         val description =
@@ -101,6 +114,7 @@ class StudyOptionsViewModel : ViewModel() {
                 buriedNew = buriedNew,
                 buriedLearning = buriedLearning,
                 buriedReview = buriedReview,
+                rwkvReviewsWaiting = rwkvReviewsWaiting,
                 totalNewCards = sched.totalNewForCurrentDeck(),
                 numberOfCardsInDeck = decks.cardCount(deckId, includeSubdecks = true),
             )
@@ -144,6 +158,8 @@ class DeckStudyData(
     val buriedNew: Int,
     val buriedLearning: Int,
     val buriedReview: Int,
+    /** kuma3: the deck's reviews are not queued yet, because RWKV has not scored them. */
+    val rwkvReviewsWaiting: Boolean,
     val totalNewCards: Int,
     val numberOfCardsInDeck: Int,
 ) {
