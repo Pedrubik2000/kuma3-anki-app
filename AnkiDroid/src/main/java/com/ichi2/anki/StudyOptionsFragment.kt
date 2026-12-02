@@ -419,9 +419,12 @@ class StudyOptionsFragment :
         reviewCountText.text = data.revCardsToday.toString()
 
         // set bury numbers
-        buryInfoLabel.isVisible = data.hasBuriedCards || data.rwkvReviewsWaiting
+        buryInfoLabel.isVisible = data.hasBuriedCards || data.rwkvReviewsNote != null
         buryInfoLabel.text =
-            if (data.rwkvReviewsWaiting) getString(R.string.kuma3_rwkv_reviews_waiting) else TR.studyingCountsDiffer()
+            listOfNotNull(
+                data.rwkvReviewsNote?.let { getString(it) },
+                TR.studyingCountsDiffer().takeIf { data.hasBuriedCards },
+            ).joinToString("\n")
 
         fun TextView.updateBuryText(count: Int) {
             this.isVisible = count > 0

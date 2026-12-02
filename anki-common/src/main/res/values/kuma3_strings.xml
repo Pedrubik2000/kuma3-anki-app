@@ -3,7 +3,7 @@
 <!-- kuma3's RWKV messages (RwkvOffline). Spanish: values-es -->
 <!-- not on Crowdin: DuplicateCrowdInStrings is for AnkiDroid's own files -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="DuplicateCrowdInStrings">
-    <string name="kuma3_rwkv_rebuilding">Rebuilding RWKV (%d reviews): reviews come back when it is done</string>
+    <string name="kuma3_rwkv_rebuilding">Rebuilding RWKV (%d reviews): decks with RWKV-Instant order show no reviews until it is done</string>
     <string name="kuma3_rwkv_unavailable">RWKV unavailable: decks with RWKV-Instant order show no reviews</string>
     <string name="kuma3_rwkv_rebuilt">Rebuilt from %1$d reviews in %2$d s: reviews use RWKV\'s order</string>
     <string name="kuma3_rwkv_preparing">Preparing RWKV</string>

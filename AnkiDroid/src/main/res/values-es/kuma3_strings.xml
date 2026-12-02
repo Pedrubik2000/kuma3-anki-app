@@ -333,4 +333,5 @@
     <string name="kuma3_rwkv_log_title">RWKV no pudo cargar</string>
     <string name="kuma3_rwkv_log_message">Los mazos con orden RWKV-Instant no muestran repasos hasta que RWKV cargue (desactiva ese orden en las opciones del mazo para repasar por fecha). Se guardó un registro de RWKV: cópialo o compártelo con quien te ayude con kuma3 para que se pueda corregir.</string>
     <string name="kuma3_rwkv_reviews_waiting">RWKV aún no está listo: los repasos de este mazo aparecen cuando lo esté.</string>
+    <string name="kuma3_rwkv_reviews_failed">RWKV no pudo cargar: este mazo no muestra repasos. Desactiva el orden RWKV-Instant en las opciones del mazo para repasar por fecha.</string>
 </resources>

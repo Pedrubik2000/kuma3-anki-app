@@ -325,4 +325,5 @@
     <string name="kuma3_rwkv_log_title">RWKV could not load</string>
     <string name="kuma3_rwkv_log_message">Decks with RWKV-Instant order show no reviews until RWKV loads (turn that order off in the deck options to review by due date). An RWKV log was saved: copy it or share it with whoever helps you with kuma3, so it can be fixed.</string>
     <string name="kuma3_rwkv_reviews_waiting">RWKV is not ready yet: this deck\'s reviews appear when it is.</string>
+    <string name="kuma3_rwkv_reviews_failed">RWKV could not load: this deck shows no reviews. Turn off RWKV-Instant order in the deck options to review by due date.</string>
 </resources>

@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- kuma3's RWKV messages in Spanish. English: values -->
 <resources>
-    <string name="kuma3_rwkv_rebuilding">Reconstruyendo RWKV (%d repasos): los repasos vuelven cuando termine</string>
+    <string name="kuma3_rwkv_rebuilding">Reconstruyendo RWKV (%d repasos): los mazos con orden RWKV-Instant no muestran repasos hasta que termine</string>
     <string name="kuma3_rwkv_unavailable">RWKV no disponible: los mazos con orden RWKV-Instant no muestran repasos</string>
     <string name="kuma3_rwkv_rebuilt">Reconstruido a partir de %1$d repasos en %2$d s: los repasos usan el orden de RWKV</string>
     <string name="kuma3_rwkv_preparing">Preparando RWKV</string>
