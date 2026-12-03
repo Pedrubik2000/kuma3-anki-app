@@ -60,6 +60,19 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
         binding.fsrsVersion.text = Fsrs.displayVersion ?.let { version ->
             "($version)"
         } ?: ""
+        // the size labels of Settings > kuma3 > RWKV model, without their "(most accurate, ...)" part
+        val sizeKeys = resources.getStringArray(R.array.kuma3_rwkv_model_values)
+        val sizeLabels = resources.getStringArray(R.array.kuma3_rwkv_model_labels)
+        binding.rwkvModels.text =
+            getString(R.string.kuma3_about_rwkv_models) + "\n" +
+            com.ichi2.anki.RwkvOffline.sizeNames(requireContext()).joinToString("\n") {
+                getString(
+                    if (it.inUse) R.string.kuma3_about_rwkv_size_in_use else R.string.kuma3_about_rwkv_size,
+                    sizeLabels[sizeKeys.indexOf(it.key)].substringBefore(" ("),
+                    it.twoHead,
+                    it.instant,
+                )
+            }
 
         // Logo secret
         binding.appLogo.setOnClickListener(DeveloperOptionsSecretClickListener(this))

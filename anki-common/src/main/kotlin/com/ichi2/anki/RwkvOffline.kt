@@ -49,9 +49,11 @@ import java.io.IOException
 object RwkvOffline {
     /**
      * A bundled model: the asset, the installed file's name and the asset's size. [installModel]
-     * checks only the size, so a new model of the same size needs a new [file] name.
+     * checks only the size, so a new model of the same size needs a new [file] name. [name] is the
+     * desktop fork's name for it, shown in About.
      */
     private class Model(
+        val name: String,
         val asset: String,
         val file: String,
         val bytes: Long,
@@ -75,26 +77,39 @@ object RwkvOffline {
             Size(
                 "big",
                 "legacy",
-                Model("rwkv/big.bin", "rwkv-sm91s2.bin", 11_082_637L),
-                Model("rwkv/big-instant.bin", "rwkv-sm99.bin", 11_082_637L),
+                Model("SM91s2", "rwkv/big.bin", "rwkv-sm91s2.bin", 11_082_637L),
+                Model("SM99", "rwkv/big-instant.bin", "rwkv-sm99.bin", 11_082_637L),
             ),
             // the show-time two-head cool-down for Small (SM118) and the longer Small Instant-Only model
             // (SM113); the default
             Size(
                 "small",
                 "sm72e25",
-                Model("rwkv/small.bin", "rwkv-sm118.bin", 1_351_553L),
-                Model("rwkv/small-instant.bin", "rwkv-sm113.bin", 1_351_553L),
+                Model("SM118", "rwkv/small.bin", "rwkv-sm118.bin", 1_351_553L),
+                Model("SM113", "rwkv/small-instant.bin", "rwkv-sm113.bin", 1_351_553L),
             ),
             // the six-layer Tiny two-head and Instant-Only models (SM130)
             Size(
                 "tiny",
                 "tiny",
-                Model("rwkv/tiny.bin", "rwkv-sm130th.bin", 752_409L),
-                Model("rwkv/tiny-instant.bin", "rwkv-sm130io.bin", 752_409L),
+                Model("SM130", "rwkv/tiny.bin", "rwkv-sm130th.bin", 752_409L),
+                Model("SM130", "rwkv/tiny-instant.bin", "rwkv-sm130io.bin", 752_409L),
             ),
         )
     private const val DEFAULT_SIZE = "small"
+
+    /** A size for About: its settings key, its two models' names and whether it is the one in use. */
+    class SizeNames(
+        val key: String,
+        val twoHead: String,
+        val instant: String,
+        val inUse: Boolean,
+    )
+
+    fun sizeNames(context: Context): List<SizeNames> {
+        val inUse = size(context)
+        return SIZES.map { SizeNames(it.key, it.twoHead.name, it.instant.name, it === inUse) }
+    }
 
     /**
      * "Rebuilding RWKV" is shown only when this many reviews are replayed: a rebuild of the state

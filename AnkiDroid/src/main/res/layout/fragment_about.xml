@@ -78,8 +78,17 @@
                     style="?android:textAppearanceSmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="14dp"
                     tools:text="(FSRS 0.6.4)" />
+
+                <TextView
+                    android:id="@+id/rwkv_models"
+                    style="?android:textAppearanceSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="14dp"
+                    android:gravity="center"
+                    tools:text="RWKV models\nSmall (in use): SM118 two-head, SM113 Instant-Only" />
 
                 <TextView
                     android:id="@+id/about_contributors_title"

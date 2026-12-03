@@ -34,6 +34,9 @@
     <string name="kuma3_pref_rwkv_single_model_summary">When your presets use both RWKV-Instant and RWKV-Curve, each normally uses its own model of the chosen size. On: the size\'s Curve model for both, less memory, slightly less accurate Instant predictions</string>
     <string name="kuma3_pref_rwkv_precision" maxLength="41">RWKV state precision</string>
     <string name="kuma3_pref_rwkv_precision_summary">%s. This choice is local; the desktop fork defaults to int4 cards / int8 notes. int8 uses about a third of f32\'s memory with the same accuracy; int4 cards / int8 notes a quarter less than int8, slightly less accurate. A change rebuilds the RWKV state from the review history</string>
+    <string name="kuma3_about_rwkv_models">RWKV models</string>
+    <string name="kuma3_about_rwkv_size">%1$s: %2$s two-head, %3$s Instant-Only</string>
+    <string name="kuma3_about_rwkv_size_in_use">%1$s (in use): %2$s two-head, %3$s Instant-Only</string>
     <string-array name="kuma3_rwkv_model_labels">
         <item>Big (most accurate, most memory)</item>
         <item>Small (default)</item>
