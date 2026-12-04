@@ -12,6 +12,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.google.android.material.snackbar.Snackbar
@@ -119,10 +120,16 @@ class ForestFooter(
     private fun bindRow() {
         val column = column ?: return
         markRow?.let { column.removeView(it) }
-        markRow = MarkedDays.row(deckPicker, marks, ::edit).also { column.addView(it) }
+        markRow = MarkedDays.row(deckPicker, marks, ::edit)?.also { column.addView(it) }
     }
 
-    private fun edit(old: Mark?) = MarkedDays.dialog(deckPicker, marks, old, ::save, ::remove)
+    /** The dialog on screen, so a second tap does not open a second one. */
+    private var dialog: AlertDialog? = null
+
+    private fun edit(old: Mark?) {
+        if (dialog?.isShowing == true || deckPicker.isFinishing || deckPicker.isDestroyed) return
+        dialog = MarkedDays.dialog(deckPicker, marks, old, ::save, ::remove)
+    }
 
     private fun save(
         old: Mark?,
@@ -167,6 +174,8 @@ class ForestFooter(
                 .use { it.readText() }
                 .replace("__THEME__", if (night) "night_mode" else "")
                 .replace("__ANIMATE__", (!still).toString())
+                .replace("__LINK__", MarkedDays.linkColor())
+                .replace("__MARK__", JSONObject.quote(deckPicker.getString(R.string.kuma3_marks_add)).replace("<", "\\u003c"))
                 .replace("__DATA__", data) // last: the data is not ours to look into
         view.loadDataWithBaseURL("file:///android_asset/memory_forest/", html, "text/html", "utf-8", null)
         loaded = json
@@ -201,6 +210,12 @@ class ForestFooter(
                     @JavascriptInterface
                     fun height(cssPx: Int) {
                         this@apply.post { setHeight(this@apply, cssPx) }
+                    }
+
+                    /** "+ Mark a day", the link on the heatmap's key line, was tapped. */
+                    @JavascriptInterface
+                    fun mark() {
+                        this@apply.post { edit(null) }
                     }
                 },
                 "KumaForest",

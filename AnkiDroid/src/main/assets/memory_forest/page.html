@@ -10,6 +10,10 @@ html, body { margin: 0; background: transparent; overflow: hidden; }
 /* phone.js stretches its stage to the screen's height and offers full screen, which this row has neither room nor use for; and no "synced" line */
 .af-phone-stage { min-height: 0 !important; }
 .af-phone-note, .af-turn.af-expand { display: none !important; }
+/* kuma3's "+ Mark a day": a quiet link at the start of the heatmap's key line (a 46px tap area around its 13px words) */
+.kuma-mark { order: 0; flex: none; position: relative; margin: 0 12px 0 0; padding: 8px 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; line-height: 1.1; color: __LINK__; -webkit-tap-highlight-color: transparent; }
+.kuma-mark::after { content: ''; position: absolute; left: -8px; right: -8px; top: -8px; bottom: -8px; }
+.kuma-mark:active { opacity: 0.6; }
 </style></head>
 <body class="card __THEME__">
 <div id="wrap"><div id="memory-forest-phone" class="af-panel"></div></div>
@@ -39,6 +43,19 @@ html, body { margin: 0; background: transparent; overflow: hidden; }
     last = h;
     if (window.KumaForest) window.KumaForest.height(h);
   }
+  // "+ Mark a day" (the app's dialog: KumaForest.mark), put back whenever the calendar builds its footer again
+  function link() {
+    var foot = root.querySelector('.af-cal-foot');
+    if (!foot || foot.querySelector('.kuma-mark') || !window.KumaForest) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'kuma-mark';
+    b.textContent = __MARK__;
+    b.onclick = function () { window.KumaForest.mark(); };
+    foot.insertBefore(b, foot.firstChild);
+  }
+  new MutationObserver(link).observe(root, { childList: true, subtree: true });
+  link();
   if (window.ResizeObserver) new ResizeObserver(report).observe(wrap);
   new MutationObserver(report).observe(root, { childList: true, attributes: true, attributeFilter: ['class'] });
   report();

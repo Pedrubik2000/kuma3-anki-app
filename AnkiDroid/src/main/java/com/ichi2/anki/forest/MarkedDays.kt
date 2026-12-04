@@ -5,25 +5,40 @@ package com.ichi2.anki.forest
 import android.app.Activity
 import android.app.DatePickerDialog
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Rect
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.text.InputFilter
 import android.text.InputType
+import android.text.TextUtils
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.RadioButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.chip.ChipGroup
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.R
 import com.ichi2.anki.forest.data.Marks
+import com.ichi2.anki.settings.enums.DayTheme
 import com.ichi2.anki.xp.XpChrome
+import com.ichi2.themes.Themes
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import org.json.JSONObject
@@ -42,8 +57,8 @@ class Mark(
 }
 
 /**
- * The marked days under the Memory Forest heatmap: a row of small buttons and the one dialog that marks, moves or
- * removes a day. Standard Material widgets: under Anki XP, [XpChrome] dresses the buttons and the theme the dialog.
+ * The marked days under the Memory Forest heatmap: a chip per mark and the one dialog that marks, moves or removes a
+ * day. Under Anki XP, [XpChrome] dresses the chips and the theme the dialog; the icon tiles are painted here.
  */
 object MarkedDays {
     /** The vector for each of [Marks.ICONS], in that order. */
@@ -58,6 +73,19 @@ object MarkedDays {
             R.drawable.kuma3_mark_done,
             R.drawable.kuma3_mark_sick,
         )
+
+    // mockup A4 "Theme accent, toned" (Plain and Light themes)
+    private val INK = Color.rgb(0x1b, 0x1b, 0x1b)
+    private val QUIET = Color.rgb(0x45, 0x5a, 0x64) // Cancel, Remove mark
+    private val TILE_EDGE = Color.rgb(0xcf, 0xd8, 0xdc)
+    private val SEL = Color.rgb(0xe1, 0xf5, 0xfe)
+    private val SEL_EDGE = Color.rgb(0x02, 0x88, 0xd1)
+    private val SEL_INK = Color.rgb(0x01, 0x57, 0x9b) // the chosen tile's icon and name, Save
+    private val CHIP_EDGE = Color.rgb(0x90, 0xa4, 0xae)
+
+    // Anki XP: the selection colour of its lists
+    private val XP_SEL = Color.rgb(0x31, 0x6a, 0xc5)
+    private val XP_SEL_EDGE = Color.rgb(0x0f, 0x2c, 0x6b)
 
     /** "Sat 12 Dec 2026", in the device's language. */
     fun full(day: LocalDate): String = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.getDefault()).format(day)
@@ -102,62 +130,169 @@ object MarkedDays {
         }
     }
 
-    /** A push button at least 48dp tall; XpChrome gives it the XP look when its text is not empty. */
-    private fun button(
+    /** Plain and Light: the picked colours (mockup A4): a white dialog, the theme's cyan, deepened, on the chosen tile and Save only. */
+    private fun toned() = Themes.currentTheme == DayTheme.LIGHT || Themes.currentTheme == DayTheme.PLAIN
+
+    /** The "+ Mark a day" link's colour in the forest page (CSS): 7.3:1 on white, the night one 9:1 on the dark page. */
+    fun linkColor() =
+        when {
+            XpChrome.isOn() -> "#1D4FA8"
+            Themes.currentTheme == DayTheme.EINK -> "#000000"
+            Themes.currentTheme !is DayTheme -> "#9CC4E4"
+            else -> "#245A85"
+        }
+
+    private fun themed(
+        context: Context,
+        attr: Int,
+    ) = MaterialColors.getColor(context, attr, Color.GRAY)
+
+    /** A mark as a chip: 40dp to look at, 48dp to tap (the insets); XpChrome gives it the XP look. */
+    private fun chip(
         context: Context,
         label: String,
-        icon: Int?,
+        icon: Int,
         click: () -> Unit,
     ) = MaterialButton(context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
         text = label
         isAllCaps = false
-        textSize = 13f
+        textSize = 14f
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
         minHeight = px(context, 48f)
         minimumHeight = px(context, 48f)
-        insetTop = 0
-        insetBottom = 0
-        if (icon != null) {
-            setIconResource(icon)
-            iconSize = px(context, 18f)
+        insetTop = px(context, 4f)
+        insetBottom = px(context, 4f)
+        setIconResource(icon)
+        iconSize = px(context, 18f)
+        if (toned()) {
+            cornerRadius = px(context, 8f)
+            strokeColor = ColorStateList.valueOf(CHIP_EDGE)
+            setTextColor(INK)
+            iconTint = ColorStateList.valueOf(INK)
         }
         setOnClickListener { click() }
     }
 
-    /** The row: "Marked days", a button per mark and "+ Mark a day"; scrolls sideways when it does not fit (ponytail: no wrapping). */
+    /**
+     * The marks under the heatmap, one chip each, wrapping; null when there are none ("+ Mark a day" is a link in the
+     * forest page, on the heatmap's key line: ForestFooter).
+     */
     fun row(
         context: Context,
         marks: List<Mark>,
         open: (Mark?) -> Unit,
-    ): View {
+    ): View? {
+        if (marks.isEmpty()) return null
         val pad = px(context, 10f)
-        val add = button(context, context.getString(R.string.kuma3_marks_add), null) { open(null) }
-        val bar =
-            LinearLayout(context).apply {
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(pad, pad / 2, pad, pad / 2)
-            }
-        if (marks.isEmpty()) {
-            bar.addView(small(context, 12f).apply { setText(R.string.kuma3_marks_empty) }, LinearLayout.LayoutParams(0, -2, 1f))
-            bar.addView(add)
-            return bar
-        }
-        bar.addView(
-            small(context, 13f).apply { setText(R.string.kuma3_marks_label) },
-            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = pad },
-        )
         val today = LocalDate.now()
-        for (m in order(marks, today)) {
-            val pattern = if (m.day.year == today.year) "d MMM" else "d MMM yyyy"
-            val label = DateTimeFormatter.ofPattern(pattern, Locale.getDefault()).format(m.day)
-            val b = button(context, label, DRAWABLES[Marks.ICONS.indexOf(m.icon)]) { open(m) }
-            b.contentDescription = m.line()
-            bar.addView(b, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(context, 5f) })
+        return ChipGroup(context).apply {
+            setPadding(pad, 0, pad, pad / 2)
+            chipSpacingHorizontal = px(context, 6f)
+            chipSpacingVertical = 0
+            for (m in order(marks, today)) {
+                val pattern = if (m.day.year == today.year) "EEE d MMM" else "EEE d MMM yyyy"
+                val date = DateTimeFormatter.ofPattern(pattern, Locale.getDefault()).format(m.day)
+                val b =
+                    chip(context, date + if (m.name.isEmpty()) "" else " · ${m.name}", DRAWABLES[Marks.ICONS.indexOf(m.icon)]) { open(m) }
+                b.contentDescription = m.line()
+                addView(b)
+            }
         }
-        bar.addView(add)
-        return HorizontalScrollView(context).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(bar)
+    }
+
+    /** An icon tile of the dialog: the icon over its name. [paint] colours it. */
+    private fun tile(
+        context: Context,
+        icon: Int,
+        name: String,
+    ) = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        isClickable = true
+        isFocusable = true
+        contentDescription = name
+        // pressed and focused feedback over whatever paint() puts behind
+        val ripple = TypedValue().also { context.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true) }
+        foreground = ContextCompat.getDrawable(context, ripple.resourceId)
+        // one of eight, one chosen: TalkBack reads it as a radio button (isSelected holds the state)
+        ViewCompat.setAccessibilityDelegate(
+            this,
+            object : AccessibilityDelegateCompat() {
+                override fun onInitializeAccessibilityNodeInfo(
+                    host: View,
+                    info: AccessibilityNodeInfoCompat,
+                ) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = RadioButton::class.java.name
+                    info.isCheckable = true
+                    val on = AccessibilityNodeInfoCompat.CHECKED_STATE_TRUE
+                    info.setChecked(if (host.isSelected) on else AccessibilityNodeInfoCompat.CHECKED_STATE_FALSE)
+                    info.isSelected = false
+                }
+            },
+        )
+        addView(ImageView(context).apply { setImageResource(icon) }, LinearLayout.LayoutParams(px(context, 24f), px(context, 24f)))
+        addView(
+            small(context, 12f).apply {
+                text = name
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                gravity = Gravity.CENTER
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(context, 4f) },
+        )
+    }
+
+    /** The tile as chosen ([on]) or not: A4's colours on Plain and Light, XP's push button and selection, else the theme's own. */
+    private fun paint(
+        tile: LinearLayout,
+        on: Boolean,
+    ) {
+        val context = tile.context
+        val xp = XpChrome.isOn()
+        val ink: Int
+        if (xp && !on) {
+            tile.background = ContextCompat.getDrawable(context, R.drawable.xp_button_ripple)
+            ink = Color.BLACK
+        } else {
+            val fill: Int
+            val edge: Int
+            when {
+                xp -> {
+                    fill = XP_SEL
+                    edge = XP_SEL_EDGE
+                    ink = Color.WHITE
+                }
+                toned() -> {
+                    fill = if (on) SEL else Color.WHITE
+                    edge = if (on) SEL_EDGE else TILE_EDGE
+                    ink = if (on) SEL_INK else INK
+                }
+                on -> {
+                    fill = themed(context, com.google.android.material.R.attr.colorSecondaryContainer)
+                    edge = themed(context, androidx.appcompat.R.attr.colorPrimary)
+                    ink = themed(context, com.google.android.material.R.attr.colorOnSecondaryContainer)
+                }
+                else -> {
+                    fill = Color.TRANSPARENT
+                    edge = themed(context, com.google.android.material.R.attr.colorOutline)
+                    ink = themed(context, com.google.android.material.R.attr.colorOnSurface)
+                }
+            }
+            val shape =
+                GradientDrawable().apply {
+                    setColor(fill)
+                    setStroke(px(context, 1f), edge)
+                    cornerRadius = px(context, if (xp) 3f else 12f).toFloat()
+                }
+            // (XP: as large as the push buttons beside it, which sit 3dp inside their view)
+            tile.background = if (xp) InsetDrawable(shape, px(context, 3f)) else shape
         }
+        tile.isSelected = on
+        (tile.getChildAt(0) as ImageView).setColorFilter(ink)
+        (tile.getChildAt(1) as TextView).setTextColor(ink)
     }
 
     /**
@@ -171,7 +306,7 @@ object MarkedDays {
         old: Mark?,
         save: (Mark?, Mark) -> Unit,
         remove: (Mark) -> Unit,
-    ) {
+    ): AlertDialog {
         var day = old?.day ?: LocalDate.now()
         var current = old // the mark on screen: null for a new one
         var chosen: () -> Unit = {} // set below, once the fields and the dialog exist
@@ -199,33 +334,37 @@ object MarkedDays {
                     ).show()
                 }
             }
-        box.addView(TextInputLayout(activity).apply { addView(date) })
+        box.addView(
+            TextInputLayout(activity).apply {
+                addView(date)
+                endIconMode = TextInputLayout.END_ICON_CUSTOM
+                setEndIconDrawable(R.drawable.calendar_single_day)
+                setEndIconOnClickListener { date.performClick() }
+                // the field itself is the button TalkBack reads
+                findViewById<View>(com.google.android.material.R.id.text_input_end_icon)?.importantForAccessibility =
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            },
+        )
 
+        // the icons: two rows of four tiles, one chosen
         val names = activity.resources.getStringArray(R.array.kuma3_marks_icon_names)
-        val group =
-            MaterialButtonToggleGroup(activity).apply {
-                isSingleSelection = true
-                isSelectionRequired = true
-            }
-        val ids = Marks.ICONS.indices.map { View.generateViewId() }
-        for (i in Marks.ICONS.indices) {
-            val b =
-                MaterialButton(activity, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                    id = ids[i]
-                    setIconResource(DRAWABLES[i])
-                    iconPadding = 0
-                    setPadding(0, 0, 0, 0)
-                    minWidth = 0
-                    minimumWidth = 0
-                    insetTop = 0
-                    insetBottom = 0
-                    contentDescription = names[i]
-                    if (XpChrome.isOn()) cornerRadius = px(activity, 3f) // XP: square-ish, not the pill ends
-                }
-            group.addView(b, LinearLayout.LayoutParams(0, px(activity, 48f), 1f))
+        val tiles = Marks.ICONS.indices.map { tile(activity, DRAWABLES[it], names[it]) }
+        var picked = 0
+
+        fun pick(i: Int) {
+            picked = i
+            tiles.forEachIndexed { j, t -> paint(t, j == i) }
         }
-        group.check(ids[Marks.ICONS.indexOf(old?.icon ?: Marks.ICONS[0])])
-        box.addView(group, LinearLayout.LayoutParams(-1, -2).apply { topMargin = pad / 2 })
+        val gap = px(activity, 6f)
+        for ((n, line) in tiles.chunked(4).withIndex()) {
+            val bar = LinearLayout(activity)
+            for (t in line) {
+                t.setOnClickListener { pick(tiles.indexOf(t)) }
+                bar.addView(t, LinearLayout.LayoutParams(0, px(activity, 64f), 1f).apply { if (t !== line.first()) marginStart = gap })
+            }
+            box.addView(bar, LinearLayout.LayoutParams(-1, -2).apply { topMargin = if (n == 0) pad / 2 else gap })
+        }
+        pick(Marks.ICONS.indexOf(old?.icon ?: Marks.ICONS[0]))
 
         val name =
             TextInputEditText(activity).apply {
@@ -263,17 +402,34 @@ object MarkedDays {
                 .setTitle(old?.line() ?: activity.getString(R.string.kuma3_marks_dialog_title))
                 .setView(box)
                 .setPositiveButton(R.string.save) { _, _ ->
-                    val icon = Marks.ICONS[ids.indexOf(group.checkedButtonId).coerceAtLeast(0)]
-                    save(current, Mark(day, icon, name.text.toString()))
+                    save(current, Mark(day, Marks.ICONS[picked], name.text.toString()))
                 }.setNegativeButton(R.string.dialog_cancel, null)
                 .setNeutralButton(R.string.kuma3_marks_remove) { _, _ -> current?.let(remove) }
                 .show()
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).visibility = if (current == null) View.GONE else View.VISIBLE
+        if (toned()) {
+            // white: the window's background again, with the theme's own insets (a tint on the theme's drawable does nothing)
+            dialog.window?.let { window ->
+                val inset = Rect().also { window.decorView.background?.getPadding(it) }
+                val sheet =
+                    GradientDrawable().apply {
+                        setColor(Color.WHITE)
+                        cornerRadius = px(activity, 28f).toFloat()
+                    }
+                window.setBackgroundDrawable(InsetDrawable(sheet, inset.left, inset.top, inset.right, inset.bottom))
+            }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).apply {
+                setTextColor(SEL_INK)
+                setTypeface(typeface, Typeface.BOLD)
+            }
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(QUIET)
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(QUIET)
+        }
         chosen = {
             val other = marks.firstOrNull { it.day == day && it.day != current?.day }
             if (other != null) {
                 current = other
-                group.check(ids[Marks.ICONS.indexOf(other.icon)])
+                pick(Marks.ICONS.indexOf(other.icon))
                 showName(other.name)
                 dialog.setTitle(other.line())
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).visibility = View.VISIBLE
@@ -281,12 +437,13 @@ object MarkedDays {
                 // a free day again: the mark that was only being looked at stays where it is; back to the one this
                 // dialog was opened for (none for "+ Mark a day")
                 current = old
-                group.check(ids[Marks.ICONS.indexOf(old?.icon ?: Marks.ICONS[0])])
+                pick(Marks.ICONS.indexOf(old?.icon ?: Marks.ICONS[0]))
                 showName(old?.name.orEmpty())
                 dialog.setTitle(old?.line() ?: activity.getString(R.string.kuma3_marks_dialog_title))
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).visibility = if (old == null) View.GONE else View.VISIBLE
             }
         }
         chosen() // "+ Mark a day" opens on today, which may be marked already
+        return dialog
     }
 }

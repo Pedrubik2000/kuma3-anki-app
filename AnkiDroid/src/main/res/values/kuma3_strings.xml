@@ -87,13 +87,11 @@
         <item quantity="one">Memory Forest: %d tree</item>
         <item quantity="other">Memory Forest: %d trees</item>
     </plurals>
-    <string name="kuma3_marks_label" maxLength="41">Marked days</string>
     <string name="kuma3_marks_dialog_title" maxLength="41">Mark a day</string>
     <string name="kuma3_marks_add">+ Mark a day</string>
     <string name="kuma3_marks_name_hint">Name (optional)</string>
     <string name="kuma3_marks_remove">Remove mark</string>
     <string name="kuma3_marks_removed">Mark removed</string>
-    <string name="kuma3_marks_empty">No marked days yet. Mark an exam, a trip or a birthday to see it on the heatmap.</string>
     <string name="kuma3_marks_sync">Marked days sync with your collection.</string>
     <string-array name="kuma3_marks_icon_names">
         <item>Pin</item>
