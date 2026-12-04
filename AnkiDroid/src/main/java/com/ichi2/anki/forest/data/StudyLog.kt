@@ -4,10 +4,12 @@
 package com.ichi2.anki.forest.data
 
 import timber.log.Timber
+import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import java.util.concurrent.CancellationException
 import kotlin.math.floor
 import kotlin.math.max
 
@@ -30,6 +32,9 @@ interface ForestRow {
 interface ForestDb {
     /** Which collection this is, so what is kept between builds is never another one's. */
     val id: Any get() = this
+
+    /** Where the collection is on disk, to name the file its past days are kept in; null where there is none. */
+    val path: String? get() = null
 
     /** Runs [sql] and hands each row to [row], as it is read: big results are never held as a list. */
     fun query(
@@ -144,32 +149,26 @@ class AnkiDays(
 }
 
 /**
- * What only changes when the day does, kept between builds (the add-on's ReviewLog / AnswerTimes idea, and
- * HeatmapData.earlierDays's): the days before today are read once; each build then reads only today's reviews.
- * One key at a time: a different collection, day, card count, past review log or setting reads everything afresh.
+ * The [PastState] of the last build, kept in memory (one collection at a time): the next build of the day, or of the
+ * next, extends it. The file it is also kept in is [PastStore]'s.
  */
 object ForestCache {
-    private var key: Any? = null
-    private val kept = HashMap<String, Any>()
+    private var held: Pair<Any, PastState>? = null
 
     @Synchronized
     fun clear() {
-        key = null
-        kept.clear()
+        held = null
     }
 
     @Synchronized
-    @Suppress("UNCHECKED_CAST")
-    fun <T : Any> past(
-        key: Any,
-        name: String,
-        read: () -> T,
-    ): T {
-        if (key != this.key) {
-            kept.clear()
-            this.key = key
-        }
-        return kept.getOrPut(name, read) as T
+    fun state(id: Any): PastState? = held?.takeIf { it.first == id }?.second
+
+    @Synchronized
+    fun keep(
+        id: Any,
+        state: PastState,
+    ) {
+        held = id to state
     }
 }
 
@@ -272,9 +271,12 @@ object StudyLog {
  * Reads what the forest counts, for one choice of what to leave out: the whole collection but the [excluded] decks
  * and the [skip] cards, nothing before [sinceMs] (0: all), suspended cards kept or not.
  *
- * The statements are the add-on's (study_log.py), cut in two where it pays: the days before today, kept between
- * builds in [ForestCache] (keyed by collection, day, card count and the past review log's last id and size), and
- * today's, read each time. Where a statement differs from the Python's it says so; the results are the same.
+ * The statements are the add-on's (study_log.py), cut in two where it pays: the days before today, a [PastState]
+ * kept in memory and (with a [store] directory) in a file, and today's, read each time. A state made on an earlier
+ * day is extended by reading only the days since (a range of ids), so a rebuild costs a few milliseconds and a new day
+ * about a day's rows; it is thrown away, and everything read afresh, if the review log before its boundary is no
+ * longer the one it was made from (a sync, a deletion), or its key or the day's alignment changed. Where a
+ * statement differs from the Python's it says so; the results are the same.
  */
 class StudyReader(
     private val db: ForestDb,
@@ -283,6 +285,7 @@ class StudyReader(
     private val skip: Set<Long>,
     private val sinceMs: Long,
     private val suspended: Boolean,
+    private val store: File? = null,
 ) {
     private val cutoff = days.cutoff
     private val cutoffMs = cutoff * 1000
@@ -290,25 +293,88 @@ class StudyReader(
     private val inDecks: String
     private val only: String
 
+    /** Days ago <-> the absolute day number a [PastState] keeps (the same whatever day it is read on). */
+    private val base = cutoff.floorDiv(StudyLog.DAY_SECS)
+
     init {
         val f = StudyLog.filters(excluded, skip)
         inDecks = f.first
         only = f.second
     }
 
-    private val key: Any by lazy {
-        // the past review log's newest id and size: a sync that brings in or takes out old reviews changes one of them.
-        // (`count() where id < ?` walks 4M rows in 500 ms: the whole count, less today's rows, takes 30)
-        val newestPast = db.scalar("select max(id) from revlog where id < ?", todayMs)
-        val total = db.scalar("select count() from revlog").long()
-        val pastCount = total - db.scalar("select count() from revlog where id >= ?", todayMs).long()
-        listOf(db.id, cutoff, db.scalar("select count() from cards"), newestPast, pastCount, excluded, skip, sinceMs, suspended)
+    private fun absDay(ago: Int) = (base - ago).toInt()
+
+    private fun agoOf(abs: Int) = (base - abs).toInt()
+
+    private val key: PastKey by lazy {
+
+        fun col(field: String): Long =
+            try {
+                db.scalar("select $field from col").long()
+            } catch (e: Exception) {
+                Timber.d(e, "Memory Forest: no %s of the collection", field)
+                0L
+            }
+        PastKey(PastStore.FORMAT, PastStore.ADDON, col("crt"), col("scm"), sinceMs, excluded, skip)
     }
 
-    private fun <T : Any> past(
-        name: String,
-        read: () -> T,
-    ): T = ForestCache.past(key, name, read)
+    /** The past review log's newest id and size before [boundaryMs]: a sync or a deletion changes one of them. */
+    private fun stampOf(boundaryMs: Long): Pair<Long, Long> {
+        val newest = db.scalar("select max(id) from revlog where id < ?", boundaryMs)?.long() ?: 0L
+        // (`count() where id < ?` walks 4M rows in 500 ms: the whole count, less the rows from then on, takes 30)
+        val total = db.scalar("select count() from revlog").long()
+        return newest to total - db.scalar("select count() from revlog where id >= ?", boundaryMs).long()
+    }
+
+    private fun usable(s: PastState?): Boolean =
+        s != null &&
+            s.key == key &&
+            cutoff >= s.cutoff &&
+            (cutoff - s.cutoff) % StudyLog.DAY_SECS == 0L &&
+            stampOf((s.cutoff - StudyLog.DAY_SECS) * 1000) == (s.newest to s.count)
+
+    private val state: PastState by lazy { pastState() }
+
+    private fun pastState(): PastState {
+        val file = store?.let { dir -> db.path?.let { PastStore.fileFor(dir, it) } }
+        var held = ForestCache.state(db.id)
+        var from = held?.takeIf { usable(it) }
+        if (from == null) {
+            // one state in memory at a time: let go of the old one before the file is read or everything is read again
+            held = null
+            ForestCache.clear()
+            if (file != null) from = PastStore.read(file)?.takeIf { usable(it) }
+        }
+        return try {
+            pastStateFrom(from, held, file)
+        } catch (e: Throwable) {
+            if (from != null) {
+                // `from` may be half extended: never keep it; and a file that made a build fail is never read again
+                ForestCache.clear()
+                if (e !is CancellationException) file?.delete()
+            }
+            throw e
+        }
+    }
+
+    private fun pastStateFrom(
+        from: PastState?,
+        held: PastState?,
+        file: File?,
+    ): PastState {
+        var changed = from == null || from.cutoff != cutoff
+        val s =
+            when {
+                from == null -> fresh()
+                from.cutoff == cutoff -> from
+                else -> extended(from)
+            }
+        changed = refreshDeleted(s, from?.cutoff) || changed
+        refreshFree(s) // (kept in memory only: no reason to write the file)
+        if (s !== held) ForestCache.keep(db.id, s)
+        if (changed && file != null) PastStore.write(file, s)
+        return s
+    }
 
     private fun sinceSql(ms: Long) = if (ms != 0L) " and id >= $ms" else ""
 
@@ -322,35 +388,21 @@ class StudyReader(
         range: String,
         since: Long,
         vararg args: Any,
-    ): Counts {
-        val reviews = HashMap<Int, Long>()
-        val ms = HashMap<Int, Long>()
+    ): HashMap<Int, LongArray> {
+        val out = HashMap<Int, LongArray>()
         db.query(
             "select (? - 1 - id / 1000) / ${StudyLog.DAY_SECS}, count(), sum(time) from revlog " +
                 "where ${StudyLog.ANSWERED} and $range$only${sinceSql(since)} group by 1",
             cutoff,
             *args,
-        ) { r ->
-            reviews[r.long(0).toInt()] = r.long(1)
-            ms[r.long(0).toInt()] = r.long(2)
-        }
-        return Counts(reviews, ms)
-    }
-
-    /** Review counts and times by day, from [since] ms (0: all); [newest] bounds today's rows (the log is read up to it). */
-    fun dayCounts(
-        since: Long,
-        newest: Long = Long.MAX_VALUE,
-    ): Counts {
-        val old = past("counts:$since") { readCounts("id < ?", since, todayMs) }
-        val now = readCounts("id >= ? and id < ? and id <= ?", since, todayMs, cutoffMs, newest)
-        return Counts(old.reviews + now.reviews, old.ms + now.ms)
+        ) { r -> out[absDay(r.long(0).toInt())] = longArrayOf(r.long(1), r.long(2)) }
+        return out
     }
 
     private fun readFirstLast(
         range: String,
         vararg args: Any,
-    ): Map<Long, Pair<Long, Long>> {
+    ): HashMap<Long, Pair<Long, Long>> {
         val out = HashMap<Long, Pair<Long, Long>>()
         // Not by the cid index: walking the whole table in order is about twice as fast (the add-on's measure)
         db.query(
@@ -358,6 +410,140 @@ class StudyReader(
             *args,
         ) { r -> out[r.long(0)] = r.long(1) to r.long(2) }
         return out
+    }
+
+    private fun readAnswerTimes(
+        range: String,
+        vararg args: Any,
+    ): HashMap<Int, Double> {
+        val answers =
+            "select (? - 1 - id / 1000) / ${StudyLog.DAY_SECS} as ago, time from revlog where ${StudyLog.ANSWERED} and $range$only"
+        val ranked =
+            "select ago, time, row_number() over (partition by ago order by time) as r, " +
+                "count() over (partition by ago) as n from ($answers)"
+        val out = HashMap<Int, Double>()
+        db.query("select ago, avg(time) from ($ranked) where r in ((n + 1) / 2, (n + 2) / 2) group by ago", cutoff, *args) { r ->
+            out[absDay(r.long(0).toInt())] = r.double(1) / 1000
+        }
+        return out
+    }
+
+    private fun readDeleted(
+        range: String,
+        vararg args: Any,
+    ): HashMap<Int, IntArray> {
+        val out = HashMap<Int, IntArray>()
+        db.query(
+            "select (? - 1 - id / 1000) / ${StudyLog.DAY_SECS}, " +
+                "count(distinct case when cid not in (select id from cards) then cid end) as gone, " +
+                "count(distinct cid) from revlog where ${StudyLog.ANSWERED} and $range$only group by 1 having gone > 0",
+            cutoff,
+            *args,
+        ) { r -> out[absDay(r.long(0).toInt())] = intArrayOf(r.long(1).toInt(), r.long(2).toInt()) }
+        return out
+    }
+
+    /** Every day before today, read from the review log. */
+    private fun fresh(): PastState {
+        val stamp = stampOf(todayMs)
+        return PastState(
+            key = key,
+            cutoff = cutoff,
+            newest = stamp.first,
+            count = stamp.second,
+            firstLast = readFirstLast("id < ?", todayMs),
+            counts = readCounts("id < ?", sinceMs, todayMs),
+            record = if (sinceMs != 0L) readCounts("id < ?", 0L, todayMs) else null,
+            answers = readAnswerTimes("id < ?", todayMs),
+            gone = emptySet(),
+            deleted = HashMap(),
+            freeBase = freshFreeBase(),
+        )
+    }
+
+    /** [from], a state of an earlier day, with the days since read and added: nothing of a past day changes once it is over. */
+    private fun extended(from: PastState): PastState {
+        // the stamp first: a sync between the stamp and the reads (each its own `withCol`) only makes the next build read it all
+        val stamp = stampOf(todayMs)
+        val fromMs = (from.cutoff - StudyLog.DAY_SECS) * 1000
+        val range = "id >= ? and id < ?"
+        for ((cid, v) in readFirstLast(range, fromMs, todayMs)) {
+            val old = from.firstLast[cid]
+            from.firstLast[cid] = if (old == null) v else minOf(old.first, v.first) to maxOf(old.second, v.second)
+        }
+        from.counts.putAll(readCounts(range, sinceMs, fromMs, todayMs))
+        from.record?.putAll(readCounts(range, 0L, fromMs, todayMs))
+        from.answers.putAll(readAnswerTimes(range, fromMs, todayMs))
+        extendFreeBase(from.freeBase, fromMs)
+        return PastState(
+            from.key,
+            cutoff,
+            stamp.first,
+            stamp.second,
+            from.firstLast,
+            from.counts,
+            from.record,
+            from.answers,
+            from.gone,
+            from.deleted,
+            from.freeBase,
+            from.free,
+        )
+    }
+
+    /**
+     * The days with cards since deleted: read for every day when the cards gone from the collection are not the ones
+     * it was made for (`select distinct cid ... not in cards`: 35 ms on 4M reviews), else only for the days since
+     * [sinceCutoff] (null: all). True if it changed.
+     */
+    private fun refreshDeleted(
+        s: PastState,
+        sinceCutoff: Long?,
+    ): Boolean {
+        val gone =
+            db
+                .all("select cid from (select distinct cid from revlog) where cid not in (select id from cards)")
+                .map { it[0].long() }
+                .toSet()
+        if (gone == s.gone && sinceCutoff != null && sinceCutoff == s.cutoff) return false
+        if (gone == s.gone && sinceCutoff != null) {
+            s.deleted.putAll(readDeleted("id >= ? and id < ?", (sinceCutoff - StudyLog.DAY_SECS) * 1000, todayMs))
+        } else {
+            s.deleted = readDeleted("id < ?", todayMs)
+        }
+        s.gone = gone
+        return true
+    }
+
+    /** The free-days runs of the state's day, put together again only if they are another day's or the cards that are due have changed. */
+    private fun refreshFree(s: PastState) {
+        // (the ids add up too: one card left and another come is the same count)
+        val now = db.all("select count(), coalesce(sum(id % 1000000007), 0) from cards where queue in (1, 2, 3)")[0]
+        val liveCount = now[0].long()
+        val idSum = now[1].long()
+        val kept = s.free
+        if (kept != null && kept.cutoff == cutoff && kept.cards == liveCount && kept.idSum == idSum) return
+        val live = HashSet<Long>()
+        db.query("select id from cards where queue in (1, 2, 3)") { r -> live.add(r.long(0)) }
+        s.free = FreeState(cutoff, liveCount, idSum, assembleFree(s.freeBase, live))
+    }
+
+    /** Review counts and times by day, from [since] ms (0: all); [newest] bounds today's rows (the log is read up to it). */
+    fun dayCounts(
+        since: Long,
+        newest: Long = Long.MAX_VALUE,
+    ): Counts {
+        val old = if (since == sinceMs) state.counts else checkNotNull(state.record) { "no record kept" }
+        val now = readCounts("id >= ? and id < ? and id <= ?", since, todayMs, cutoffMs, newest)
+        val reviews = HashMap<Int, Long>()
+        val ms = HashMap<Int, Long>()
+        for (m in listOf(old, now)) {
+            for ((abs, v) in m) {
+                reviews[agoOf(abs)] = v[0]
+                ms[agoOf(abs)] = v[1]
+            }
+        }
+        return Counts(reviews, ms)
     }
 
     /**
@@ -372,11 +558,7 @@ class StudyReader(
         ) { r -> cards.add(CardRow.of(r.long(0), r.long(1).toInt(), r.long(2).toInt(), r.long(3).toInt(), r.string(4) ?: "")) }
         val newest = (db.scalar("select max(id) from revlog") as Number?)?.toLong() ?: 0L
         // up to `newest` only: a review made meanwhile is added next time, not counted twice
-        val firstLast =
-            FirstLast(
-                past("firstLast") { readFirstLast("id < ?", todayMs) },
-                readFirstLast("id >= ? and id <= ?", todayMs, newest),
-            )
+        val firstLast = FirstLast(state.firstLast, readFirstLast("id >= ? and id <= ?", todayMs, newest))
         val counts = dayCounts(sinceMs, newest)
         val dayReviews = counts.reviews
         val kept = if (sinceMs != 0L) cards.filter { (firstLast[it.cid]?.first ?: it.cid) >= sinceMs } else cards
@@ -411,39 +593,22 @@ class StudyReader(
         )
     }
 
-    private fun readAnswerTimes(
-        range: String,
-        vararg args: Any,
-    ): Map<Int, Double> {
-        val answers =
-            "select (? - 1 - id / 1000) / ${StudyLog.DAY_SECS} as ago, time from revlog where ${StudyLog.ANSWERED} and $range$only"
-        val ranked =
-            "select ago, time, row_number() over (partition by ago order by time) as r, " +
-                "count() over (partition by ago) as n from ($answers)"
+    /** {days ago: median seconds} per answer (Pace); the database takes each day's median: the past days once, today's each time. */
+    fun answerTimes(): Map<Int, Double> {
         val out = HashMap<Int, Double>()
-        db.query("select ago, avg(time) from ($ranked) where r in ((n + 1) / 2, (n + 2) / 2) group by ago", cutoff, *args) { r ->
-            out[r.long(0).toInt()] = r.double(1) / 1000
-        }
+        for ((abs, v) in state.answers) out[agoOf(abs)] = v
+        for ((abs, v) in readAnswerTimes("id >= ? and id < ?", todayMs, cutoffMs)) out[agoOf(abs)] = v
         return out
     }
 
-    /** {days ago: median seconds} per answer (Pace); the database takes each day's median: the past days once, today's each time. */
-    fun answerTimes(): Map<Int, Double> =
-        past("answerTimes") { readAnswerTimes("id < ?", todayMs) } + readAnswerTimes("id >= ? and id < ?", todayMs, cutoffMs)
-
     /** {days ago: (cards reviewed that day since deleted, cards it reviewed)}, for the days with any deleted. */
-    fun deletedCards(): Map<Int, Pair<Int, Int>> =
-        past("deleted") {
-            val out = HashMap<Int, Pair<Int, Int>>()
-            db.query(
-                "select (? - 1 - id / 1000) / ${StudyLog.DAY_SECS}, " +
-                    "count(distinct case when cid not in (select id from cards) then cid end) as gone, " +
-                    "count(distinct cid) from revlog where ${StudyLog.ANSWERED} and id < ?$only group by 1 having gone > 0",
-                cutoff,
-                cutoffMs,
-            ) { r -> out[r.long(0).toInt()] = r.long(1).toInt() to r.long(2).toInt() }
-            out
+    fun deletedCards(): Map<Int, Pair<Int, Int>> {
+        val out = HashMap<Int, Pair<Int, Int>>()
+        for (m in listOf(state.deleted, readDeleted("id >= ? and id < ?", todayMs, cutoffMs))) {
+            for ((abs, v) in m) out[agoOf(abs)] = v[0] to v[1]
         }
+        return out
+    }
 
     /**
      * The days with no review and nothing due, as [oldest, newest] runs of `ago`, the oldest run first: days
@@ -457,7 +622,7 @@ class StudyReader(
      * has a review.
      */
     fun freeDays(): List<IntArray> {
-        val runs = past("free") { readFreeDays() }
+        val runs = checkNotNull(state.free).runs
         val studiedToday =
             db
                 .scalar("select exists (select 1 from revlog where ${StudyLog.ANSWERED} and id >= ? and id < ?$only)", todayMs, cutoffMs)
@@ -474,47 +639,139 @@ class StudyReader(
         }
     }
 
-    @Suppress("LongMethod")
-    private fun readFreeDays(): List<IntArray> {
+    private val day = "(($cutoff - 1 - id / 1000) / ${StudyLog.DAY_SECS})"
+
+    private fun freshFreeBase(): FreeBase {
         // each answer's day, the day it set the card due on, and the card's next answer's day (all as days ago)
-        val day = "(($cutoff - 1 - id / 1000) / ${StudyLog.DAY_SECS})"
         val spans =
             "select cid, $day as d, case when ivl > 0 then $day - ivl " +
                 "when ivl < 0 then ($cutoff - 1 - id / 1000 + ivl) / ${StudyLog.DAY_SECS} end as due_on, " +
                 "lead($day) over (partition by cid order by id) as next from revlog not indexed " +
                 "where id < $todayMs and not ${StudyLog.PREVIEW}$only"
-        val oldest =
-            db
-                .scalar("select max($day) from revlog where id < ? and not ${StudyLog.PREVIEW}$only", todayMs)
-                ?.int() ?: return emptyList()
-        val studied =
-            db
-                .all("select distinct $day from revlog where ${StudyLog.ANSWERED} and id < ?$only", todayMs)
-                .map { it[0].int() }
-                .toSet()
-        val ranges =
-            "select min(due_on, $oldest) as older, case when next is not null then next + 1 " +
-                "when cid in (select id from cards where queue in (1, 2, 3)) then 0 else -1 end as newer from ($spans) " +
-                "where due_on is not null"
+        val oldest = db.scalar("select max($day) from revlog where id < ? and not ${StudyLog.PREVIEW}$only", todayMs)?.int()
+        val studied = HashSet<Int>()
+        db.query("select distinct $day from revlog where ${StudyLog.ANSWERED} and id < ?$only", todayMs) { r ->
+            studied.add(absDay(r.long(0).toInt()))
+        }
+        val ranges = HashMap<Long, Int>()
+        val last = HashMap<Long, Int>()
+        // The Python adds each answer's range (due day to the day after the next answer, or on to today) in one statement
+        // with `cid in (select id from cards where queue in (1, 2, 3))` for the last answers. Here the ranges of the answers
+        // with a next one (final, and only if the due day is not after it) are counted, and the last answer of each card
+        // is kept apart, to be put together with the cards that are due now (assembleFree).
+        db.query(
+            "select lc, a, b, count() from (select case when next is null then cid end as lc, due_on as a, " +
+                "case when next is not null then next + 1 end as b from ($spans) " +
+                "where due_on is not null and (next is null or due_on >= next + 1)) group by lc, a, b",
+        ) { r ->
+            if (r.isNull(0)) {
+                ranges[PastStore.pack(absDay(r.long(1).toInt()), absDay(r.long(2).toInt()))] = r.long(3).toInt()
+            } else {
+                last[r.long(0)] = absDay(r.long(1).toInt())
+            }
+        }
+        return FreeBase(oldest?.let { absDay(it) }, studied, ranges, last)
+    }
+
+    /** One answer of a card in the days being added: the day it set the card due on, as an absolute day, or null. */
+    private class Answer(
+        val day: Int,
+        val due: Int?,
+    )
+
+    /** [fb] with the answers from [fromMs] to today in it: each card's old last answer meets its first new one. */
+    private fun extendFreeBase(
+        fb: FreeBase,
+        fromMs: Long,
+    ) {
+        db.query("select distinct $day from revlog where ${StudyLog.ANSWERED} and id >= ? and id < ?$only", fromMs, todayMs) { r ->
+            fb.studied.add(absDay(r.long(0).toInt()))
+        }
+
+        fun add(
+            older: Int,
+            newer: Int,
+        ) {
+            val k = PastStore.pack(older, newer)
+            fb.ranges[k] = (fb.ranges[k] ?: 0) + 1
+        }
+
+        fun flush(
+            cid: Long,
+            answers: List<Answer>,
+        ) {
+            val before = fb.last[cid]
+            // (a range counts from the due day to the day after the next answer, if the due day is not after it)
+            if (before != null && before <= answers[0].day - 1) add(before, answers[0].day - 1)
+            for (i in 0 until answers.size - 1) {
+                val due = answers[i].due
+                if (due != null && due <= answers[i + 1].day - 1) add(due, answers[i + 1].day - 1)
+            }
+            val due = answers.last().due
+            if (due != null) fb.last[cid] = due else fb.last.remove(cid)
+        }
+        var cid = 0L
+        var answers = ArrayList<Answer>()
+        db.query(
+            "select cid, id, ivl from revlog where id >= ? and id < ? and not ${StudyLog.PREVIEW}$only order by cid, id",
+            fromMs,
+            todayMs,
+        ) { r ->
+            if (r.long(0) != cid && answers.isNotEmpty()) {
+                flush(cid, answers)
+                answers = ArrayList()
+            }
+            cid = r.long(0)
+            val seconds = r.long(1) / 1000
+            val dayAgo = (cutoff - 1 - seconds) / StudyLog.DAY_SECS
+            val ivl = r.long(2)
+            val dueAgo =
+                when {
+                    ivl > 0 -> dayAgo - ivl
+                    ivl < 0 -> (cutoff - 1 - seconds + ivl) / StudyLog.DAY_SECS
+                    else -> null
+                }
+            answers.add(Answer(absDay(dayAgo.toInt()), dueAgo?.let { absDay(it.toInt()) }))
+        }
+        if (answers.isNotEmpty()) flush(cid, answers)
+    }
+
+    /**
+     * The days with no review and nothing due, as [oldest, newest] runs of `ago`, the oldest run first: the Python's
+     * sweep over what [freshFreeBase] and [extendFreeBase] keep, with [live], the cards in learning or review now.
+     */
+    private fun assembleFree(
+        fb: FreeBase,
+        live: Set<Long>,
+    ): List<IntArray> {
+        val oldestAbs = fb.oldest ?: return emptyList()
+        val oldest = agoOf(oldestAbs)
+        check(oldest in 0..2 * PastStore.MAX_DAYS) { "the oldest day, $oldest days ago, is not believable" }
         val due = IntArray(oldest + 2)
+        for ((k, n) in fb.ranges) {
+            due[agoOf((k and 0xffffffffL).toInt())] += n
+            due[agoOf((k shr 32).toInt()) + 1] -= n
+        }
+        val studied = fb.studied.map { agoOf(it) }
         val after = studied.sorted()
-        for (row in db.all("select older, newer, count() from ($ranges) where older >= max(newer, 0) group by 1, 2")) {
-            val older = row[0].int()
-            var newer = row[1].int()
-            val n = row[2].int()
+        for ((cid, dueAbs) in fb.last) {
+            val older = agoOf(dueAbs)
+            var newer = if (cid in live) 0 else -1
+            if (older < max(newer, 0)) continue
             if (newer < 0) { // due until the first day studied on or after its due day
                 val at = after.binarySearch(older).let { if (it >= 0) it + 1 else -it - 1 } // bisect_right
                 newer = if (at > 0) after[at - 1] + 1 else 0
                 if (newer > older) continue
             }
-            due[newer] += n
-            due[older + 1] -= n
+            due[newer] += 1
+            due[older + 1] -= 1
         }
+        val studiedSet = studied.toSet()
         val runs = ArrayList<IntArray>()
         var level = 0
         for (d in 0..oldest) {
             level += due[d]
-            if (d !in studied && level <= 0) {
+            if (d !in studiedSet && level <= 0) {
                 if (runs.isNotEmpty() && runs.last()[0] == d - 1) runs.last()[0] = d else runs.add(intArrayOf(d, d))
             }
         }

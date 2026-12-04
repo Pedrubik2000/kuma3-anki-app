@@ -9,6 +9,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -78,6 +79,7 @@ object Payload {
         zone: ZoneId,
         config: ForestConfig,
         words: I18n,
+        cacheDir: File? = null,
     ): Map<String, Any?> {
         val days = AnkiDays(dayCutoff, zone)
         val ankiToday = days.date(0) // Anki's day: until the rollover hour, still yesterday's anniversaries
@@ -87,7 +89,7 @@ object Payload {
         // when the forest begins (Ignore before): never later than Anki's today
         val begin = date(config.ignoreBefore)?.let { days.start(minOf(it, ankiToday)) }
 
-        val reader = StudyReader(db, days, excluded, skip, begin?.let { it * 1000 } ?: 0L, config.keepSuspended)
+        val reader = StudyReader(db, days, excluded, skip, begin?.let { it * 1000 } ?: 0L, config.keepSuspended, cacheDir)
         val rows = reader.loadRows()
         var forest = ForestData.buildForest(rows, days, today, nowTs, null)
         // Nature "peaceful": every animal earned at the first look, big days, cured leeches' songbirds, no crows

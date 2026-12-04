@@ -12,12 +12,19 @@ import com.ichi2.anki.forest.data.I18n
 import com.ichi2.anki.forest.data.Payload
 import com.ichi2.anki.libanki.Collection
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.time.Clock
 import java.time.LocalDateTime
 import java.time.temporal.WeekFields
 import java.util.Locale
+import kotlin.coroutines.coroutineContext
 
 /**
  * The settings of the Memory Forest add-on (its config.json keys) that kuma3 offers; the defaults
@@ -80,11 +87,19 @@ object ForestPayload {
         config: ForestConfig,
         locale: (String) -> String? = ::assetLocale,
         clock: Clock = Clock.systemDefaultZone(),
+        cacheDir: File? = File(AnkiDroidApp.instance.noBackupFilesDir, "forest"),
     ): String =
-        withContext(Dispatchers.Default) {
-            val (id, day) = withCol { Pair(listOf(System.identityHashCode(this), db.database.path), sched.dayCutoff to sched.today) }
-            json(WithColDb(id), day.first, day.second, config, locale, clock)
+        // one build at a time in the process (a second waits, then finds the past days already extended), each statement
+        // on its own turn of the collection, and a cancelled build stops before its next statement
+        gate.withLock {
+            withContext(Dispatchers.IO) {
+                val job = coroutineContext.job
+                val (id, day) = withCol { Pair(System.identityHashCode(this) to db.database.path, sched.dayCutoff to sched.today) }
+                json(WithColDb(id.first, id.second, job), day.first, day.second, config, locale, clock, cacheDir)
+            }
         }
+
+    private val gate = Mutex()
 
     /** The same over any database that speaks the collection's SQL, with Anki's day [dayCutoff] and [today] given. */
     fun json(
@@ -94,10 +109,11 @@ object ForestPayload {
         config: ForestConfig,
         locale: (String) -> String?,
         clock: Clock = Clock.systemDefaultZone(),
+        cacheDir: File? = null,
     ): String {
         val now = LocalDateTime.now(clock)
         val words = I18n(config.language.ifEmpty { "en" }, locale)
-        return Payload.toJson(Payload.build(db, dayCutoff, today, now, clock.zone, config, words)).toString()
+        return Payload.toJson(Payload.build(db, dayCutoff, today, now, clock.zone, config, words, cacheDir)).toString()
     }
 
     private fun assetLocale(name: String): String? =
@@ -137,7 +153,8 @@ object ForestPayload {
     private class ColDb(
         private val col: Collection,
     ) : ForestDb {
-        override val id: Any = listOf(System.identityHashCode(col), col.db.database.path)
+        override val id: Any = System.identityHashCode(col) to col.db.database.path
+        override val path: String? = col.db.database.path
 
         override fun query(
             sql: String,
@@ -153,14 +170,19 @@ object ForestPayload {
 
     /** The same, a statement at a time: each takes the collection for itself and lets go of it. */
     private class WithColDb(
-        override val id: Any,
+        hash: Int,
+        override val path: String?,
+        private val job: Job,
     ) : ForestDb {
+        override val id: Any = hash to path
+
         override fun query(
             sql: String,
             vararg args: Any,
             row: (ForestRow) -> Unit,
         ) {
-            // (called on a Default thread, between the pure parts: waits for its turn on the collection's own thread)
+            // (called on an IO thread, between the pure parts: waits for its turn on the collection's own thread)
+            job.ensureActive()
             runBlocking { withCol { ColDb(this).query(sql, *args, row = row) } }
         }
     }
