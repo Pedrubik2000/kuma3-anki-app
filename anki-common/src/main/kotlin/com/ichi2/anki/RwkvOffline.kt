@@ -241,6 +241,7 @@ object RwkvOffline {
                     singleModel = singleModel(context),
                 )
             Timber.i("RWKV prepare: replaying %s reviews in the background; %d ms", replayed, SystemClock.elapsedRealtime() - started)
+            prepared = true
             val announced = replayed >= TOAST_AFTER_REPLAYED && toastEnabled(context)
             if (announced) {
                 showToast(context, context.getString(R.string.kuma3_rwkv_rebuilding, replayed))
@@ -252,6 +253,18 @@ object RwkvOffline {
             loadFailed(context, "prepare failed: ${Log.getStackTraceString(e).take(4000)}")
         }
     }
+
+    /**
+     * An undo changed the review history under the model state: the backend rebuilds it on its own
+     * thread (~1 s) and the deck list, drawn meanwhile without RWKV's scores, is redrawn when it is
+     * done. Nothing after a load that was given up: the next prepare starts over.
+     */
+    fun historyChanged(context: Context) {
+        if (prepared && !gaveUp) refreshWhenReady(context, replayed = 0, announced = false)
+    }
+
+    /** The backend has been handed the models at least once (never in the unit tests). */
+    private var prepared = false
 
     /**
      * A rebuild started elsewhere (the statistics' RWKV calibration, `pages/SearchStatsExtended.kt`): the
