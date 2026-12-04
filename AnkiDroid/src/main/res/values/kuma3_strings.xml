@@ -21,6 +21,42 @@
     <string name="kuma3_pref_forest_summary">A forest that grows with your study, and its heatmap, below the decks instead of the Review heatmap. Memory Forest by Barak Levy (MIT)</string>
     <string name="kuma3_pref_forest_scenery" maxLength="41">Scenery</string>
     <string name="kuma3_pref_forest_nature" maxLength="41">Nature</string>
+    <string name="kuma3_nature_customize">Customize %1$s ›</string>
+    <string name="kuma3_nature_customize_mix">Customize your own mix, from %1$s ›</string>
+    <string name="kuma3_nature_title">Customize %1$s</string>
+    <string name="kuma3_nature_title_mix">Customize your own mix, from %1$s</string>
+    <string name="kuma3_nature_note_own">Change anything here to make it your own mix.</string>
+    <string name="kuma3_nature_note_mix">Reset a row to put the level\'s own choice back.</string>
+    <string name="kuma3_nature_fire">Fire</string>
+    <string name="kuma3_nature_asteroid">Asteroid</string>
+    <string name="kuma3_nature_ponds">Ponds</string>
+    <string name="kuma3_nature_ponds_note">A week or more away leaves a pond. Nothing is lost.</string>
+    <string name="kuma3_nature_breaks_out_after">Breaks out after</string>
+    <string name="kuma3_nature_goes_out_after">Goes out after</string>
+    <string name="kuma3_nature_strikes_after">Strikes after</string>
+    <string name="kuma3_nature_smoke_hint">Smoke rises the day before, as a warning.</string>
+    <string name="kuma3_nature_asteroid_hint">It waits in the sky as a warning, closer each day you miss. A review turns it back.</string>
+    <string name="kuma3_nature_crows">Crows on leeches</string>
+    <string name="kuma3_nature_crows_hint">Anki\'s Leech threshold, in Deck Options, says when a card is a leech.</string>
+    <string name="kuma3_nature_grass">Tall grass</string>
+    <string name="kuma3_nature_after">After</string>
+    <string name="kuma3_nature_tumbleweeds">Tumbleweeds</string>
+    <string name="kuma3_nature_tumbleweeds_hint">When your overdue reviews reach twice what you usually do in a day.</string>
+    <string name="kuma3_nature_restart">Start again from %1$s</string>
+    <!-- a changed row: its value, and what the level has -->
+    <string name="kuma3_nature_changed">%1$s · %2$s: %3$d</string>
+    <plurals name="kuma3_nature_days_without_reviews">
+        <item quantity="one">%d day without reviews</item>
+        <item quantity="other">%d days without reviews</item>
+    </plurals>
+    <plurals name="kuma3_nature_days_without_new_cards">
+        <item quantity="one">%d day without new cards</item>
+        <item quantity="other">%d days without new cards</item>
+    </plurals>
+    <plurals name="kuma3_nature_days_of_study">
+        <item quantity="one">%d day of study</item>
+        <item quantity="other">%d days of study</item>
+    </plurals>
     <string-array name="kuma3_forest_nature_notes">
         <item>Miss a day: nothing is lost. A week or more away leaves a pond in the forest.</item>
         <item>Miss 2 days in a row: smoke rises as a warning. Miss one more: a fire spreads until 7 days of study put it out.</item>

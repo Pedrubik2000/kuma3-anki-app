@@ -160,6 +160,25 @@ class EventsTest {
     }
 
     @Test
+    fun customizeKeepsOnlyRealChangesToTheLevel() {
+        val diff = ForestTestSupport.Diff()
+        for ((i, c) in ref["customs"]!!.arr().withIndex()) {
+            val raw = ForestState.plain(c.obj()["raw"]!!)
+            for ((level, want) in c.obj()["levels"]!!.obj()) {
+                val got =
+                    listOf(
+                        Events.customValues(level, raw),
+                        Events.rules(level, raw),
+                        Events.marks(Events.rules(level, raw)),
+                    )
+                ForestTestSupport.compare(want, Payload.toJson(got), diff, "custom$i.$level")
+            }
+        }
+        println("events-test customs ${ref["customs"]!!.arr().size} $diff")
+        assertEquals(diff.toString(), 0, diff.different)
+    }
+
+    @Test
     fun theLevelsOwnRulesAndMarks() {
         val diff = ForestTestSupport.Diff()
         for ((level, both) in ref["rules"]!!.obj()) {

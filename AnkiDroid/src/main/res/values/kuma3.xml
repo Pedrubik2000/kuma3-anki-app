@@ -13,6 +13,21 @@
     <string name="kuma3_forest_scenery_key" translatable="false">kuma3_forest_scenery</string>
     <string name="kuma3_forest_sky_clock_key" translatable="false">kuma3_forest_sky_clock</string>
     <string name="kuma3_forest_nature_key" translatable="false">kuma3_forest_nature</string>
+    <string name="kuma3_forest_nature_custom_key" translatable="false">kuma3_forest_nature_custom</string>
+    <string name="kuma3_forest_nature_custom_link_key" translatable="false">kuma3_forest_nature_custom_link</string>
+    <!-- Settings > kuma3 > Nature > Customize (Kuma3NatureFragment) -->
+    <string name="kuma3_nature_screen_key" translatable="false">kuma3NatureScreen</string>
+    <string name="kuma3_nature_note_key" translatable="false">kuma3_nature_note</string>
+    <string name="kuma3_nature_cost_key" translatable="false">kuma3_nature_cost</string>
+    <string name="kuma3_nature_ponds_key" translatable="false">kuma3_nature_ponds</string>
+    <string name="kuma3_nature_fire_from_key" translatable="false">kuma3_nature_fire_from</string>
+    <string name="kuma3_nature_fire_heal_key" translatable="false">kuma3_nature_fire_heal</string>
+    <string name="kuma3_nature_strike_after_key" translatable="false">kuma3_nature_strike_after</string>
+    <string name="kuma3_nature_crows_key" translatable="false">kuma3_nature_crows</string>
+    <string name="kuma3_nature_grass_key" translatable="false">kuma3_nature_grass</string>
+    <string name="kuma3_nature_grass_after_key" translatable="false">kuma3_nature_grass_after</string>
+    <string name="kuma3_nature_tumbleweeds_key" translatable="false">kuma3_nature_tumbleweeds</string>
+    <string name="kuma3_nature_restart_key" translatable="false">kuma3_nature_restart</string>
     <string-array name="kuma3_forest_nature_values" translatable="false">
         <item>peaceful</item>
         <item>wild</item>

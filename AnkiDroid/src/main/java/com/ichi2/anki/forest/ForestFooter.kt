@@ -90,6 +90,7 @@ class ForestFooter(
                     skyClock = Kuma3Settings.forestSkyClock,
                     keepEarlierTrees = Kuma3Settings.forestKeepTrees,
                     nature = Kuma3Settings.forestNature,
+                    natureCustom = Kuma3Settings.forestNatureCustom,
                     language = if (Locale.getDefault().language == "es") "es" else "en",
                 )
             // (settled is in the key: a sync that changed nothing still lets a held strike or fire come)

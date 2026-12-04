@@ -10,8 +10,8 @@ import java.util.zip.CRC32
 /**
  * What the way you study does to the forest besides the trees themselves: the Nature setting (Peaceful, Wild: smoke and
  * fire, Merciless: an asteroid), the big days' flowers, the tall grass, the cured leeches' songbirds and the backlog.
- * Everything is read from the days you studied (`ago`: 0 today, 1 yesterday ...), as the add-on does. Not ported: Customize
- * (the marks and numbers of a level: [rules] are the level's own) and the debug timeline.
+ * Everything is read from the days you studied (`ago`: 0 today, 1 yesterday ...), as the add-on does. Customize ([rules]) changes
+ * a level's marks and numbers. Not ported: the debug timeline.
  */
 object Events {
     val LEVELS = listOf("peaceful", "wild", "merciless")
@@ -56,7 +56,7 @@ object Events {
     /** How far back a run of missed days is looked for. */
     const val LOOKBACK_DAYS = 3660
 
-    private val MARKS = listOf("crows", "grass", "tumbleweeds")
+    val MARKS = listOf("crows", "grass", "tumbleweeds")
 
     /** A setting's value, or the default if it isn't one of the levels. */
     fun natureLevel(value: String?): String = if (value in LEVELS) value!! else DEFAULT_NATURE
@@ -74,8 +74,50 @@ object Events {
             put("grass_after", STAGNANT_AFTER)
         }
 
-    /** events.rules without Customize: the level's own. */
-    fun rules(level: String): Map<String, Any> = ownRules(level)
+    /** A number Customize may change: the level it belongs to (null: every level's), its range. */
+    class NumberRule(
+        val belongs: String?,
+        val lo: Int,
+        val hi: Int,
+    )
+
+    /** events.NUMBERS (the own values are in [ownRules]). */
+    val NUMBERS =
+        mapOf(
+            "strike_after" to NumberRule("merciless", 1, 14), // days missed in a row before the asteroid strikes
+            "fire_from" to NumberRule("wild", 2, 14), // the day missed in a row the fire breaks out on
+            "fire_heal" to NumberRule("wild", 1, 30), // days of study that put it out
+            "grass_after" to NumberRule(null, 3, 60), // days without new cards before the grass grows
+        )
+
+    /**
+     * The part of [raw] (the config's `nature_custom`, as parsed JSON) that is a real change to [level]: known keys only, marks as
+     * booleans, numbers as whole numbers in their range, none that are the level's own anyway or that the level has no use for.
+     */
+    fun customValues(
+        level: String,
+        raw: Any?,
+    ): Map<String, Any> {
+        val own = ownRules(level)
+        val out = LinkedHashMap<String, Any>()
+        if (raw !is Map<*, *>) return out
+        for ((key, value) in raw) {
+            if (key in MARKS) {
+                if (value is Boolean && value != own[key]) out[key as String] = value
+            } else if (key in NUMBERS) {
+                val n = NUMBERS.getValue(key as String)
+                if ((n.belongs != null && n.belongs != level) || value !is Int || value < n.lo || value > n.hi) continue
+                if (value != own[key]) out[key] = value
+            }
+        }
+        return out
+    }
+
+    /** The level with its Customize changes ([raw], the config's `nature_custom`) on top. */
+    fun rules(
+        level: String,
+        raw: Any? = null,
+    ): Map<String, Any> = ownRules(level) + customValues(level, raw)
 
     /** The bad habits' marks on and off, for the page. */
     fun marks(r: Map<String, Any>): Map<String, Boolean> = MARKS.associateWith { r[it] == true }

@@ -23,6 +23,9 @@ object Kuma3Settings {
     /** Memory Forest: what a day without reviews costs: "peaceful", "wild" or "merciless". */
     val forestNature: String get() = Prefs.getString(R.string.kuma3_forest_nature_key, "peaceful").orEmpty()
 
+    /** Memory Forest: Customize Nature, the add-on's `nature_custom` as JSON (only what differs from the level's own); empty: none. */
+    val forestNatureCustom: String get() = Prefs.getString(R.string.kuma3_forest_nature_custom_key, "").orEmpty()
+
     /** Memory Forest: the hour of the scene follows the clock instead of being the scenery's own. */
     val forestSkyClock by Prefs.booleanPref(R.string.kuma3_forest_sky_clock_key, false)
 

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Settings > kuma3 > Nature > Customize (com.ichi2.anki.kuma3.Kuma3NatureFragment): none of these persists by itself, every change
+     rewrites the one string kuma3_forest_nature_custom. Titles, summaries, visibility and values are set in the fragment. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:search="http://schemas.android.com/apk/com.bytehamster.lib.preferencesearch"
+    android:title="@string/kuma3_nature_title"
+    android:key="@string/kuma3_nature_screen_key">
+    <Preference
+        android:key="@string/kuma3_nature_note_key"
+        android:selectable="false"
+        android:persistent="false"
+        search:ignore="true" />
+    <!-- Fire (Wild), Asteroid (Merciless) or Ponds (Peaceful): the title and the rows shown follow the level -->
+    <PreferenceCategory
+        android:key="@string/kuma3_nature_cost_key">
+        <Preference
+            android:key="@string/kuma3_nature_ponds_key"
+            android:selectable="false"
+            android:persistent="false"
+            android:summary="@string/kuma3_nature_ponds_note" />
+        <com.ichi2.preferences.IncrementerNumberRangePreferenceCompat
+            android:key="@string/kuma3_nature_fire_from_key"
+            android:title="@string/kuma3_nature_breaks_out_after"
+            android:persistent="false"
+            android:defaultValue="3"
+            app:min="2"
+            app:max="14" />
+        <com.ichi2.preferences.IncrementerNumberRangePreferenceCompat
+            android:key="@string/kuma3_nature_fire_heal_key"
+            android:title="@string/kuma3_nature_goes_out_after"
+            android:persistent="false"
+            android:defaultValue="7"
+            app:min="1"
+            app:max="30" />
+        <com.ichi2.preferences.IncrementerNumberRangePreferenceCompat
+            android:key="@string/kuma3_nature_strike_after_key"
+            android:title="@string/kuma3_nature_strikes_after"
+            android:persistent="false"
+            android:defaultValue="1"
+            app:min="1"
+            app:max="14" />
+    </PreferenceCategory>
+    <!-- the three bad habits' marks (the add-on names no group for them) -->
+    <PreferenceCategory>
+        <CheckBoxPreference
+            android:key="@string/kuma3_nature_crows_key"
+            android:title="@string/kuma3_nature_crows"
+            android:summary="@string/kuma3_nature_crows_hint"
+            android:persistent="false" />
+        <CheckBoxPreference
+            android:key="@string/kuma3_nature_grass_key"
+            android:title="@string/kuma3_nature_grass"
+            android:persistent="false" />
+        <com.ichi2.preferences.IncrementerNumberRangePreferenceCompat
+            android:key="@string/kuma3_nature_grass_after_key"
+            android:dependency="@string/kuma3_nature_grass_key"
+            android:title="@string/kuma3_nature_after"
+            android:persistent="false"
+            android:defaultValue="7"
+            app:min="3"
+            app:max="60" />
+        <CheckBoxPreference
+            android:key="@string/kuma3_nature_tumbleweeds_key"
+            android:title="@string/kuma3_nature_tumbleweeds"
+            android:summary="@string/kuma3_nature_tumbleweeds_hint"
+            android:persistent="false" />
+    </PreferenceCategory>
+    <Preference
+        android:key="@string/kuma3_nature_restart_key"
+        android:persistent="false" />
+</PreferenceScreen>

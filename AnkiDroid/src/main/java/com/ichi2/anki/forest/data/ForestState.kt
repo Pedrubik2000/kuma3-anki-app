@@ -54,18 +54,28 @@ class ForestState(
             emptyMap()
         }
 
-    private fun plain(e: JsonElement): Any? =
-        when (e) {
-            is JsonNull -> null
-            is JsonObject -> e.mapValues { plain(it.value) }
-            is JsonArray -> e.map { plain(it) }
-            is JsonPrimitive ->
-                when {
-                    e.isString -> e.content
-                    e.content == "true" || e.content == "false" -> e.content.toBoolean()
-                    else ->
-                        e.content.toLongOrNull()?.let { if (it in Int.MIN_VALUE..Int.MAX_VALUE) it.toInt() else it }
-                            ?: e.content.toDouble()
-                }
-        }
+    companion object {
+        /** [text] as plain Kotlin values (maps, lists, strings, booleans, Int, Long, Double, null), or null where it is no JSON. */
+        fun parse(text: String): Any? =
+            try {
+                plain(Json.parseToJsonElement(text))
+            } catch (_: Exception) {
+                null
+            }
+
+        fun plain(e: JsonElement): Any? =
+            when (e) {
+                is JsonNull -> null
+                is JsonObject -> e.mapValues { plain(it.value) }
+                is JsonArray -> e.map { plain(it) }
+                is JsonPrimitive ->
+                    when {
+                        e.isString -> e.content
+                        e.content == "true" || e.content == "false" -> e.content.toBoolean()
+                        else ->
+                            e.content.toLongOrNull()?.let { if (it in Int.MIN_VALUE..Int.MAX_VALUE) it.toInt() else it }
+                                ?: e.content.toDouble()
+                    }
+            }
+    }
 }

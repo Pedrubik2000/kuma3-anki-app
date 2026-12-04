@@ -20,6 +20,41 @@
     <string name="kuma3_pref_forest_summary">Un bosque que crece con tu estudio, y su mapa de calor, debajo de los mazos en lugar del mapa de calor de repasos. Memory Forest de Barak Levy (MIT)</string>
     <string name="kuma3_pref_forest_scenery">Paisaje</string>
     <string name="kuma3_pref_forest_nature">Naturaleza</string>
+    <string name="kuma3_nature_customize">Personalizar %1$s ›</string>
+    <string name="kuma3_nature_customize_mix">Tu propia mezcla, a partir de %1$s ›</string>
+    <string name="kuma3_nature_title">Personalizar %1$s</string>
+    <string name="kuma3_nature_title_mix">Tu propia mezcla, a partir de %1$s</string>
+    <string name="kuma3_nature_note_own">Cambia aquí lo que quieras para crear tu propia mezcla.</string>
+    <string name="kuma3_nature_note_mix">Restablece una fila para recuperar la opción del propio nivel.</string>
+    <string name="kuma3_nature_fire">Incendio</string>
+    <string name="kuma3_nature_asteroid">Asteroide</string>
+    <string name="kuma3_nature_ponds">Estanques</string>
+    <string name="kuma3_nature_ponds_note">Una semana o más sin estudiar deja un estanque. No se pierde nada.</string>
+    <string name="kuma3_nature_breaks_out_after">Se declara tras</string>
+    <string name="kuma3_nature_goes_out_after">Se apaga tras</string>
+    <string name="kuma3_nature_strikes_after">Impacta tras</string>
+    <string name="kuma3_nature_smoke_hint">El día anterior sale humo, como aviso.</string>
+    <string name="kuma3_nature_asteroid_hint">Espera en el cielo como aviso, más cerca cada día que faltas. Un repaso lo aleja.</string>
+    <string name="kuma3_nature_crows">Cuervos en las sanguijuelas</string>
+    <string name="kuma3_nature_crows_hint">El «Umbral para olvidadas» de Anki, en Opciones del mazo, decide cuándo una tarjeta es una sanguijuela.</string>
+    <string name="kuma3_nature_grass">Hierba alta</string>
+    <string name="kuma3_nature_after">Tras</string>
+    <string name="kuma3_nature_tumbleweeds">Plantas rodadoras</string>
+    <string name="kuma3_nature_tumbleweeds_hint">Cuando tus repasos atrasados llegan al doble de lo que sueles hacer en un día.</string>
+    <string name="kuma3_nature_restart">Empezar de nuevo desde %1$s</string>
+    <string name="kuma3_nature_changed">%1$s · %2$s: %3$d</string>
+    <plurals name="kuma3_nature_days_without_reviews">
+        <item quantity="one">%d día sin repasos</item>
+        <item quantity="other">%d días sin repasos</item>
+    </plurals>
+    <plurals name="kuma3_nature_days_without_new_cards">
+        <item quantity="one">%d día sin tarjetas nuevas</item>
+        <item quantity="other">%d días sin tarjetas nuevas</item>
+    </plurals>
+    <plurals name="kuma3_nature_days_of_study">
+        <item quantity="one">%d día de estudio</item>
+        <item quantity="other">%d días de estudio</item>
+    </plurals>
     <string-array name="kuma3_forest_nature_notes">
         <item>Si faltas un día, no se pierde nada. Una semana o más sin estudiar deja un estanque en el bosque.</item>
         <item>Si faltas 2 días seguidos, sale humo como aviso. Si faltas uno más, se extiende un incendio hasta que 7 días de estudio lo apagan.</item>

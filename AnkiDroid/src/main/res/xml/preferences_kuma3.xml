@@ -3,6 +3,7 @@
 <!-- Settings > kuma3: read by com.ichi2.anki.kuma3.Kuma3Settings (keys must match) -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:search="http://schemas.android.com/apk/com.bytehamster.lib.preferencesearch"
     android:title="kuma3"
     android:key="@string/kuma3_screen_key">
     <PreferenceCategory android:title="@string/kuma3_pref_forest_category">
@@ -25,6 +26,12 @@
             android:entries="@array/kuma3_forest_nature_labels"
             android:entryValues="@array/kuma3_forest_nature_values"
             android:defaultValue="peaceful" />
+        <!-- "Customize <level> ›": its title is set by Kuma3SettingsFragment; opens the nested page like the custom sync server does -->
+        <Preference
+            android:key="@string/kuma3_forest_nature_custom_link_key"
+            android:dependency="@string/kuma3_forest_key"
+            android:fragment="com.ichi2.anki.kuma3.Kuma3NatureFragment"
+            search:ignore="true" />
         <SwitchPreferenceCompat
             android:key="@string/kuma3_forest_sky_clock_key"
             android:dependency="@string/kuma3_forest_key"

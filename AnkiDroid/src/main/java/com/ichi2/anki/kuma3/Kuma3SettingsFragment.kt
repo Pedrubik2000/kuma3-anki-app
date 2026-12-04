@@ -4,6 +4,7 @@ package com.ichi2.anki.kuma3
 
 import android.app.DatePickerDialog
 import android.content.DialogInterface
+import androidx.core.content.edit
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
@@ -11,6 +12,8 @@ import com.ichi2.anki.BuildConfig
 import com.ichi2.anki.R
 import com.ichi2.anki.RwkvOffline
 import com.ichi2.anki.forest.ForestPayload
+import com.ichi2.anki.forest.data.Events
+import com.ichi2.anki.forest.data.ForestState
 import com.ichi2.anki.leaderboard.Leaderboard
 import com.ichi2.anki.preferences.SettingsFragment
 import com.ichi2.anki.preferences.requirePreference
@@ -21,6 +24,27 @@ class Kuma3SettingsFragment : SettingsFragment() {
         get() = R.xml.preferences_kuma3
     override val analyticsScreenNameConstant: String
         get() = "prefs.kuma3"
+
+    override fun onResume() {
+        super.onResume()
+        updateNatureLink(Kuma3Settings.forestNature) // (Customize may have made it "your own mix")
+    }
+
+    /**
+     * The Nature row's summary: the level and what it costs (a dialog message would hide the list of levels), the
+     * level alone once Customize changed it (its own numbers would be wrong). And the link under it:
+     * "Customize <level> ›", or "Customize your own mix, from <level> ›" once something differs.
+     */
+    private fun updateNatureLink(level: String) {
+        val values = resources.getStringArray(R.array.kuma3_forest_nature_values)
+        val i = values.indexOf(level).coerceAtLeast(0)
+        val name = resources.getStringArray(R.array.kuma3_forest_nature_labels)[i]
+        val mix = Events.customValues(Events.natureLevel(level), ForestState.parse(Kuma3Settings.forestNatureCustom)).isNotEmpty()
+        findPreference<Preference>(getString(R.string.kuma3_forest_nature_custom_link_key))?.title =
+            getString(if (mix) R.string.kuma3_nature_customize_mix else R.string.kuma3_nature_customize, name)
+        findPreference<Preference>(getString(R.string.kuma3_forest_nature_key))?.summary =
+            if (mix) name else "$name\n${resources.getStringArray(R.array.kuma3_forest_nature_notes)[i]}"
+    }
 
     override fun initSubscreen() {
         // the leaderboard's default depends on the sign-in: show the value in effect
@@ -41,12 +65,16 @@ class Kuma3SettingsFragment : SettingsFragment() {
             }
         }
         // the add-on's sceneries on offer today (a seasonal one only in its week), in the words its page uses
-        // the summary says what the chosen level costs (a dialog message would hide the list of levels)
-        requirePreference<ListPreference>(R.string.kuma3_forest_nature_key).summaryProvider =
-            Preference.SummaryProvider<ListPreference> { pref ->
-                val i = pref.findIndexOfValue(pref.value).coerceAtLeast(0)
-                "${pref.entries[i]}\n${resources.getStringArray(R.array.kuma3_forest_nature_notes)[i]}"
+        // picking another level starts again from its own marks and numbers; the chosen one picked again keeps
+        // the mix made from it (both as the add-on does)
+        requirePreference<ListPreference>(R.string.kuma3_forest_nature_key).setOnPreferenceChangeListener { pref, level ->
+            if (level != (pref as ListPreference).value) {
+                preferenceManager.sharedPreferences?.edit { remove(getString(R.string.kuma3_forest_nature_custom_key)) }
             }
+            updateNatureLink(level as String)
+            true
+        }
+        updateNatureLink(Kuma3Settings.forestNature)
         requirePreference<ListPreference>(R.string.kuma3_forest_scenery_key).apply {
             // ponytail: reads the forest's locale file here, on the main thread (once per opening of this screen)
             val rows =

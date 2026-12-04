@@ -61,6 +61,8 @@ data class ForestConfig(
     val keepEarlierTrees: Boolean = false,
     /** "nature": "peaceful", "wild" or "merciless" (events.py): what a day without reviews costs the forest */
     val nature: String = "peaceful",
+    /** "nature_custom": the level's changes (Customize), as JSON: only what differs from the level's own (events.custom_values); empty: none */
+    val natureCustom: String = "",
 )
 
 /** The phone's first day of the week, Sunday 0 (Monday 1 ... Saturday 6), as the page counts days. */

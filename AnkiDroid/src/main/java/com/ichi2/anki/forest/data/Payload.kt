@@ -90,7 +90,19 @@ object Payload {
         val natureDays = if (first == null) built.reviewDays else built.reviewDays.filter { it <= first }.toSet()
         val startKey = if (begin != null) config.ignoreBefore + (if (keep) " kept" else "") else null
         val state = ForestState(cacheDir?.let { File(it, "state.json") })
-        val nature = Nature.apply(built, Events.natureLevel(config.nature), natureDays, reader, days, today, settled, state, startKey)
+        val nature =
+            Nature.apply(
+                built,
+                Events.natureLevel(config.nature),
+                natureDays,
+                reader,
+                days,
+                today,
+                settled,
+                state,
+                startKey,
+                ForestState.parse(config.natureCustom),
+            )
         var forest = nature.forest
         val extras = nature.extras
         val allTrees = forest.trees

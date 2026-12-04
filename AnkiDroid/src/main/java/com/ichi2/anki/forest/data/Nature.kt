@@ -6,7 +6,7 @@ package com.ichi2.anki.forest.data
 /**
  * The events on the add-on's side (events_state.apply): the forest after Nature has had its say, and what the page needs
  * to show it. Nature is read afresh from the days studied each time; only what has been shown is remembered, in [ForestState].
- * Without Customize (the level's own rules) and without the settings dialog's preview (everything shown is remembered).
+ * With Customize ([Events.rules]: the level's own marks and numbers, changed) and without the settings dialog's preview (everything shown is remembered).
  */
 object Nature {
     private const val STRIKE_KEY = "strike"
@@ -33,8 +33,9 @@ object Nature {
         settled: Boolean,
         state: ForestState,
         start: String?,
+        custom: Any? = null,
     ): Result {
-        val rules = Events.rules(level)
+        val rules = Events.rules(level, custom)
         val st = state.load()
         val ago = { n: Int -> days.date(n).toString() }
         val save = { state.save(st) }
