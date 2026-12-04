@@ -149,9 +149,15 @@ class ReviewerFragment :
     private fun setupXp() {
         val game = XpReview.attach(requireActivity() as? AnkiActivity ?: return, binding.mainLayout) ?: return
         xp = game
+
+        // a card that failed to load is the screen's own error to show
+        suspend fun card() =
+            runCatching { viewModel.currentCard.await() }
+                .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+                .getOrNull()
         // the first card may be there before anyone listens
-        lifecycleScope.launch { game.question(viewModel.currentCard.await()) }
-        viewModel.onCardUpdatedFlow.collectIn(lifecycleScope) { game.question(viewModel.currentCard.await()) }
+        lifecycleScope.launch { card()?.let { game.question(it, answerShown = viewModel.showingAnswer.value) } }
+        viewModel.onCardUpdatedFlow.collectIn(lifecycleScope) { card()?.let { game.question(it) } }
         viewModel.showingAnswer.collectIn(lifecycleScope) { if (it) game.answerShown() }
         viewModel.answerFeedbackFlow.collectIn(lifecycleScope) { game.answered(it.number + 1) }
         viewModel.mediaGroupCompletedFlow.collectIn(lifecycleScope) { game.audioDone() }
@@ -166,6 +172,11 @@ class ReviewerFragment :
     override fun onResume() {
         super.onResume()
         xp?.resume()
+    }
+
+    override fun onDestroyView() {
+        xp?.detach()
+        super.onDestroyView()
     }
 
     override fun onStop() {

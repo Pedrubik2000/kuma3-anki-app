@@ -94,10 +94,12 @@ class XpReview private constructor(
                 android.widget.RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
             )
         }
-        // the new study screen has no counts bar to cover: the strip is a row of its own under the toolbar
+        // the new study screen has no counts bar to cover: the strip is a row of its own
         barHost?.let {
             bar.background = ResourcesCompat.getDrawable(activity.resources, R.drawable.xp_status, null)
-            it.addView(bar, 1, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            // right above the card, wherever the toolbar is (top, bottom or hidden)
+            val at = it.indexOfChild(it.findViewById(R.id.web_view_container)).coerceAtLeast(0)
+            it.addView(bar, at, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         bar.setOnClickListener { XpWindows.quests(activity) }
         overlay.addView(said, FrameLayout.LayoutParams(1, 1))
@@ -112,7 +114,13 @@ class XpReview private constructor(
         handler.post(tick)
     }
 
-    fun question(card: Card) {
+    /** [answerShown]: the screen was built again with the answer already up (no speed bonus for that one) */
+    fun question(
+        card: Card,
+        answerShown: Boolean = false,
+    ) {
+        // the new study screen says some cards twice (at its start, after bury / suspend / delete)
+        if (card.id == cardId && !shown) return
         cardId = card.id
         deckId = card.did
         // the deck's name in the Luna title bar
@@ -142,7 +150,15 @@ class XpReview private constructor(
         if (XpGame.isBoss(deckId, cardId)) {
             balloon(activity.getString(R.string.kuma3_xp_boss_card), activity.getString(R.string.kuma3_xp_boss_card_msg, card.lapses))
         }
+        if (answerShown) {
+            shown = true
+            thinkMs = Long.MAX_VALUE
+            bar.setClock(-1f, false)
+        }
     }
+
+    /** the screen is destroyed without closing (it is built again): the clock's ticks stop */
+    fun detach() = handler.removeCallbacksAndMessages(null)
 
     fun audioDone() {
         if (shown || clockOn) return
@@ -228,8 +244,15 @@ class XpReview private constructor(
         }
     }
 
-    private fun bottomOffset() =
-        ((activity.findViewById<View?>(R.id.bottom_area_layout) ?: activity.findViewById<View?>(R.id.bottom_layout))?.height ?: 0) + dp(24)
+    private fun bottomOffset(): Int {
+        // the new study screen: whatever lies under the card (the answer buttons may be in a toolbar at the bottom)
+        activity.findViewById<View?>(R.id.web_view_container)?.let { card ->
+            val c = IntArray(2).also { card.getLocationInWindow(it) }
+            val o = IntArray(2).also { overlay.getLocationInWindow(it) }
+            return (o[1] + overlay.height - c[1] - card.height).coerceAtLeast(0) + dp(24)
+        }
+        return (activity.findViewById<View?>(R.id.bottom_area_layout)?.height ?: 0) + dp(24)
+    }
 
     private fun textView(
         text: String,
