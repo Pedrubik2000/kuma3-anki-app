@@ -23,7 +23,7 @@
     <string name="kuma3_pref_forest_nature" maxLength="41">Nature</string>
     <string name="kuma3_nature_customize">Customize %1$s ›</string>
     <string name="kuma3_nature_customize_mix">Customize your own mix, from %1$s ›</string>
-    <string name="kuma3_nature_title">Customize %1$s</string>
+    <string name="kuma3_nature_title" maxLength="41">Customize %1$s</string>
     <string name="kuma3_nature_title_mix">Customize your own mix, from %1$s</string>
     <string name="kuma3_nature_note_own">Change anything here to make it your own mix.</string>
     <string name="kuma3_nature_note_mix">Reset a row to put the level\'s own choice back.</string>
@@ -31,16 +31,16 @@
     <string name="kuma3_nature_asteroid">Asteroid</string>
     <string name="kuma3_nature_ponds">Ponds</string>
     <string name="kuma3_nature_ponds_note">A week or more away leaves a pond. Nothing is lost.</string>
-    <string name="kuma3_nature_breaks_out_after">Breaks out after</string>
-    <string name="kuma3_nature_goes_out_after">Goes out after</string>
-    <string name="kuma3_nature_strikes_after">Strikes after</string>
+    <string name="kuma3_nature_breaks_out_after" maxLength="41">Breaks out after</string>
+    <string name="kuma3_nature_goes_out_after" maxLength="41">Goes out after</string>
+    <string name="kuma3_nature_strikes_after" maxLength="41">Strikes after</string>
     <string name="kuma3_nature_smoke_hint">Smoke rises the day before, as a warning.</string>
     <string name="kuma3_nature_asteroid_hint">It waits in the sky as a warning, closer each day you miss. A review turns it back.</string>
-    <string name="kuma3_nature_crows">Crows on leeches</string>
+    <string name="kuma3_nature_crows" maxLength="41">Crows on leeches</string>
     <string name="kuma3_nature_crows_hint">Anki\'s Leech threshold, in Deck Options, says when a card is a leech.</string>
-    <string name="kuma3_nature_grass">Tall grass</string>
-    <string name="kuma3_nature_after">After</string>
-    <string name="kuma3_nature_tumbleweeds">Tumbleweeds</string>
+    <string name="kuma3_nature_grass" maxLength="41">Tall grass</string>
+    <string name="kuma3_nature_after" maxLength="41">After</string>
+    <string name="kuma3_nature_tumbleweeds" maxLength="41">Tumbleweeds</string>
     <string name="kuma3_nature_tumbleweeds_hint">When your overdue reviews reach twice what you usually do in a day.</string>
     <string name="kuma3_nature_restart">Start again from %1$s</string>
     <!-- a changed row: its value, and what the level has -->
