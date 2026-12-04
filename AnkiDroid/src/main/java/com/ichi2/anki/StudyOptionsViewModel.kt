@@ -92,6 +92,19 @@ class StudyOptionsViewModel : ViewModel() {
         }
 
     /**
+     * Whether more reviews in the deck list than in the queue are not shown as buried: the preset has
+     * RWKV-Instant order (the deck list is counted again as cards fall below their target, the queue keeps
+     * the count it was built with) and no card of the deck is buried.
+     */
+    private fun Collection.rwkvInstantDriftNotBurying(configId: Long): Boolean =
+        try {
+            backend.getDeckConfig(configId).config.rwkvReviewInstantOrderEnabled && !sched.haveBuried()
+        } catch (e: Exception) {
+            Timber.w(e, "deck preset not read for the deck overview")
+            false
+        }
+
+    /**
      * See https://github.com/ankitects/anki/blob/b05c9d15986ab4e33daa2a47a947efb066bb69b6/qt/aqt/overview.py#L226-L272
      */
     private fun Collection.updateStateFromCollection() {
@@ -112,6 +125,12 @@ class StudyOptionsViewModel : ViewModel() {
         // The queue takes its order from the selected deck's preset (sort_options in the backend).
         val rwkvReviewsNote = if (buriedReview > 0 && !deck.isFiltered) rwkvInstantNotReady(deck.conf) else null
         if (rwkvReviewsNote != null) buriedReview = 0
+        // kuma3: minutes after the queue was built the deck list has a few reviews more (they fell below
+        // their target since): that is not burying, and saying so was wrong on every RWKV-Instant deck.
+        // ponytail: a review sibling the queue skipped ("Bury review siblings", no card marked buried) is
+        // no longer counted as "+N buried" on these decks either; telling it from the drift needs the
+        // queue and the deck list counted from the same scores in the backend.
+        if (buriedReview > 0 && !deck.isFiltered && rwkvInstantDriftNotBurying(deck.conf)) buriedReview = 0
         val isDynamic = deck.isFiltered
         val fullName = deck.getString("name")
         val description =
