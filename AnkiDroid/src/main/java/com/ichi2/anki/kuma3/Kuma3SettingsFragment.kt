@@ -2,6 +2,8 @@
 
 package com.ichi2.anki.kuma3
 
+import android.app.DatePickerDialog
+import android.content.DialogInterface
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
 import com.ichi2.anki.BuildConfig
@@ -33,6 +35,49 @@ class Kuma3SettingsFragment : SettingsFragment() {
         for (key in listOf(R.string.kuma3_rwkv_model_key, R.string.kuma3_rwkv_single_model_key, R.string.kuma3_rwkv_precision_key)) {
             requirePreference<Preference>(key).setOnPreferenceChangeListener { _, _ ->
                 view?.post { RwkvOffline.prepareAfterOpen(requireContext().applicationContext, now = true) }
+                true
+            }
+        }
+        requirePreference<Preference>(R.string.kuma3_forest_from_key).apply {
+            // (a value that is not a date counts as none, as the forest reads it)
+            fun from() = runCatching { java.time.LocalDate.parse(Kuma3Settings.forestFrom.orEmpty()) }.getOrNull()
+
+            fun showFrom() {
+                val day = from()
+                summary =
+                    if (day == null) {
+                        getString(R.string.kuma3_pref_forest_everything)
+                    } else {
+                        val format =
+                            java.time.format.DateTimeFormatter
+                                .ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
+                        getString(R.string.kuma3_pref_forest_from_summary, day.format(format))
+                    }
+            }
+            showFrom()
+            setOnPreferenceClickListener {
+                val day = from() ?: java.time.LocalDate.now()
+                DatePickerDialog(
+                    requireContext(),
+                    { _, year, month, dayOfMonth ->
+                        Kuma3Settings.forestFrom =
+                            java.time.LocalDate
+                                .of(year, month + 1, dayOfMonth)
+                                .toString()
+                        showFrom()
+                    },
+                    day.year,
+                    day.monthValue - 1,
+                    day.dayOfMonth,
+                ).apply {
+                    datePicker.maxDate =
+                        com.ichi2.anki.common.time.TimeManager.time
+                            .intTimeMS()
+                    setButton(DialogInterface.BUTTON_NEUTRAL, getString(R.string.kuma3_pref_forest_everything_button)) { _, _ ->
+                        Kuma3Settings.forestFrom = ""
+                        showFrom()
+                    }
+                }.show()
                 true
             }
         }

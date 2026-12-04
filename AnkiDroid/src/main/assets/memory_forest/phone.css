@@ -1,0 +1,56 @@
+.card { margin: 0; padding: 0; }
+.af-panel { margin-top: 12px; }
+/* the line the card shows while it has no forest to draw (the template, web/phone.js): quiet, off the screen's edges */
+.af-panel.af-phone-wait { margin: 0; padding: 32px 20px; font: 14px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; color: #676c69; text-align: center; }
+.night_mode .af-panel.af-phone-wait, .nightMode .af-panel.af-phone-wait { color: #a3a8a5; }
+/* the full-screen icons: on the forest's corner, and at the end of the calendar's footer (web/phone.js) */
+.af-turn.af-expand { position: absolute; z-index: 3; top: 8px; right: 8px; box-sizing: border-box; width: 36px; height: 36px; min-height: 0; margin: 0; padding: 0;
+  display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(40, 42, 41, 0.5); color: rgba(255, 255, 255, 0.92);
+  line-height: 0; -webkit-tap-highlight-color: transparent; }
+/* (in the forest's other corner in right to left, as the deck list's cog is: forest.css .af-rtl .af-scene .af-top) */
+.af-rtl .af-turn.af-expand:not(.af-expand-cal) { right: auto; left: 8px; }
+.af-turn.af-expand::after { content: ''; position: absolute; left: -4px; top: -4px; right: -4px; bottom: -4px; }
+.af-turn.af-expand-cal { position: relative; top: auto; right: auto; flex: none; order: 5; width: 30px; height: 30px; margin: 0 0 0 12px; background: rgba(128, 128, 128, 0.16); color: inherit; }
+.af-turn.af-expand-cal::after { left: -7px; top: -7px; right: -7px; bottom: -7px; }
+.af-phone-shell:fullscreen .af-panel, .af-phone-shell:fullscreen .af-cal { position: static; }
+/* (and without the panel's margins over and under it, which a phone held sideways has no room for: they pushed the forest off the screen's foot) */
+.af-phone-shell:fullscreen .af-panel { margin: 0 auto; }
+.af-phone-shell.af-full-cal:fullscreen .af-cal { margin-top: 0; }  /* (the calendar alone: no forest above to keep its 24px from) */
+.af-phone-shell:fullscreen .af-turn.af-expand-cal { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; margin: 0; }
+/* the calendar's footer: Today (only while today is off screen) and the key on one row, the journal its own last line */
+.af-cal-swiped .af-cal-foot { flex-wrap: wrap; align-items: center; min-height: 30px; margin-top: 4px; }
+.af-cal-swiped .af-cal-foot .af-cal-key { order: 2; flex-wrap: nowrap; white-space: nowrap; margin-left: auto; }
+/* (beside the icon, as in right to left: forest.css's .af-cal-shade + .af-cal-key, as specific and read later, had it centred) */
+.af-panel:not(.af-rtl) .af-cal-swiped .af-cal-foot > .af-cal-key { margin-left: auto; }
+.af-cal-swiped .af-cal-acts { order: 1; margin: 0; }
+.af-rtl .af-cal-swiped .af-cal-foot > .af-cal-acts { margin: 0; }  /* (at the row's start in right to left too: forest.css's desktop margins floated Today to the middle) */
+.af-cal-swiped .af-cal-journal { order: 9; flex: 1 0 100%; margin: 8px 0 0; }
+.af-rtl .af-cal-swiped .af-cal-journal { margin: 8px 0 0; }  /* (the whole row, as left to right) */
+.af-cal-swiped .af-cal-today { position: relative; height: 28px; line-height: 26px; padding: 0 12px !important; font-size: 12.5px; border-radius: 14px !important; }
+.af-cal-swiped .af-cal-today::after { content: ''; position: absolute; left: -4px; right: -4px; top: -8px; bottom: -8px; }
+/* the one line under it all, and the greys, readable on AnkiDroid's day and night cards */
+.af-phone-shell { --fg-subtle: #676c69; }
+.night_mode .af-phone-shell, .nightMode .af-phone-shell { --fg-subtle: #a3a8a5; }
+.af-phone-note { font: 11px/1.4 var(--af-font, -apple-system, "Segoe UI", system-ui, sans-serif); color: var(--fg-subtle, #8a8f8c); text-align: left; margin: 16px auto 12px; padding: 0 12px; width: 100%; box-sizing: border-box; }
+/* (as wide as the forest above it, web/phone.js: on its two edges however wide the screen) */
+.af-phone-note[style*="max-width"] { padding: 0; }
+.af-phone-shell .af-info { border-bottom-color: rgba(128, 128, 128, 0.45); }
+.af-turn[hidden] { display: none; }
+.af-sideways { position: fixed; top: 0; left: 0; transform-origin: top left; box-sizing: border-box;
+               display: flex; flex-direction: column; justify-content: center; }
+.af-sideways .af-panel { margin: 0 auto; }
+.af-sideways .af-phone-note { margin-bottom: 0; }
+.af-sideways .af-cap-tip { display: none !important; }
+.af-phone-stage { display: flex; flex-direction: column; justify-content: center; }
+.af-phone-shell:fullscreen { overflow: hidden; }
+.af-phone-shell.af-full-cal:fullscreen .af-cal { box-sizing: border-box; padding: 14px 18px 10px; border-radius: 14px; background: rgba(128, 128, 128, 0.12); }
+.af-phone-shell:fullscreen .af-caption, .af-phone-shell:fullscreen .af-phone-note { display: none; }
+.af-phone-shell:fullscreen .af-phone-stage:not(.af-sideways) { display: flex; flex-direction: column; justify-content: center; height: 100%; }
+.af-phone-shell .af-visit-btn { height: 36px; min-width: 42px; }
+.af-phone-shell:fullscreen .af-visit { position: absolute; left: 8px; right: 8px; bottom: 8px; margin: 0; padding: 2px 10px;
+                                       border-radius: 10px; background: rgba(18, 22, 20, 0.8); color: #eef2ec; }
+.af-phone-shell:fullscreen .af-visit-about b { color: #fff; }
+.af-phone-shell:fullscreen .af-visit-btn { height: 32px; min-width: 44px; font-size: 20px; line-height: 1; }
+.af-phone-shell:fullscreen .af-visit { flex-wrap: nowrap; }
+.af-phone-shell:fullscreen .af-visit-about { flex: 1 1 auto; min-width: 0; }
+.af-phone-shell:fullscreen .af-visit-acts { flex: none; flex-wrap: nowrap; }

@@ -1,0 +1,1 @@
+(function(){"use strict";const e=window.AnkiForest;e.landscape("lake",{prepare(t){t.bot=.74,t.visitorY=t.H*.785},post(t){e.buildWater(t,{y0:.8,deep:1,shore:.765,step:2.9,tint:.28})},frame(t,r,s){e.drawWater(t,r,s)}})})();

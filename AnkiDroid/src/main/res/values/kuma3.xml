@@ -5,6 +5,15 @@
     <string name="kuma3_screen_key" translatable="false">kuma3Screen</string>
     <!-- Settings > kuma3 (com.ichi2.anki.kuma3.Kuma3Settings) -->
     <string name="kuma3_heatmap_key" translatable="false">kuma3_heatmap</string>
+    <string name="kuma3_forest_key" translatable="false">kuma3_forest</string>
+    <string name="kuma3_forest_from_key" translatable="false">kuma3_forest_from</string>
+    <string name="kuma3_forest_week_key" translatable="false">kuma3_forest_week</string>
+    <string name="kuma3_forest_streak_start_key" translatable="false">kuma3_forest_streak_start</string>
+    <string-array name="kuma3_forest_week_values" translatable="false">
+        <item>7</item>
+        <item>6</item>
+        <item>5</item>
+    </string-array>
     <string name="kuma3_deck_times_key" translatable="false">kuma3_deck_times</string>
     <string name="kuma3_leaderboard_key" translatable="false">kuma3_leaderboard</string>
     <string name="kuma3_rwkv_forecast_key" translatable="false">kuma3_rwkv_forecast</string>

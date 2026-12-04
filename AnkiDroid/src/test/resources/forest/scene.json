@@ -1,0 +1,110 @@
+{
+ "events": [
+  {
+   "age": 0,
+   "ancient": false,
+   "day": "2026-10-21",
+   "out": [
+    "meteor_shower"
+   ],
+   "streak": 100
+  },
+  {
+   "age": 365,
+   "ancient": true,
+   "day": "2026-08-12",
+   "out": [
+    "meteor_shower",
+    "harvest_moon",
+    "new_ancient"
+   ],
+   "streak": 5
+  },
+  {
+   "age": 730,
+   "ancient": false,
+   "day": "2026-10-21",
+   "out": [
+    "harvest_moon"
+   ],
+   "streak": 5
+  },
+  {
+   "age": 12,
+   "ancient": false,
+   "day": "2026-10-21",
+   "out": [],
+   "streak": 7
+  }
+ ],
+ "moods": [
+  {
+   "mood": {
+    "clock": false,
+    "environment": "natural",
+    "home": "golden_hour",
+    "landmark": "none",
+    "landscape": "lake",
+    "moon": 0.364,
+    "source": "manual",
+    "special": "natural",
+    "time": "golden_hour",
+    "weather": "clear",
+    "wind": false
+   },
+   "moon": 0.364,
+   "when": "2026-10-21T23:00:00"
+  },
+  {
+   "mood": {
+    "clock": false,
+    "environment": "natural",
+    "home": "golden_hour",
+    "landmark": "none",
+    "landscape": "lake",
+    "moon": 0.411,
+    "source": "manual",
+    "special": "natural",
+    "time": "golden_hour",
+    "weather": "clear",
+    "wind": false
+   },
+   "moon": 0.411,
+   "when": "2026-01-01T00:30:00"
+  },
+  {
+   "mood": {
+    "clock": false,
+    "environment": "natural",
+    "home": "golden_hour",
+    "landmark": "none",
+    "landscape": "lake",
+    "moon": 0.978,
+    "source": "manual",
+    "special": "natural",
+    "time": "golden_hour",
+    "weather": "clear",
+    "wind": false
+   },
+   "moon": 0.978,
+   "when": "2026-08-12T12:00:00"
+  },
+  {
+   "mood": {
+    "clock": false,
+    "environment": "natural",
+    "home": "golden_hour",
+    "landmark": "none",
+    "landscape": "lake",
+    "moon": 0.857,
+    "source": "manual",
+    "special": "natural",
+    "time": "golden_hour",
+    "weather": "clear",
+    "wind": false
+   },
+   "moon": 0.857,
+   "when": "2026-03-14T06:59:00"
+  }
+ ]
+}

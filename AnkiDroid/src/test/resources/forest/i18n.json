@@ -1,0 +1,761 @@
+[
+ {
+  "lang": "en",
+  "out": {
+   "day_month_year": [
+    "21 October 2026",
+    "29 Feb 2024"
+   ],
+   "page_strings": {
+    "dir": "ltr",
+    "format": "en-US",
+    "lang": "en",
+    "plural": "one_other",
+    "strings": {}
+   },
+   "scenery": "Natural",
+   "t": {
+    "env.natural": "Natural",
+    "journal.study_some_new_cards_and_your": "Study some new cards and your first tree will take root here.",
+    "journal.the_grass_is_growing_tall_no_new_cards_days": "The grass is growing tall: no new cards for {n} days.",
+    "journal.the_tree_you_planted_on_date": "The tree you planted on {date} turned {n} years old today.",
+    "journal.your_count_th_tree_planted_today": "Your {count}th tree, planted today with {cards} new cards.",
+    "no.such.id": "no.such.id",
+    "visitor.a_rabbit": "A rabbit"
+   },
+   "tn": [
+    [
+     "journal.the_tree_you_planted_on_date",
+     0,
+     "The tree you planted on x turned 0 years old today."
+    ],
+    [
+     "journal.the_tree_you_planted_on_date",
+     1,
+     "The tree you planted on x turned 1 year old today."
+    ],
+    [
+     "journal.the_tree_you_planted_on_date",
+     2,
+     "The tree you planted on x turned 2 years old today."
+    ],
+    [
+     "journal.the_tree_you_planted_on_date",
+     5,
+     "The tree you planted on x turned 5 years old today."
+    ],
+    [
+     "journal.the_tree_you_planted_on_date",
+     1234,
+     "The tree you planted on x turned 1,234 years old today."
+    ],
+    [
+     "journal.the_tree_you_planted_on_date",
+     21,
+     "The tree you planted on x turned 21 years old today."
+    ],
+    [
+     "journal.your_count_th_tree_planted_today",
+     0,
+     "Your 0th tree, planted today with 0 new cards."
+    ],
+    [
+     "journal.your_count_th_tree_planted_today",
+     1,
+     "Your 1th tree, planted today with 1 new card."
+    ],
+    [
+     "journal.your_count_th_tree_planted_today",
+     2,
+     "Your 2th tree, planted today with 2 new cards."
+    ],
+    [
+     "journal.your_count_th_tree_planted_today",
+     5,
+     "Your 5th tree, planted today with 5 new cards."
+    ],
+    [
+     "journal.your_count_th_tree_planted_today",
+     1234,
+     "Your 1234th tree, planted today with 1234 new cards."
+    ],
+    [
+     "journal.your_count_th_tree_planted_today",
+     21,
+     "Your 21th tree, planted today with 21 new cards."
+    ],
+    [
+     "journal.the_grass_is_growing_tall_no_new_cards_days",
+     0,
+     "The grass is growing tall: no new cards for 0 days."
+    ],
+    [
+     "journal.the_grass_is_growing_tall_no_new_cards_days",
+     1,
+     "The grass is growing tall: no new cards for 1 day."
+    ],
+    [
+     "journal.the_grass_is_growing_tall_no_new_cards_days",
+     2,
+     "The grass is growing tall: no new cards for 2 days."
+    ],
+    [
+     "journal.the_grass_is_growing_tall_no_new_cards_days",
+     5,
+     "The grass is growing tall: no new cards for 5 days."
+    ],
+    [
+     "journal.the_grass_is_growing_tall_no_new_cards_days",
+     1234,
+     "The grass is growing tall: no new cards for 1,234 days."
+    ],
+    [
+     "journal.the_grass_is_growing_tall_no_new_cards_days",
+     21,
+     "The grass is growing tall: no new cards for 21 days."
+    ]
+   ]
+  }
+ },
+ {
+  "lang": "es",
+  "out": {
+   "day_month_year": [
+    "21 de octubre de 2026",
+    "29 de feb. de 2024"
+   ],
+   "page_strings": {
+    "dir": "ltr",
+    "format": "es",
+    "lang": "es",
+    "plural": "one_other",
+    "strings": {
+     "caption.after_the_rain": "después de la lluvia",
+     "caption.city_not_found": "Ciudad no encontrada",
+     "caption.clear_sky": "cielo despejado",
+     "caption.click_to_see_all_of_it": "Haz clic para verlo entero",
+     "caption.click_to_see_their_cards": "Haz clic para ver sus tarjetas.",
+     "caption.cloudy": "nublado",
+     "caption.days_you_studied_in_a_row": "Días seguidos que has estudiado. Un día sin nada pendiente no rompe la racha.",
+     "caption.days_you_studied_in_a_row_2": "Días seguidos que has estudiado. Un día sin nada pendiente no rompe la racha y, como tu racha cuenta {week} días por semana, un día libre a la semana tampoco.",
+     "caption.days_you_studied_in_a_row_3": "Días seguidos que has estudiado. Un día sin nada pendiente no rompe la racha y, como tu racha cuenta {week} días por semana, dos días libres a la semana tampoco.",
+     "caption.deck_lit_of_n_trees": {
+      "one": "{deck}: {lit} de {n} árbol",
+      "other": "{deck}: {lit} de {n} árboles"
+     },
+     "caption.deep_winter": "pleno invierno",
+     "caption.fog": "niebla",
+     "caption.live_weather_from_met_norway_cc": "Clima en tiempo real de MET Norway (CC BY 4.0).",
+     "caption.live_weather_unavailable": "Clima en tiempo real no disponible",
+     "caption.made_up_trees_from_the_test": "Árboles inventados del ajuste «Bosque de prueba». Desactívalo en los ajustes del bosque para ver el tuyo de verdad.",
+     "caption.n_ancient": {
+      "one": "{n} ancestral",
+      "other": "{n} ancestrales"
+     },
+     "caption.n_day_streak": {
+      "one": "Racha de {n} día",
+      "other": "Racha de {n} días"
+     },
+     "caption.n_in_the_deep_forest": {
+      "one": "{n} en el bosque profundo",
+      "other": "{n} en el bosque profundo"
+     },
+     "caption.n_trees": {
+      "one": "{n} árbol",
+      "other": "{n} árboles"
+     },
+     "caption.one_tree_for_each_day_you": "Un árbol por cada día en que aprendiste tarjetas nuevas. Pasa el puntero sobre uno para ver su día y haz clic para ver sus tarjetas.",
+     "caption.openstreetmap_does_not_know_that_city": "OpenStreetMap no conoce esa ciudad, así que el escenario mantiene su propio clima. Revisa cómo está escrita, o prueba con su nombre en inglés, en los ajustes del bosque.",
+     "caption.rain": "lluvia",
+     "caption.snow": "nieve",
+     "caption.test_forest": "Bosque de prueba",
+     "caption.the_live_weather_could_not_be": "No se pudo obtener el clima en tiempo real, así que de momento el escenario mantiene su propio clima.",
+     "caption.the_scenery_chosen_in_the_forest": "El escenario, elegido en los ajustes del bosque.",
+     "caption.thunderstorm": "tormenta",
+     "caption.trees_holding_cards_from_this_deck": "Los árboles con tarjetas de este mazo conservan su color; el resto se difumina. Cámbialo con «Pantallas de mazo» en los ajustes del bosque.",
+     "caption.trees_whose_cards_you_will_likely": "Árboles cuyas tarjetas probablemente recordarás durante más de un año: la mediana de su fuerza de memoria es de al menos 365 días. Es la estabilidad de FSRS si lo usas, y el intervalo de programación si no.",
+     "caption.weather_by_met_norway": "clima de MET Norway",
+     "caption.weather_weather": "Clima: {weather}",
+     "caption.weather_weather_in_city": "Clima: {weather} en {city}",
+     "caption.weather_weather_in_city_temp": "Clima: {weather} en {city}, {temp}°",
+     "caption.weather_weather_temp": "Clima: {weather}, {temp}°",
+     "caption.your_trees_from_from_to_to": {
+      "one": "Tus árboles del {from} al {to} se alzan juntos a lo lejos, con {n} tarjeta. Dibujar cada uno por separado haría más lenta la lista de mazos.",
+      "other": "Tus árboles del {from} al {to} se alzan juntos a lo lejos, con {n} tarjetas. Dibujar cada uno por separado haría más lenta la lista de mazos."
+     },
+     "event.asteroid.a_crater": "Un cráter",
+     "event.asteroid.an_asteroid_strikes_when_ankis_day": "Un asteroide impacta cuando termina el día de Anki, a menos que repases antes. Si impacta, un bosque nuevo crece desde su cráter.",
+     "event.asteroid.asteroid_in_n_days": {
+      "one": "Asteroide: dentro de {n} día",
+      "other": "Asteroide: dentro de {n} días"
+     },
+     "event.asteroid.asteroid_struck_date": "El asteroide impactó el {date}",
+     "event.asteroid.asteroid_tomorrow": "Asteroide: mañana",
+     "event.asteroid.asteroid_tonight": "Asteroide: esta noche",
+     "event.asteroid.its_crater_can_play_it_again": "Su cráter también puede volver a mostrarlo.",
+     "event.asteroid.n_of_days_strikes_in_n_days": {
+      "one": "{missed} de {grace} días sin repasos: un asteroide se acerca e impactará dentro de {n} día, cuando termine el día de Anki. Repasa hoy para alejarlo.",
+      "other": "{missed} de {grace} días sin repasos: un asteroide se acerca e impactará dentro de {n} días, cuando termine el día de Anki. Repasa hoy para alejarlo."
+     },
+     "event.asteroid.n_of_days_strikes_tomorrow": "{missed} de {grace} días sin repasos: un asteroide se acerca e impactará mañana, cuando termine el día de Anki. Repasa hoy para alejarlo.",
+     "event.asteroid.n_of_days_strikes_tonight": "{missed} de {grace} días sin repasos: un asteroide impacta cuando termina el día de Anki, a menos que repases antes. Si impacta, un bosque nuevo crece desde su cráter.",
+     "event.asteroid.n_trees_lost_after_a_day": {
+      "one": "{n} árbol perdido tras un día sin repasos; aquí crece un bosque nuevo.",
+      "other": "{n} árboles perdidos tras un día sin repasos; aquí crece un bosque nuevo."
+     },
+     "event.asteroid.n_trees_lost_after_n_days": {
+      "one": "{n} árbol perdido tras {days} días sin repasos; aquí crece un bosque nuevo.",
+      "other": "{n} árboles perdidos tras {days} días sin repasos; aquí crece un bosque nuevo."
+     },
+     "event.asteroid.n_trees_lost_on_date": {
+      "one": "{n} árbol perdido el {date}",
+      "other": "{n} árboles perdidos el {date}"
+     },
+     "event.asteroid.n_trees_lost_on_date_after": {
+      "one": "{n} árbol perdido el {date}, tras una racha de {streak} días",
+      "other": "{n} árboles perdidos el {date}, tras una racha de {streak} días"
+     },
+     "event.asteroid.on_peaceful_or_wild_the_trees": "En Apacible o Salvaje los árboles vuelven a estar en pie",
+     "event.asteroid.turn_on_animations_in_the_forest": "Activa las animaciones en los ajustes del bosque para verlo.",
+     "event.asteroid.your_system_asks_for_less_motion": "Tu sistema pide menos movimiento: pon «Animar el bosque» en «Activado» para verlo.",
+     "event.fire.fire_n_trees": {
+      "one": "Fuego: {n} árbol",
+      "other": "Fuego: {n} árboles"
+     },
+     "event.fire.n_more_days_of_study_put": {
+      "one": "{n} día más de estudio lo apaga.",
+      "other": "{n} días más de estudio lo apagan."
+     },
+     "event.fire.n_trees_caught_fire_while_you": {
+      "one": "{n} árbol se incendió mientras no estabas.",
+      "other": "{n} árboles se incendiaron mientras no estabas."
+     },
+     "event.fire.on_fire_it_caught_while_you": {
+      "one": "<b>En llamas</b>: se incendió mientras no estabas · volverá a estar verde tras {n} día más de estudio",
+      "other": "<b>En llamas</b>: se incendió mientras no estabas · volverá a estar verde tras {n} días más de estudio"
+     },
+     "event.fire.smoke_is_rising_after_n_days": {
+      "one": "Sale humo tras un día sin repasos. Estudia hoy, o mañana el bosque se incendiará.",
+      "other": "Sale humo tras {n} días sin repasos. Estudia hoy, o mañana el bosque se incendiará."
+     },
+     "event.fire.smoke_study_today": "Humo: estudia hoy",
+     "event.fire.smoking": "Humeante",
+     "event.tumbleweeds.review_hell_n_reviews_overdue_clear": {
+      "one": "<b>Infierno de repasos</b>: {n} repaso atrasado. Complétalo y las plantas rodadoras se irán con el viento.",
+      "other": "<b>Infierno de repasos</b>: {n} repasos atrasados. Complétalos y las plantas rodadoras se irán con el viento."
+     },
+     "event.tumbleweeds.review_hell_n_reviews_overdue_where": {
+      "one": "<b>Infierno de repasos</b>: {n} repaso atrasado, cuando un día normal tiene {usual}. Complétalo y las plantas rodadoras se irán con el viento.",
+      "other": "<b>Infierno de repasos</b>: {n} repasos atrasados, cuando un día normal tiene {usual}. Complétalos y las plantas rodadoras se irán con el viento."
+     },
+     "heatmap.a_minute": "un minuto",
+     "heatmap.about_n_reviews_a_day": {
+      "one": "Alrededor de {n} repaso al día",
+      "other": "Unos {n} repasos al día"
+     },
+     "heatmap.about_n_reviews_a_day_studied": {
+      "one": "Alrededor de {n} repaso por día de estudio",
+      "other": "Unos {n} repasos por día de estudio"
+     },
+     "heatmap.about_n_reviews_and_time_a": {
+      "one": "Alrededor de {n} repaso y {time} por día de estudio",
+      "other": "Unos {n} repasos y {time} por día de estudio"
+     },
+     "heatmap.about_n_reviews_and_time_a_2": {
+      "one": "Alrededor de {n} repaso y {time} al día",
+      "other": "Unos {n} repasos y {time} al día"
+     },
+     "heatmap.all_n_of_its_cards_have": {
+      "one": "Sus {n} tarjetas se han eliminado desde entonces",
+      "other": "Sus {n} tarjetas se han eliminado desde entonces"
+     },
+     "heatmap.and_n_more_marked": {
+      "one": "y {n} día marcado más",
+      "other": "y {n} días marcados más"
+     },
+     "heatmap.back_to_today": "Volver a hoy",
+     "heatmap.beat_your_longest_streak_n_days": {
+      "one": "Este día superas tu racha más larga ({n} día) si estudias cada día hasta entonces",
+      "other": "Este día superas tu racha más larga ({n} días) si estudias cada día hasta entonces"
+     },
+     "heatmap.beat_your_longest_streak_n_days_2": {
+      "one": "Este día superas tu racha más larga ({n} día)",
+      "other": "Este día superas tu racha más larga ({n} días)"
+     },
+     "heatmap.before_your_first_review": "Antes de tu primer repaso",
+     "heatmap.before_your_forest_began": "Antes de que empezara tu bosque",
+     "heatmap.birthday": "Cumpleaños",
+     "heatmap.both_of_its_cards_have_since": "Sus dos tarjetas se han eliminado desde entonces",
+     "heatmap.by_year": "Por año",
+     "heatmap.click_to_go_to_its_tree": "Haz clic para ir a su árbol",
+     "heatmap.day_day_of_a_n_day": {
+      "one": "Día {day} de una racha de {n} día",
+      "other": "Día {day} de una racha de {n} días"
+     },
+     "heatmap.day_day_of_n_in_a": {
+      "one": "Día {day} de {n} seguido",
+      "other": "Día {day} de {n} seguidos"
+     },
+     "heatmap.day_day_of_your_n_day": {
+      "one": "Día {day} de tu racha de {n} día",
+      "other": "Día {day} de tu racha de {n} días"
+     },
+     "heatmap.day_day_of_your_streak": "Día {day} de tu racha",
+     "heatmap.didnt_break_a_n_day_streak": {
+      "one": "No rompió una racha de {n} día",
+      "other": "No rompió una racha de {n} días"
+     },
+     "heatmap.doesnt_break_your_n_day_streak": {
+      "one": "No rompe tu racha de {n} día",
+      "other": "No rompe tu racha de {n} días"
+     },
+     "heatmap.done": "Hecho",
+     "heatmap.earlier": "Antes",
+     "heatmap.exam": "Examen",
+     "heatmap.fast": "Rápido",
+     "heatmap.from_n_reviews": {
+      "one": "{from}–{n} repasos",
+      "other": "{from}–{n} repasos"
+     },
+     "heatmap.from_to_s_per_answer": "{from}–{to} s por respuesta",
+     "heatmap.from_to_to": "Del {from} al {to}",
+     "heatmap.from_to_today": "Del {from} hasta hoy",
+     "heatmap.h_hr_m_min": "{h} h {m} min",
+     "heatmap.heart": "Corazón",
+     "heatmap.its_card_has_since_been_deleted": "Su tarjeta se ha eliminado desde entonces",
+     "heatmap.january_to_december": "De enero a diciembre",
+     "heatmap.last_day_of_a_n_day": {
+      "one": "Último día de una racha de {n} día",
+      "other": "Último día de una racha de {n} días"
+     },
+     "heatmap.later": "Después",
+     "heatmap.less": "Menos",
+     "heatmap.mark_icon": "Icono de la marca",
+     "heatmap.mark_name": "Nombre de la marca",
+     "heatmap.median_s_s_per_answer_n": {
+      "one": "Mediana de {s} s por respuesta, {n} repaso, {due} aún pendientes",
+      "other": "Mediana de {s} s por respuesta, {n} repasos, {due} aún pendientes"
+     },
+     "heatmap.median_s_s_per_answer_n_2": {
+      "one": "Mediana de {s} s por respuesta, {n} repaso",
+      "other": "Mediana de {s} s por respuesta, {n} repasos"
+     },
+     "heatmap.more": "Más",
+     "heatmap.n_cards_due": {
+      "one": "{n} tarjeta programada",
+      "other": "{n} tarjetas programadas"
+     },
+     "heatmap.n_cards_due_after_today": {
+      "one": "{n} tarjeta programada después de hoy",
+      "other": "{n} tarjetas programadas después de hoy"
+     },
+     "heatmap.n_cards_due_later_this_month": {
+      "one": "{n} tarjeta programada más adelante este mes",
+      "other": "{n} tarjetas programadas más adelante este mes"
+     },
+     "heatmap.n_days": {
+      "one": "{n} día",
+      "other": "{n} días"
+     },
+     "heatmap.n_days_from_to_to": {
+      "one": "{n} día, del {from} al {to}",
+      "other": "{n} días, del {from} al {to}"
+     },
+     "heatmap.n_days_from_to_today": {
+      "one": "{n} día, del {from} hasta hoy",
+      "other": "{n} días, del {from} hasta hoy"
+     },
+     "heatmap.n_days_in_a_row": {
+      "one": "{n} día seguido",
+      "other": "{n} días seguidos"
+     },
+     "heatmap.n_days_since_date": {
+      "one": "{n} día · Desde el {date}",
+      "other": "{n} días · Desde el {date}"
+     },
+     "heatmap.n_hr": "{n} h",
+     "heatmap.n_of_its_of_cards_have": {
+      "one": "{n} de sus {of} tarjetas se ha eliminado desde entonces",
+      "other": "{n} de sus {of} tarjetas se han eliminado desde entonces"
+     },
+     "heatmap.n_reviews": {
+      "one": "{n} repaso",
+      "other": "{n} repasos"
+     },
+     "heatmap.n_reviews_2": {
+      "one": "{n}+ repasos",
+      "other": "{n}+ repasos"
+     },
+     "heatmap.n_reviews_in_time": {
+      "one": "{n} repaso en {time}",
+      "other": "{n} repasos en {time}"
+     },
+     "heatmap.n_reviews_no_time_kept": {
+      "one": "{n} repaso, sin tiempo registrado",
+      "other": "{n} repasos, sin tiempo registrado"
+     },
+     "heatmap.n_reviews_so_far_due_still": {
+      "one": "{n} repaso hasta ahora, {due} aún pendientes",
+      "other": "{n} repasos hasta ahora, {due} aún pendientes"
+     },
+     "heatmap.n_reviews_so_far_in_time": {
+      "one": "{n} repaso hasta ahora en {time}, {due} aún pendientes",
+      "other": "{n} repasos hasta ahora en {time}, {due} aún pendientes"
+     },
+     "heatmap.name_in_n_days": {
+      "one": "{name} dentro de {n} día",
+      "other": "{name} dentro de {n} días"
+     },
+     "heatmap.name_today": "{name} hoy",
+     "heatmap.name_tomorrow": "{name} mañana",
+     "heatmap.not_studied": "Sin estudiar",
+     "heatmap.not_studied_a_day_off": "Sin estudiar: un día libre",
+     "heatmap.not_studied_a_pond_in_your": "Sin estudiar: un estanque en tu bosque",
+     "heatmap.not_studied_since_date": "Sin estudiar desde el {date}",
+     "heatmap.not_studied_so_far": "Sin estudiar hasta ahora",
+     "heatmap.not_studied_yet": "Aún sin estudiar",
+     "heatmap.not_studied_yet_n_cards_due": {
+      "one": "Aún sin estudiar, {n} tarjeta pendiente",
+      "other": "Aún sin estudiar, {n} tarjetas pendientes"
+     },
+     "heatmap.nothing_due_today": "Nada pendiente hoy",
+     "heatmap.nothing_due_yet": "Nada programado todavía",
+     "heatmap.nothing_was_due": "No había nada pendiente",
+     "heatmap.pace": "Ritmo",
+     "heatmap.pass_your_second_longest_streak_n": {
+      "one": "Este día superas tu segunda racha más larga ({n} día) si estudias cada día hasta entonces",
+      "other": "Este día superas tu segunda racha más larga ({n} días) si estudias cada día hasta entonces"
+     },
+     "heatmap.pass_your_second_longest_streak_n_2": {
+      "one": "Este día superas tu segunda racha más larga ({n} día)",
+      "other": "Este día superas tu segunda racha más larga ({n} días)"
+     },
+     "heatmap.pass_your_third_longest_streak_n": {
+      "one": "Este día superas tu tercera racha más larga ({n} día) si estudias cada día hasta entonces",
+      "other": "Este día superas tu tercera racha más larga ({n} días) si estudias cada día hasta entonces"
+     },
+     "heatmap.pass_your_third_longest_streak_n_2": {
+      "one": "Este día superas tu tercera racha más larga ({n} día)",
+      "other": "Este día superas tu tercera racha más larga ({n} días)"
+     },
+     "heatmap.pin": "Alfiler",
+     "heatmap.planted_tree_n_new_cards": {
+      "one": "Árbol plantado: {n} tarjeta nueva",
+      "other": "Árbol plantado: {n} tarjetas nuevas"
+     },
+     "heatmap.ponds_and_animals_count_from_here": "Los estanques cuentan desde aquí",
+     "heatmap.reach_a_n_day_streak_on": {
+      "one": "Este día alcanzas una racha de {n} día si estudias cada día hasta entonces",
+      "other": "Este día alcanzas una racha de {n} días si estudias cada día hasta entonces"
+     },
+     "heatmap.reach_a_n_day_streak_on_2": {
+      "one": "Este día alcanzas una racha de {n} día",
+      "other": "Este día alcanzas una racha de {n} días"
+     },
+     "heatmap.remove_the_mark": "Quitar la marca",
+     "heatmap.reviews": "Repasos",
+     "heatmap.s_s_per_answer": "{s}+ s por respuesta",
+     "heatmap.selected_what": "Seleccionado: {what}",
+     "heatmap.shade_each_day_by_how_long": "Colorear cada día según cuánto tiempo estudiaste",
+     "heatmap.shade_each_day_by_how_many": "Colorear cada día según cuántos repasos hiciste",
+     "heatmap.shade_each_day_by_its_median": "Colorear cada día según su mediana de segundos por respuesta",
+     "heatmap.shade_the_days_by": "Colorear los días según",
+     "heatmap.shift_click_another_day_to": "Haz clic con Mayús en otro día para seleccionar los días intermedios",
+     "heatmap.sick": "Enfermedad",
+     "heatmap.slow": "Lento",
+     "heatmap.star": "Estrella",
+     "heatmap.streak": "Racha",
+     "heatmap.studied_all_of_them": "Estudiaste todos",
+     "heatmap.studied_all_of_these_n_days": {
+      "one": "Estudiaste este día",
+      "other": "Estudiaste los {n} días"
+     },
+     "heatmap.studied_every_day": "Estudiaste cada día",
+     "heatmap.studied_every_day_since_date": "Estudiaste cada día desde el {date}",
+     "heatmap.studied_every_day_so_far": "Has estudiado cada día hasta ahora",
+     "heatmap.studied_n_of_them_pct": {
+      "one": "Estudiaste {n} de ellos ({pct} %)",
+      "other": "Estudiaste {n} de ellos ({pct} %)"
+     },
+     "heatmap.studied_studied_of_n_days_pct": {
+      "one": "Estudiaste {studied} de {n} día ({pct} %)",
+      "other": "Estudiaste {studied} de {n} días ({pct} %)"
+     },
+     "heatmap.studied_studied_of_n_days_since": {
+      "one": "Estudiaste {studied} de {n} día desde el {date} ({pct} %)",
+      "other": "Estudiaste {studied} de {n} días desde el {date} ({pct} %)"
+     },
+     "heatmap.studied_studied_of_n_days_so": {
+      "one": "Has estudiado {studied} de {n} día hasta ahora ({pct} %)",
+      "other": "Has estudiado {studied} de {n} días hasta ahora ({pct} %)"
+     },
+     "heatmap.study_heatmap_from_to_to_n": {
+      "one": "Mapa de calor de estudio, del {from} al {to}: {n} día de estudio, una racha de {days} días",
+      "other": "Mapa de calor de estudio, del {from} al {to}: {n} días de estudio, una racha de {days} días"
+     },
+     "heatmap.study_heatmap_from_to_to_n_2": {
+      "one": "Mapa de calor de estudio, del {from} al {to}: {n} día de estudio",
+      "other": "Mapa de calor de estudio, del {from} al {to}: {n} días de estudio"
+     },
+     "heatmap.the_months_round_this_one_most": "Los meses alrededor de este, la mayoría anteriores",
+     "heatmap.this_day_s_tree_is_part": "El árbol de este día forma parte de tu bosque profundo",
+     "heatmap.this_tree_is_outside_your_current": "Este árbol está fuera de tu vista ampliada actual",
+     "heatmap.time": "Tiempo",
+     "heatmap.time_n_reviews": {
+      "one": "{time}, {n} repaso",
+      "other": "{time}, {n} repasos"
+     },
+     "heatmap.time_so_far_n_reviews_due": {
+      "one": "{time} hasta ahora, {n} repaso, {due} aún pendientes",
+      "other": "{time} hasta ahora, {n} repasos, {due} aún pendientes"
+     },
+     "heatmap.timeline": "Cronología",
+     "heatmap.today": "Hoy",
+     "heatmap.too_far_ahead_to_count": "Demasiado lejos para contarlo",
+     "heatmap.trip": "Viaje",
+     "heatmap.under_a_minute": "menos de un minuto",
+     "heatmap.under_n_reviews": {
+      "one": "Menos de {n} repasos",
+      "other": "Menos de {n} repasos"
+     },
+     "heatmap.under_s_s_per_answer": "Menos de {s} s por respuesta",
+     "heatmap.under_time": "Menos de {time}",
+     "heatmap.view": "Vista",
+     "heatmap.your_forest_began": "Empezó tu bosque",
+     "heatmap.your_longest_streak": "Tu racha más larga",
+     "heatmap.your_longest_streak_n_days": {
+      "one": "Tu racha más larga: {n} día",
+      "other": "Tu racha más larga: {n} días"
+     },
+     "heatmap.your_n_day_streak": {
+      "one": "Tu racha de {n} día",
+      "other": "Tu racha de {n} días"
+     },
+     "heatmap.your_second_longest_streak": "Tu segunda racha más larga",
+     "heatmap.your_second_longest_streak_n_days": {
+      "one": "Tu segunda racha más larga: {n} día",
+      "other": "Tu segunda racha más larga: {n} días"
+     },
+     "heatmap.your_streak_every_year_of_it": "Tu racha, todos sus años",
+     "heatmap.your_third_longest_streak": "Tu tercera racha más larga",
+     "heatmap.your_third_longest_streak_n_days": {
+      "one": "Tu tercera racha más larga: {n} día",
+      "other": "Tu tercera racha más larga: {n} días"
+     },
+     "hover.click_to_watch_it_again": "Haz clic para volver a verlo",
+     "hover.tap_again_to_watch_it_again": "Toca otra vez para volver a verlo",
+     "news.change_scenery_and_settings_new_scenery": "Cambiar el escenario y los ajustes (escenario nuevo)",
+     "news.change_scenery_and_settings_something_new": "Cambiar el escenario y los ajustes (novedades)",
+     "news.got_it": "Entendido",
+     "panel.change_scenery_and_settings": "Cambiar el escenario y los ajustes",
+     "panel.your_study_forest": "Tu bosque de estudio",
+     "phone.forest_full_screen": "Bosque a pantalla completa",
+     "phone.full_screen_isnt_allowed_here": "Aquí no se permite la pantalla completa.",
+     "phone.heatmap_full_screen": "Mapa de calor a pantalla completa",
+     "phone.just_now": "ahora mismo",
+     "phone.leave_full_screen": "Salir de pantalla completa",
+     "phone.memory_forest_could_not_draw_your": "Memory Forest no ha podido dibujar tu bosque aquí.",
+     "phone.n_days_ago": {
+      "one": "hace {n} día",
+      "other": "hace {n} días"
+     },
+     "phone.n_hours_ago": {
+      "one": "hace {n} hora",
+      "other": "hace {n} horas"
+     },
+     "phone.n_minutes_ago": {
+      "one": "hace {n} minuto",
+      "other": "hace {n} minutos"
+     },
+     "phone.sync_anki_on_your_computer_to": "Sincroniza Anki en tu computadora para actualizarlo.",
+     "phone.synced_when": "Sincronizado {when}.",
+     "phone.yesterday": "ayer",
+     "phone.your_forest_arrives_with_the_next": "Tu bosque llegará con la próxima sincronización de Anki en tu computadora.",
+     "phone.your_forest_is_on_its_way": "Tu bosque está en camino: sincroniza una vez más para recibir su dibujo.",
+     "tooltip.a_big_learning_day_n_new": {
+      "one": "<b>Un gran día de aprendizaje</b>: {n} tarjeta nueva, frente a las {usual} habituales",
+      "other": "<b>Un gran día de aprendizaje</b>: {n} tarjetas nuevas, frente a las {usual} habituales"
+     },
+     "tooltip.a_leech_here_mature_again_the": "Una sanguijuela de aquí vuelve a estar madura: el petirrojo se queda una semana",
+     "tooltip.a_quiet_pond": "Un estanque tranquilo",
+     "tooltip.all_n_cards_suspended": {
+      "one": "Las {n} tarjetas suspendidas",
+      "other": "Las {n} tarjetas suspendidas"
+     },
+     "tooltip.ancient": "ancestral",
+     "tooltip.click_to_see_these_cards": "Haz clic para ver estas tarjetas",
+     "tooltip.its_card_is_suspended": "Su tarjeta está suspendida",
+     "tooltip.lasts_time": "en la memoria ~{time}",
+     "tooltip.mature": "maduro",
+     "tooltip.n_cards": {
+      "one": "{n} tarjeta",
+      "other": "{n} tarjetas"
+     },
+     "tooltip.n_days_without_reviews": {
+      "one": "{n} día sin repasos",
+      "other": "{n} días sin repasos"
+     },
+     "tooltip.n_days_without_reviews_from_from": {
+      "one": "{n} día sin repasos, del {from} al {to}",
+      "other": "{n} días sin repasos, del {from} al {to}"
+     },
+     "tooltip.n_days_without_reviews_in_month": {
+      "one": "{n} día sin repasos, en {month}",
+      "other": "{n} días sin repasos, en {month}"
+     },
+     "tooltip.n_leeches_here_mature_again_the": {
+      "one": "{n} sanguijuela de aquí vuelve a estar madura: el petirrojo se queda una semana",
+      "other": "{n} sanguijuelas de aquí vuelven a estar maduras: el petirrojo se queda una semana"
+     },
+     "tooltip.n_leeches_here_the_crows_stay": {
+      "one": "{n} sanguijuela aquí: su cuervo se queda hasta que la tarjeta vuelva a estar madura (intervalo de 21 días)",
+      "other": "{n} sanguijuelas aquí: los cuervos se quedan hasta que las tarjetas vuelvan a estar maduras (intervalo de 21 días)"
+     },
+     "tooltip.n_months": {
+      "one": "{n} mes",
+      "other": "{n} meses"
+     },
+     "tooltip.n_of_them_ancient": {
+      "one": "{n} de ellos ancestral",
+      "other": "{n} de ellos ancestrales"
+     },
+     "tooltip.n_of_total_relearning_or_lapsed": {
+      "one": "{n} de {total} en reaprendizaje u olvidada esta semana",
+      "other": "{n} de {total} en reaprendizaje u olvidadas esta semana"
+     },
+     "tooltip.n_of_total_suspended": {
+      "one": "{n} de {total} suspendida",
+      "other": "{n} de {total} suspendidas"
+     },
+     "tooltip.n_older_trees": {
+      "one": "{n} árbol más antiguo",
+      "other": "{n} árboles más antiguos"
+     },
+     "tooltip.n_years": "{n} años",
+     "tooltip.no_ponds_decks_tab": "¿Prefieres árboles? En la pestaña Mazos, marca «Empezar el bosque el» y «Conservar los árboles anteriores».",
+     "tooltip.old": "viejo",
+     "tooltip.pct_remembered": "~{pct} % recordadas",
+     "tooltip.pct_still_going_well": "{pct} % aún van bien",
+     "tooltip.planted_n_days_ago": {
+      "one": "plantado hace {n} día",
+      "other": "plantado hace {n} días"
+     },
+     "tooltip.planted_today": "plantado hoy",
+     "tooltip.planted_yesterday": "plantado ayer",
+     "tooltip.sapling": "retoño",
+     "tooltip.seedling": "brote",
+     "tooltip.the_deep_forest": "El bosque profundo",
+     "tooltip.young": "joven",
+     "zoom.back_to_the_whole_forest": "Volver a todo el bosque",
+     "zoom.pinch_to_zoom_drag_to_move": "Pellizca para ampliar, arrastra para moverte, toca un árbol para seleccionarlo",
+     "zoom.scroll_to_zoom_drag_to_move": "Desplázate para ampliar, arrastra para moverte, haz clic en un árbol para seleccionarlo",
+     "zoom.the_tree_of_the_day_after": "El árbol del día siguiente",
+     "zoom.the_tree_of_the_day_before": "El árbol del día anterior",
+     "zoom.zoom_in_among_the_trees": "Ampliar entre los árboles"
+    }
+   },
+   "scenery": "Natural",
+   "t": {
+    "env.natural": "Natural",
+    "journal.study_some_new_cards_and_your": "Estudia algunas tarjetas nuevas y tu primer árbol echará raíces aquí.",
+    "journal.the_grass_is_growing_tall_no_new_cards_days": "La hierba está creciendo: ninguna tarjeta nueva desde hace {n} días.",
+    "journal.the_tree_you_planted_on_date": "El árbol que plantaste el {date} ha cumplido hoy {n} años.",
+    "journal.your_count_th_tree_planted_today": "Tu árbol n.º {count}, plantado hoy con {cards} tarjetas nuevas.",
+    "no.such.id": "no.such.id",
+    "visitor.a_rabbit": "Un conejo"
+   },
+   "tn": [
+    [
+     "journal.the_tree_you_planted_on_date",
+     0,
+     "El árbol que plantaste el x ha cumplido hoy 0 años."
+    ],
+    [
+     "journal.the_tree_you_planted_on_date",
+     1,
+     "El árbol que plantaste el x ha cumplido hoy 1 año."
+    ],
+    [
+     "journal.the_tree_you_planted_on_date",
+     2,
+     "El árbol que plantaste el x ha cumplido hoy 2 años."
+    ],
+    [
+     "journal.the_tree_you_planted_on_date",
+     5,
+     "El árbol que plantaste el x ha cumplido hoy 5 años."
+    ],
+    [
+     "journal.the_tree_you_planted_on_date",
+     1234,
+     "El árbol que plantaste el x ha cumplido hoy 1.234 años."
+    ],
+    [
+     "journal.the_tree_you_planted_on_date",
+     21,
+     "El árbol que plantaste el x ha cumplido hoy 21 años."
+    ],
+    [
+     "journal.your_count_th_tree_planted_today",
+     0,
+     "Tu árbol n.º 0, plantado hoy con 0 tarjetas nuevas."
+    ],
+    [
+     "journal.your_count_th_tree_planted_today",
+     1,
+     "Tu árbol n.º 1, plantado hoy con 1 tarjeta nueva."
+    ],
+    [
+     "journal.your_count_th_tree_planted_today",
+     2,
+     "Tu árbol n.º 2, plantado hoy con 2 tarjetas nuevas."
+    ],
+    [
+     "journal.your_count_th_tree_planted_today",
+     5,
+     "Tu árbol n.º 5, plantado hoy con 5 tarjetas nuevas."
+    ],
+    [
+     "journal.your_count_th_tree_planted_today",
+     1234,
+     "Tu árbol n.º 1234, plantado hoy con 1234 tarjetas nuevas."
+    ],
+    [
+     "journal.your_count_th_tree_planted_today",
+     21,
+     "Tu árbol n.º 21, plantado hoy con 21 tarjetas nuevas."
+    ],
+    [
+     "journal.the_grass_is_growing_tall_no_new_cards_days",
+     0,
+     "La hierba está creciendo: ninguna tarjeta nueva desde hace 0 días."
+    ],
+    [
+     "journal.the_grass_is_growing_tall_no_new_cards_days",
+     1,
+     "La hierba está creciendo: ninguna tarjeta nueva desde hace 1 día."
+    ],
+    [
+     "journal.the_grass_is_growing_tall_no_new_cards_days",
+     2,
+     "La hierba está creciendo: ninguna tarjeta nueva desde hace 2 días."
+    ],
+    [
+     "journal.the_grass_is_growing_tall_no_new_cards_days",
+     5,
+     "La hierba está creciendo: ninguna tarjeta nueva desde hace 5 días."
+    ],
+    [
+     "journal.the_grass_is_growing_tall_no_new_cards_days",
+     1234,
+     "La hierba está creciendo: ninguna tarjeta nueva desde hace 1.234 días."
+    ],
+    [
+     "journal.the_grass_is_growing_tall_no_new_cards_days",
+     21,
+     "La hierba está creciendo: ninguna tarjeta nueva desde hace 21 días."
+    ]
+   ]
+  }
+ }
+]

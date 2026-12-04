@@ -595,6 +595,9 @@ open class DeckPicker :
                     getString(R.string.kuma3_box_rwkv_recall) to
                         com.ichi2.anki.forecast.RwkvForecast
                             .graphFooter(this),
+                    getString(R.string.kuma3_box_forest) to
+                        com.ichi2.anki.forest
+                            .ForestFooter(this),
                     getString(R.string.kuma3_leaderboard) to
                         com.ichi2.anki.leaderboard
                             .LeaderboardFooter(this),

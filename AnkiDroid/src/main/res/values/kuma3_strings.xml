@@ -15,7 +15,26 @@
     <string name="kuma3_settings_summary">Heatmap • Time per deck • Leaderboard • RWKV • Updates</string>
     <string name="kuma3_pref_deck_list" maxLength="41">Deck list</string>
     <string name="kuma3_pref_heatmap" maxLength="41">Review heatmap</string>
-    <string name="kuma3_pref_heatmap_summary">A year or a month of reviews done and cards due, below the decks</string>
+    <string name="kuma3_pref_heatmap_summary">A year or a month of reviews done and cards due, below the decks. Shown while Memory Forest is off</string>
+    <string name="kuma3_pref_forest_category" maxLength="41">Memory Forest</string>
+    <string name="kuma3_pref_forest" maxLength="41">Memory Forest</string>
+    <string name="kuma3_pref_forest_summary">A forest that grows with your study, and its heatmap, below the decks instead of the Review heatmap. Memory Forest by Barak Levy (MIT)</string>
+    <string name="kuma3_pref_forest_from" maxLength="41">Count from</string>
+    <string name="kuma3_pref_forest_from_summary">Study before %s is not counted in the forest, the days learned or the streak</string>
+    <string name="kuma3_pref_forest_everything">Everything counts</string>
+    <string name="kuma3_pref_forest_everything_button">Everything</string>
+    <string name="kuma3_pref_forest_streak_start" maxLength="41">Streak starts on that day</string>
+    <string name="kuma3_pref_forest_streak_start_summary">Off: a streak may run on over the \'Count from\' day from earlier days</string>
+    <string name="kuma3_pref_forest_week" maxLength="41">Study week</string>
+    <string-array name="kuma3_forest_week_labels">
+        <item>7 days a week</item>
+        <item>6 days a week</item>
+        <item>5 days a week</item>
+    </string-array>
+    <plurals name="kuma3_forest_trees">
+        <item quantity="one">Memory Forest: %d tree</item>
+        <item quantity="other">Memory Forest: %d trees</item>
+    </plurals>
     <string name="kuma3_pref_deck_times" maxLength="41">Time per deck</string>
     <string name="kuma3_pref_deck_times_summary">The time answered today on each deck row</string>
     <string name="kuma3_pref_leaderboard_signed_in">Signed in as %s. Off hides the board and stops the uploads; the sign-in is kept.</string>
@@ -252,6 +271,7 @@
 
     <!-- deck list boxes, heatmap, RWKV forecast, lofi, reviewer -->
     <string name="kuma3_box_activity">Activity</string>
+    <string name="kuma3_box_forest">Memory Forest</string>
     <string name="kuma3_box_rwkv_recall">RWKV recall</string>
     <string name="kuma3_heatmap_six_months">6 months</string>
     <string name="kuma3_heatmap_month">Month</string>

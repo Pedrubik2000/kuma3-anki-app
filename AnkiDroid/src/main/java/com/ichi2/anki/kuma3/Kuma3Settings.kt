@@ -11,6 +11,18 @@ import com.ichi2.anki.settings.Prefs
  * of kuma3's extras are on. Each extra reads its switch here; the keys are in res/values/kuma3.xml.
  */
 object Kuma3Settings {
+    /** Memory Forest below the decks (com.ichi2.anki.forest); while it is on, the classic heatmap row is not shown. */
+    val forest by Prefs.booleanPref(R.string.kuma3_forest_key, true)
+
+    /** Memory Forest: study before this ISO date is not counted; empty: everything counts. */
+    var forestFrom by Prefs.stringPref(R.string.kuma3_forest_from_key, "")
+
+    /** Memory Forest: 7, 6 or 5 study days a week. */
+    val forestWeek: Int get() = Prefs.getString(R.string.kuma3_forest_week_key, "7")?.toIntOrNull() ?: 7
+
+    /** Memory Forest: the streak starts on the "count from" date instead of running on over it. */
+    val forestStreakFromStart by Prefs.booleanPref(R.string.kuma3_forest_streak_start_key, false)
+
     /** The review heatmap below the decks. */
     val heatmap by Prefs.booleanPref(R.string.kuma3_heatmap_key, true)
 

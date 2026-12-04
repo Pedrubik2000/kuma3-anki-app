@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- kuma3's page for Memory Forest (ForestFooter.kt fills the three __MARKERS__): the add-on's phone card, as AnkiDroid shows it -->
+<html class="__THEME__"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="forest.css">
+<link rel="stylesheet" href="phone.css">
+<style>
+html, body { margin: 0; background: transparent; overflow: hidden; }
+#wrap { display: flow-root; }
+/* phone.js stretches its stage to the screen's height and offers full screen, which this row has neither room nor use for; and no "synced" line */
+.af-phone-stage { min-height: 0 !important; }
+.af-phone-note, .af-turn.af-expand { display: none !important; }
+</style></head>
+<body class="card __THEME__">
+<div id="wrap"><div id="memory-forest-phone" class="af-panel"></div></div>
+<script type="application/json" id="memory-forest-phone-data">__DATA__</script>
+<script>
+(function () {
+  var el = document.getElementById('memory-forest-phone-data'), d = {};
+  try { d = JSON.parse(el.textContent); } catch (e) {}
+  // the scenery files of stage 1 (natural, lake, no landmark), where the page finds them; the add-on's own are in media
+  d.parts = { 'landscapes/lake.js': 'landscapes/lake.js' };
+  d.script = 'forest.bundle.js';
+  d.animations = __ANIMATE__;
+  el.textContent = JSON.stringify(d).replace(/</g, '\\u003c');
+  // phone.js sizes the forest to the screen's height too: this page is as tall as its content, so it is told a roomy screen
+  Object.defineProperty(window, 'innerHeight', { get: function () { return 1200; } });
+})();
+</script>
+<script src="forest.bundle.js"></script>
+<script src="phone.js" data-root="memory-forest-phone"></script>
+<script>
+// the row's height for the app (KumaForest, ForestFooter.kt): the page's own height, or 0 while there is no forest to show
+(function () {
+  var wrap = document.getElementById('wrap'), root = document.getElementById('memory-forest-phone'), last = -1;
+  function report() {
+    var shown = !root.classList.contains('af-phone-wait') && !!root.querySelector('.af-scene, .af-cal');
+    var h = shown ? Math.ceil(wrap.getBoundingClientRect().height) : 0;
+    if (h === last) return;
+    last = h;
+    if (window.KumaForest) window.KumaForest.height(h);
+  }
+  if (window.ResizeObserver) new ResizeObserver(report).observe(wrap);
+  new MutationObserver(report).observe(root, { childList: true, attributes: true, attributeFilter: ['class'] });
+  report();
+})();
+</script>
+</body></html>

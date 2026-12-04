@@ -14,7 +14,27 @@
     <string name="kuma3_settings_summary">Mapa de calor • Tiempo por mazo • Clasificación • RWKV • Actualizaciones</string>
     <string name="kuma3_pref_deck_list">Lista de mazos</string>
     <string name="kuma3_pref_heatmap">Mapa de calor de repasos</string>
-    <string name="kuma3_pref_heatmap_summary">Un año o un mes de repasos hechos y tarjetas pendientes, debajo de los mazos</string>
+    <string name="kuma3_pref_heatmap_summary">Un año o un mes de repasos hechos y tarjetas pendientes, debajo de los mazos. Se muestra mientras el Bosque de la memoria está desactivado</string>
+    <string name="kuma3_pref_forest_category">Bosque de la memoria</string>
+    <string name="kuma3_pref_forest">Bosque de la memoria</string>
+    <string name="kuma3_pref_forest_summary">Un bosque que crece con tu estudio, y su mapa de calor, debajo de los mazos en lugar del mapa de calor de repasos. Memory Forest de Barak Levy (MIT)</string>
+    <string name="kuma3_pref_forest_from">Contar desde</string>
+    <string name="kuma3_pref_forest_from_summary">El estudio anterior al %s no cuenta en el bosque, los días con estudio ni la racha</string>
+    <string name="kuma3_pref_forest_everything">Todo cuenta</string>
+    <string name="kuma3_pref_forest_everything_button">Todo</string>
+    <string name="kuma3_pref_forest_streak_start">La racha empieza ese día</string>
+    <string name="kuma3_pref_forest_streak_start_summary">Desactivado: una racha puede seguir desde días anteriores al día de \'Contar desde\'</string>
+    <string name="kuma3_pref_forest_week">Semana de estudio</string>
+    <string-array name="kuma3_forest_week_labels">
+        <item>7 días a la semana</item>
+        <item>6 días a la semana</item>
+        <item>5 días a la semana</item>
+    </string-array>
+    <plurals name="kuma3_forest_trees">
+        <item quantity="one">Bosque de la memoria: %d árbol</item>
+        <item quantity="other">Bosque de la memoria: %d árboles</item>
+        <item quantity="many">Bosque de la memoria: %d árboles</item>
+    </plurals>
     <string name="kuma3_pref_deck_times">Tiempo por mazo</string>
     <string name="kuma3_pref_deck_times_summary">El tiempo respondido hoy en cada fila de mazo</string>
     <string name="kuma3_pref_leaderboard_signed_in">Sesión iniciada como %s. Apagado oculta la tabla y deja de subir datos; la sesión se mantiene.</string>
@@ -257,6 +277,7 @@
 
     <!-- deck list boxes, heatmap, RWKV forecast, lofi, reviewer -->
     <string name="kuma3_box_activity">Actividad</string>
+    <string name="kuma3_box_forest">Bosque de la memoria</string>
     <string name="kuma3_box_rwkv_recall">Recuerdo RWKV</string>
     <string name="kuma3_heatmap_six_months">6 meses</string>
     <string name="kuma3_heatmap_month">Mes</string>

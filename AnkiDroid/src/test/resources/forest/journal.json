@@ -1,0 +1,1640 @@
+[
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "golden_hour",
+   "weather": "clear"
+  },
+  "name": "empty",
+  "out": "Study some new cards and your first tree will take root here.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": [
+    {
+     "key": "fox",
+     "new": true
+    }
+   ]
+  },
+  "lang": "en",
+  "mood": {
+   "time": "golden_hour",
+   "weather": "clear"
+  },
+  "name": "visitor",
+  "out": "A fox wandered in: you passed 10,000 reviews.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [
+   "harvest_moon"
+  ],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "night",
+   "weather": "clear"
+  },
+  "name": "harvest",
+  "out": "A harvest moon rises over your forest's anniversary.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [
+   "meteor_shower"
+  ],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "night",
+   "weather": "after_rain"
+  },
+  "name": "meteor",
+  "out": "Meteors are falling tonight.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [
+   "meteor_shower"
+  ],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "night",
+   "weather": "rain"
+  },
+  "name": "meteor_cloud",
+  "out": "",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [
+   "new_ancient"
+  ],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "night",
+   "weather": "clear"
+  },
+  "name": "ancient",
+  "out": "One of your trees became ancient today. Watch for a shooting star.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [
+   "new_ancient"
+  ],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "ancient_day",
+  "out": "One of your trees became ancient today.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [
+   0
+  ],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "anniv2",
+  "out": "The tree you planted on 21 Oct 2024 turned 2 years old today.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [
+   0
+  ],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2025-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "anniv1",
+  "out": "The tree you planted on 21 Oct 2025 turned a year old today.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 7,
+    "today_reviews": 3,
+    "trees": 1,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "first",
+  "out": "Your first tree. It holds 7 cards. Another grows each day you learn new cards.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 1234,
+    "today_reviews": 3,
+    "trees": 100,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "tree100",
+  "out": "Your 100th tree, planted today with 1234 new cards.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 30,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 33,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "streak30",
+  "out": "30 days in a row. The forest has not missed one.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": false,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "quiet",
+  "out": "",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 3,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 3,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 3,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "grass3",
+  "out": "The grass is growing tall: no new cards for 3 days.",
+  "stagnation": 0.5,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 10,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 10,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 10,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "grass10",
+  "out": "The grass is growing tall: no new cards for a week.",
+  "stagnation": 0.5,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 30,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 30,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 30,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "en",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "grass30",
+  "out": "The grass is growing tall: no new cards for 4 weeks.",
+  "stagnation": 0.5,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "golden_hour",
+   "weather": "clear"
+  },
+  "name": "empty",
+  "out": "Estudia algunas tarjetas nuevas y tu primer árbol echará raíces aquí.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": [
+    {
+     "key": "fox",
+     "new": true
+    }
+   ]
+  },
+  "lang": "es",
+  "mood": {
+   "time": "golden_hour",
+   "weather": "clear"
+  },
+  "name": "visitor",
+  "out": "Un zorro llegó paseando: superaste los 10.000 repasos.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [
+   "harvest_moon"
+  ],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "night",
+   "weather": "clear"
+  },
+  "name": "harvest",
+  "out": "Una luna de cosecha sale sobre el aniversario de tu bosque.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [
+   "meteor_shower"
+  ],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "night",
+   "weather": "after_rain"
+  },
+  "name": "meteor",
+  "out": "Esta noche caen meteoros.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [
+   "meteor_shower"
+  ],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "night",
+   "weather": "rain"
+  },
+  "name": "meteor_cloud",
+  "out": "",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [
+   "new_ancient"
+  ],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "night",
+   "weather": "clear"
+  },
+  "name": "ancient",
+  "out": "Uno de tus árboles se ha vuelto ancestral hoy. Atento a las estrellas fugaces.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [
+   "new_ancient"
+  ],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "ancient_day",
+  "out": "Uno de tus árboles se ha vuelto ancestral hoy.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [
+   0
+  ],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "anniv2",
+  "out": "El árbol que plantaste el 21 de oct. de 2024 ha cumplido hoy 2 años.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [
+   0
+  ],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2025-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "anniv1",
+  "out": "El árbol que plantaste el 21 de oct. de 2025 ha cumplido hoy un año.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 7,
+    "today_reviews": 3,
+    "trees": 1,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "first",
+  "out": "Tu primer árbol. Tiene 7 tarjetas. Crece otro cada día en que aprendes tarjetas nuevas.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 1234,
+    "today_reviews": 3,
+    "trees": 100,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "tree100",
+  "out": "Tu árbol n.º 100, plantado hoy con 1234 tarjetas nuevas.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 30,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 33,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "streak30",
+  "out": "30 días seguidos. El bosque no se ha perdido ninguno.",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": false,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 730,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 1,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 0,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "quiet",
+  "out": "",
+  "stagnation": 0.0,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 3,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 3,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 3,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "grass3",
+  "out": "La hierba está creciendo: ninguna tarjeta nueva desde hace 3 días.",
+  "stagnation": 0.5,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 10,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 10,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 10,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "grass10",
+  "out": "La hierba está creciendo: ninguna tarjeta nueva desde hace una semana.",
+  "stagnation": 0.5,
+  "today": "2026-10-21"
+ },
+ {
+  "ann": [],
+  "evs": [],
+  "forest": {
+   "stats": {
+    "ancient": 2,
+    "cards": 87,
+    "forest_age": 260,
+    "longest_streak": 11,
+    "mature_cards": 67,
+    "old": 1,
+    "oldest_date": "2026-02-03",
+    "planted_today": true,
+    "ponds": 1,
+    "reviews": 500,
+    "streak": 2,
+    "today_cards": 3,
+    "today_reviews": 3,
+    "trees": 7,
+    "yellowing": 1,
+    "young": 1
+   },
+   "trees": [
+    {
+     "ago": 30,
+     "date": "2024-10-21",
+     "n": 5
+    },
+    {
+     "ago": 30,
+     "date": "2026-10-20",
+     "n": 12
+    },
+    {
+     "ago": 30,
+     "date": "2026-10-21",
+     "n": 4
+    }
+   ],
+   "visitors": []
+  },
+  "lang": "es",
+  "mood": {
+   "time": "day",
+   "weather": "clear"
+  },
+  "name": "grass30",
+  "out": "La hierba está creciendo: ninguna tarjeta nueva desde hace 4 semanas.",
+  "stagnation": 0.5,
+  "today": "2026-10-21"
+ }
+]

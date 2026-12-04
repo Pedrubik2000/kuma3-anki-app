@@ -48,7 +48,7 @@ class HeatmapFooter(
 
     private suspend fun reload() {
         // Settings > kuma3 > Review heatmap
-        if (!com.ichi2.anki.kuma3.Kuma3Settings.heatmap) {
+        if (!com.ichi2.anki.kuma3.Kuma3Settings.heatmap || com.ichi2.anki.kuma3.Kuma3Settings.forest) {
             if (data != null) {
                 data = null
                 @Suppress("NotifyDataSetChanged") // a single row

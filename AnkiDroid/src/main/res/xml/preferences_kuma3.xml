@@ -2,8 +2,34 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Settings > kuma3: read by com.ichi2.anki.kuma3.Kuma3Settings (keys must match) -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:title="kuma3"
     android:key="@string/kuma3_screen_key">
+    <PreferenceCategory android:title="@string/kuma3_pref_forest_category">
+        <SwitchPreferenceCompat
+            android:key="@string/kuma3_forest_key"
+            android:title="@string/kuma3_pref_forest"
+            android:summary="@string/kuma3_pref_forest_summary"
+            android:defaultValue="true" />
+        <Preference
+            android:key="@string/kuma3_forest_from_key"
+            android:dependency="@string/kuma3_forest_key"
+            android:title="@string/kuma3_pref_forest_from" />
+        <SwitchPreferenceCompat
+            android:key="@string/kuma3_forest_streak_start_key"
+            android:dependency="@string/kuma3_forest_key"
+            android:title="@string/kuma3_pref_forest_streak_start"
+            android:summary="@string/kuma3_pref_forest_streak_start_summary"
+            android:defaultValue="false" />
+        <ListPreference
+            android:key="@string/kuma3_forest_week_key"
+            android:dependency="@string/kuma3_forest_key"
+            android:title="@string/kuma3_pref_forest_week"
+            android:entries="@array/kuma3_forest_week_labels"
+            android:entryValues="@array/kuma3_forest_week_values"
+            android:defaultValue="7"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
     <PreferenceCategory android:title="@string/kuma3_pref_deck_list">
         <SwitchPreferenceCompat
             android:key="@string/kuma3_heatmap_key"
