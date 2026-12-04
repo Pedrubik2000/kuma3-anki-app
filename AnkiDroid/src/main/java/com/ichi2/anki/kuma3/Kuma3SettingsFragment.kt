@@ -4,11 +4,13 @@ package com.ichi2.anki.kuma3
 
 import android.app.DatePickerDialog
 import android.content.DialogInterface
+import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
 import com.ichi2.anki.BuildConfig
 import com.ichi2.anki.R
 import com.ichi2.anki.RwkvOffline
+import com.ichi2.anki.forest.ForestPayload
 import com.ichi2.anki.leaderboard.Leaderboard
 import com.ichi2.anki.preferences.SettingsFragment
 import com.ichi2.anki.preferences.requirePreference
@@ -37,6 +39,29 @@ class Kuma3SettingsFragment : SettingsFragment() {
                 view?.post { RwkvOffline.prepareAfterOpen(requireContext().applicationContext, now = true) }
                 true
             }
+        }
+        // the add-on's sceneries on offer today (a seasonal one only in its week), in the words its page uses
+        requirePreference<ListPreference>(R.string.kuma3_forest_scenery_key).apply {
+            // ponytail: reads the forest's locale file here, on the main thread (once per opening of this screen)
+            val rows =
+                runCatching {
+                    ForestPayload.sceneryOptions(
+                        java.time.LocalDate.now(),
+                        if (java.util.Locale
+                                .getDefault()
+                                .language == "es"
+                        ) {
+                            "es"
+                        } else {
+                            "en"
+                        },
+                    )
+                }.getOrDefault(emptyList())
+            isVisible = rows.isNotEmpty() // (a broken scenery file: the forest draws nothing either)
+            entries = rows.map { it.second }.toTypedArray()
+            entryValues = rows.map { it.first }.toTypedArray()
+            // nothing chosen yet, or a seasonal one whose week is over: the default (the first row), as the forest draws it
+            if (rows.isNotEmpty() && rows.none { it.first == value }) value = rows.first().first
         }
         requirePreference<Preference>(R.string.kuma3_forest_from_key).apply {
             // (a value that is not a date counts as none, as the forest reads it)

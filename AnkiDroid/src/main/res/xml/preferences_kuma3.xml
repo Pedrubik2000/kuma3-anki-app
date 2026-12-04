@@ -11,6 +11,19 @@
             android:title="@string/kuma3_pref_forest"
             android:summary="@string/kuma3_pref_forest_summary"
             android:defaultValue="true" />
+        <!-- entries: the add-on's presets, filled in by Kuma3SettingsFragment -->
+        <ListPreference
+            android:key="@string/kuma3_forest_scenery_key"
+            android:dependency="@string/kuma3_forest_key"
+            android:title="@string/kuma3_pref_forest_scenery"
+            android:defaultValue=""
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:key="@string/kuma3_forest_sky_clock_key"
+            android:dependency="@string/kuma3_forest_key"
+            android:title="@string/kuma3_pref_forest_sky_clock"
+            android:summary="@string/kuma3_pref_forest_sky_clock_summary"
+            android:defaultValue="false" />
         <Preference
             android:key="@string/kuma3_forest_from_key"
             android:dependency="@string/kuma3_forest_key"

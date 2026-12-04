@@ -21,6 +21,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.Clock
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.WeekFields
 import java.util.Locale
@@ -47,6 +48,14 @@ data class ForestConfig(
     val language: String = "en",
     /** the first day of the week on this phone, as the page counts days (Sunday 0): what "system" means */
     val systemWeekStart: Int = systemWeekStart(),
+    /**
+     * the scenery: a preset key of the add-on's catalogue ("golden_lake", "misty_valley", "aurora" ... as presets.py's
+     * Preset.key), "daily" for "Surprise me daily", "" for the default preset (the first). A seasonal preset out of its
+     * week is the default again. The weather is always the preset's (kuma3 has no city and no live weather).
+     */
+    val scenery: String = "",
+    /** "time_of_day": true = "auto", the hour follows the phone's clock; false = the preset's own hour */
+    val skyClock: Boolean = false,
 )
 
 /** The phone's first day of the week, Sunday 0 (Monday 1 ... Saturday 6), as the page counts days. */
@@ -59,7 +68,8 @@ private fun systemWeekStart(): Int = WeekFields.of(Locale.getDefault()).firstDay
 object ForestPayload {
     /**
      * The page's data for the whole collection, as JSON. Call it with the collection (withCol). The words come
-     * from the app's assets, `memory_forest/locales/<name>.json` (the add-on's own files: en, catalog and the language).
+     * from the app's assets, `memory_forest/locales/<name>.json` (the add-on's own files: en, catalog and the language), and the
+     * scenery catalogue from `memory_forest/scenery.json` (asked for as "scenery").
      */
     fun json(
         col: Collection,
@@ -68,7 +78,8 @@ object ForestPayload {
 
     /**
      * The same with the words given: [locale] returns the text of the add-on's `locales/<name>.json` (name "en",
-     * "catalog", and the config's language such as "es"), or null where there is none; [clock] is "now".
+     * "catalog", "scenery" (the catalogue of sceneries), and the config's language such as "es"), or null where there is none;
+     * [clock] is "now".
      */
     fun json(
         col: Collection,
@@ -116,10 +127,21 @@ object ForestPayload {
         return Payload.toJson(Payload.build(db, dayCutoff, today, now, clock.zone, config, words, cacheDir)).toString()
     }
 
+    /**
+     * The scenery picker's rows for [date]: (key, label, note) of every scenery on offer (a seasonal one only in its week) in
+     * the add-on's order, "Surprise me daily" last, in [language] ("en", "es"; the same words the page uses). The key goes
+     * in [ForestConfig.scenery]; the default is the first row.
+     */
+    fun sceneryOptions(
+        date: LocalDate,
+        language: String,
+    ): List<Triple<String, String, String>> = I18n(language.ifEmpty { "en" }, ::assetLocale).let { it.presets.options(date, it) }
+
+    /** `memory_forest/locales/<name>.json`; the sceneries (make_assets.py) are `memory_forest/scenery.json`, asked for as "scenery". */
     private fun assetLocale(name: String): String? =
         try {
             AnkiDroidApp.instance.assets
-                .open("memory_forest/locales/$name.json")
+                .open(if (name == "scenery") "memory_forest/scenery.json" else "memory_forest/locales/$name.json")
                 .bufferedReader()
                 .use { it.readText() }
         } catch (_: Exception) {

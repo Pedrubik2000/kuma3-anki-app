@@ -1,5 +1,7 @@
 Memory Forest 1.7.0
 By Barak Levy, MIT licence (see LICENSE).
 Source: https://github.com/baraklevy20/memory-forest
-The web files in this folder (forest.bundle.js, forest.css, phone.js, landscapes/lake.js, phone.css, locales/*.json)
-are the add-on's own, unchanged (phone.css is the CSS string of its phone.py). page.html is kuma3's.
+The web files in this folder (forest.bundle.js, forest.css, phone.js, envs/*.js, landscapes/*.js, landmarks/*.js,
+heatmap/*.js, phone.css, locales/*.json) are the add-on's own, unchanged (phone.css is the CSS string of its phone.py).
+scenery.json is computed from the add-on's own Python (its presets, each scenery's hour and heatmap look, the file list)
+by make_assets.py. page.html is kuma3's.

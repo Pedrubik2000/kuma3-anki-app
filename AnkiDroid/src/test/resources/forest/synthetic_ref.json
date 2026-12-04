@@ -1610,7 +1610,9 @@
   "wind": false
  },
  "nature": "peaceful",
- "parts": {},
+ "parts": {
+  "landscapes/lake.js": "landscapes/lake.js"
+ },
  "script": "",
  "showForest": true,
  "stagnation": 0.0,

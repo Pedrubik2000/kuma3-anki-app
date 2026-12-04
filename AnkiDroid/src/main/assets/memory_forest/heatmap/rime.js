@@ -1,0 +1,1 @@
+(function(){"use strict";const i=window.AnkiForest,{mix:r,rgb:f}=i.u,a=[236,248,246];i.heatmapTiles=i.heatmapTiles||{},i.heatmapTiles.rime={draw(o,s,u,l,m){const n=m-1;for(let t=0;t<n;t++)for(let e=0;e<n;e++){if((e===0||e===n-1)&&(t===0||t===n-1))continue;const c=t===0?(e+l)%3===2?.25:.62:t===1&&(e+l)%4===1?.32:0;o.fillStyle=f(c?r(s[0],a,c):s[0]),o.fillRect(e,t,1,1)}}}})();

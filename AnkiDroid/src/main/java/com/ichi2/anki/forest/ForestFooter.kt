@@ -14,6 +14,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.ichi2.anki.DeckPicker
 import com.ichi2.anki.R
+import com.ichi2.anki.common.time.TimeManager
 import com.ichi2.anki.kuma3.FrameAdapter
 import com.ichi2.anki.kuma3.Kuma3Cache
 import com.ichi2.anki.kuma3.Kuma3Settings
@@ -42,13 +43,23 @@ class ForestFooter(
     private var loaded: String? = null
     private var heightPx = 0
 
+    /** The half hour the page was loaded in: the sky's hours turn on half hours (06:30 and 19:00, an hour either side). */
+    private var loadedSlot = 0L
+
+    private fun slot() = TimeManager.time.intTimeMS() / 1_800_000
+
     init {
         with(deckPicker) { viewModel.flowOfDecksReloaded.launchCollectionInLifecycleScope { reload() } }
         deckPicker.lifecycle.addObserver(
             LifecycleEventObserver { _, event ->
                 when (event) {
                     Lifecycle.Event.ON_PAUSE -> webView?.onPause() // the page's animations stop (document.hidden)
-                    Lifecycle.Event.ON_RESUME -> webView?.onResume()
+                    Lifecycle.Event.ON_RESUME -> {
+                        webView?.onResume()
+                        // the page works out the hour and the day's scenery only when it is laid out
+                        val moves = Kuma3Settings.forestSkyClock || Kuma3Settings.forestScenery == "daily"
+                        if (moves && loaded != null && slot() != loadedSlot) webView?.let { load(it) }
+                    }
                     Lifecycle.Event.ON_DESTROY -> webView?.destroy()
                     else -> {}
                 }
@@ -64,6 +75,8 @@ class ForestFooter(
                     ignoreBefore = Kuma3Settings.forestFrom.orEmpty(),
                     streakFromStart = Kuma3Settings.forestStreakFromStart,
                     streakWeek = Kuma3Settings.forestWeek,
+                    scenery = Kuma3Settings.forestScenery,
+                    skyClock = Kuma3Settings.forestSkyClock,
                     language = if (Locale.getDefault().language == "es") "es" else "en",
                 )
             val json = Kuma3Cache.get("forest:$config") { ForestPayload.build(config) }
@@ -103,6 +116,7 @@ class ForestFooter(
                 .replace("__DATA__", data) // last: the data is not ours to look into
         view.loadDataWithBaseURL("file:///android_asset/memory_forest/", html, "text/html", "utf-8", null)
         loaded = json
+        loadedSlot = slot()
     }
 
     @SuppressLint("SetJavaScriptEnabled") // the add-on's page is JavaScript; it is ours and loads nothing from outside

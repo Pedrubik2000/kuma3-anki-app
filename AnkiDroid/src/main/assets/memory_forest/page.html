@@ -18,8 +18,7 @@ html, body { margin: 0; background: transparent; overflow: hidden; }
 (function () {
   var el = document.getElementById('memory-forest-phone-data'), d = {};
   try { d = JSON.parse(el.textContent); } catch (e) {}
-  // the scenery files of stage 1 (natural, lake, no landmark), where the page finds them; the add-on's own are in media
-  d.parts = { 'landscapes/lake.js': 'landscapes/lake.js' };
+  // (d.parts, the payload's own: each scenery and tile-style file of the days' scenes, by its path under this folder, where phone.js finds it)
   d.script = 'forest.bundle.js';
   d.animations = __ANIMATE__;
   el.textContent = JSON.stringify(d).replace(/</g, '\\u003c');

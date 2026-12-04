@@ -19,7 +19,8 @@ import java.time.format.DateTimeFormatter
  * Everything one forest card is drawn from, as the add-on's phone card takes it: `payload.payload()` for the
  * whole collection (no deck forest), less what only the deck list can use (phone_data.phone_payload).
  *
- * Not in stage 1 (sent as the neutral value the page expects): Nature events (Wild, Merciless: craters, strike,
+ * The scenery is the config's ([ForestConfig.scenery], [ForestConfig.skyClock]: [Presets], [Scene.chooseMood]).
+ * Not yet (sent as the neutral value the page expects): Nature events (Wild, Merciless: craters, strike,
  * doom, fire, grass), live weather, the news, deck forests and highlights, marks, test forests, Plus, Onigiri,
  * the note on the phone; what the add-on remembers per profile (arrived animals and their day, the ancient trees
  * announced, the backlog cleared): each look is the "first look" of the add-on, so no animal is new.
@@ -39,20 +40,6 @@ object Payload {
 
     /** How long from its first tree a forest's new trees glow on their day. */
     const val NEW_TREE_GLOW_DAYS = 7
-
-    /** The heatmap's look for the natural scenery in its default Flat tiles (heatmap_look.page_look). */
-    private val LOOK: Map<String, Any?> =
-        linkedMapOf(
-            "colours" to null,
-            "exact" to false,
-            "tile" to "flat",
-            "files" to emptyList<String>(),
-            "flipLight" to false,
-            "darker" to false,
-            "gaps" to true,
-            "smooth" to true,
-            "gap" to null,
-        )
 
     private val WEEK_START_DAYS = mapOf("monday" to 1, "sunday" to 0, "saturday" to 6)
 
@@ -118,7 +105,10 @@ object Payload {
         var ann = annAll.filter { it >= mergedCount }.map { it - mergedCount }
         if (firstWeek && allTrees.last().ago == 0) ann = listOf(allTrees.size - 1)
 
-        val mood = Scene.chooseMood(now, zone)
+        val presets = words.presets
+        val look = presets.look(config.scenery, config.skyClock, now.toLocalDate())
+        val mood = Scene.chooseMood(presets, look, now, zone)
+        val heatmap = presets.heatmapLook(mood["special"] as String, now.toLocalDate())
         val evs = Scene.events(forest.stats, ankiToday)
 
         val freeRuns = reader.freeDays()
@@ -195,7 +185,7 @@ object Payload {
                         free,
                     ).sorted(),
                 "browse" to false, // (nothing to click through to on the phone)
-                "look" to LOOK,
+                "look" to heatmap,
                 "size" to linkedMapOf("width" to "forest", "fill" to "more"),
             )
 
@@ -220,17 +210,9 @@ object Payload {
                 words,
             )
 
-        val schedule =
-            (0 until SCHEDULE_DAYS).map { i ->
-                val day = now.toLocalDate().plusDays(i.toLong())
-                linkedMapOf(
-                    "date" to day.toString(),
-                    "dayNumber" to day.toEpochDay() + ORDINAL_OF_EPOCH,
-                    "mood" to Scene.chooseMood(day.atTime(12, 0), zone),
-                )
-            }
+        val (schedule, parts) = schedule(presets, look, now, zone, words)
 
-        return linkedMapOf(
+        return linkedMapOf<String, Any?>(
             "trees" to forest.trees.map { it.toMap() },
             "stats" to stats,
             "visitors" to Milestones.forPage(visitors, words),
@@ -240,7 +222,7 @@ object Payload {
             "events" to evs,
             "merged" to forest.merged?.toMap(),
             "forestSeed" to forest.forestSeed,
-            "dayNumber" to ankiToday.toEpochDay() + ORDINAL_OF_EPOCH, // the animals take new places each day
+            "dayNumber" to ankiToday.toEpochDay() + Presets.ORDINAL_OF_EPOCH, // the animals take new places each day
             "testForest" to false,
             "animations" to true,
             "tooltips" to true,
@@ -249,7 +231,7 @@ object Payload {
             "maxWidth" to PHONE_MAX_WIDTH,
             "layout" to linkedMapOf("first" to "forest"),
             "credit" to false,
-            "environmentName" to words.scenery("env", "natural"),
+            "environmentName" to words.scenery("env", mood["environment"] as String),
             "inAnki" to false,
             "showForest" to true,
             "calendar" to calendar,
@@ -266,15 +248,44 @@ object Payload {
             // what phone_data.phone_payload adds
             "v" to VERSION,
             "script" to "",
-            "parts" to emptyMap<String, Any?>(),
+            "parts" to parts,
             "updated" to now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")),
             "days" to schedule,
             "sun" to linkedMapOf("rise" to Scene.DEFAULT_SUNRISE, "set" to Scene.DEFAULT_SUNSET, "twilight" to Scene.TWILIGHT_MINUTES),
-        )
+        ).apply { putAll(presets.sceneName(look, now.toLocalDate(), words)) } // payload._scene_name: the caption's scenery
     }
 
-    /** Python's `date.toordinal()` of the epoch day 0 (1970-01-01). */
-    private const val ORDINAL_OF_EPOCH = 719163L
+    /**
+     * phone_data.schedule and day_looks: the days' scenes from [now] on (SCHEDULE_DAYS of them: each at noon, with its caption,
+     * and its heatmap look where it is not the sync day's), and the scenery files they are drawn with ("parts": each its own path).
+     */
+    fun schedule(
+        presets: Presets,
+        look: Look,
+        now: LocalDateTime,
+        zone: ZoneId,
+        words: I18n,
+    ): Pair<List<Map<String, Any?>>, Map<String, String>> {
+        val sync = now.toLocalDate()
+        val sceneDays = (0 until SCHEDULE_DAYS).map { sync.plusDays(it.toLong()) }
+        val moods = sceneDays.map { Scene.chooseMood(presets, look, it.atTime(12, 0), zone) }
+        // (heatmap_look.page_look at the sync day's date, for every day: the days' own tile styles are the scenery's of the day)
+        val looks = moods.map { presets.heatmapLook(it["special"] as String, sync) }
+        val heatmap = presets.heatmapLook(Scene.chooseMood(presets, look, now, zone)["special"] as String, sync)
+        val days =
+            sceneDays.indices.map { i ->
+                linkedMapOf<String, Any?>(
+                    "date" to sceneDays[i].toString(),
+                    "dayNumber" to sceneDays[i].toEpochDay() + Presets.ORDINAL_OF_EPOCH,
+                    "mood" to moods[i],
+                ).apply {
+                    putAll(presets.sceneName(look, sceneDays[i], words))
+                    if (looks[i] != heatmap) put("look", looks[i])
+                }
+            }
+        val parts = (presets.sceneryFiles(moods) + (listOf(heatmap) + looks).flatMap { presets.lookFiles(it) }).distinct()
+        return days to parts.associateWith { it }
+    }
 
     /** [build]'s data as JSON: maps, lists, strings, numbers, booleans and null. */
     fun toJson(v: Any?): JsonElement =

@@ -38,9 +38,15 @@ class I18n(
             else -> null
         }
 
-    /** id -> English: en.json, and the one scenery label the page names (`env.natural`: from web/envs/natural.json). */
+    private val scenery: JsonObject = read("scenery")
+
+    /** The add-on's scenery catalogue (`scenery.json`, handed over as the locale "scenery"): fails where there is none. */
+    val presets: Presets by lazy { Presets(scenery) }
+
+    /** id -> English: the scenery files' own words (i18n_extra.py: `env.<key>`, `preset.<key>` ...), over them en.json. */
     private val english: Map<String, Any> =
-        mapOf<String, Any>("env.natural" to "Natural") + read("en").mapNotNull { (k, v) -> word(v)?.let { k to it } }.toMap()
+        ((scenery["english"] as? JsonObject)?.mapValues { (it.value as JsonPrimitive).content } ?: emptyMap<String, Any>()) +
+            read("en").mapNotNull { (k, v) -> word(v)?.let { k to it } }.toMap()
 
     private fun base(tag: String) = tag.substringBefore('-').lowercase()
 
@@ -130,6 +136,12 @@ class I18n(
         d: LocalDate,
         short: Boolean = false,
     ): String = t("date.day_month_year", mapOf("day" to d.dayOfMonth, "month" to month(d.monthValue, short), "year" to d.year))
+
+    /** "17 October", or "17 Oct", in the reader's language. */
+    fun dayMonth(
+        d: LocalDate,
+        short: Boolean = false,
+    ): String = t("date.day_month", mapOf("day" to d.dayOfMonth, "month" to month(d.monthValue, short)))
 
     /** The word of a thing with a dotted id: scenery("env", "natural"). */
     fun scenery(

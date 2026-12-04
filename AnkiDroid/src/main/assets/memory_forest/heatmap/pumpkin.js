@@ -1,0 +1,1 @@
+(function(){"use strict";const i=window.AnkiForest,{mix:l,rgb:c}=i.u,f=[255,250,235];i.heatmapTiles=i.heatmapTiles||{},i.heatmapTiles.pumpkin={draw(s,o,a,m,r){const n=r-1;for(let t=0;t<n;t++)for(let e=0;e<n;e++)(e===0||e===n-1)&&(t===0||t===n-1)||t===0&&(e===3||e===4)||(s.fillStyle=c(e===2||e===5?o[1]:e===1||e===4?l(o[0],f,.1):o[0]),s.fillRect(e,t,1,1))}}})();

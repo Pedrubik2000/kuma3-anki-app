@@ -1,0 +1,1 @@
+(function(){"use strict";const e=window.AnkiForest,{mix:n,rgb:a}=e.u;e.heatmapTiles=e.heatmapTiles||{},e.heatmapTiles.scanlines={draw(i,s,o,r,c){const l=c-1;for(let t=0;t<l;t++)i.fillStyle=a(t%2?n(s[0],[0,0,0],.2):s[0]),i.fillRect(0,t,l,1)}}})();

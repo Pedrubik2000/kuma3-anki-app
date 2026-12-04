@@ -18,6 +18,9 @@
     <string name="kuma3_pref_forest_category">Bosque de la memoria</string>
     <string name="kuma3_pref_forest">Bosque de la memoria</string>
     <string name="kuma3_pref_forest_summary">Un bosque que crece con tu estudio, y su mapa de calor, debajo de los mazos en lugar del mapa de calor de repasos. Memory Forest de Barak Levy (MIT)</string>
+    <string name="kuma3_pref_forest_scenery">Paisaje</string>
+    <string name="kuma3_pref_forest_sky_clock">El cielo sigue la hora</string>
+    <string name="kuma3_pref_forest_sky_clock_summary">Amanecer, día, hora dorada, atardecer y noche a tu hora. Desactivado: cada paisaje mantiene su propia hora</string>
     <string name="kuma3_pref_forest_from">Contar desde</string>
     <string name="kuma3_pref_forest_from_summary">El estudio anterior al %s no cuenta en el bosque, los días con estudio ni la racha</string>
     <string name="kuma3_pref_forest_everything">Todo cuenta</string>

@@ -237,7 +237,9 @@ class ForestDataTest {
         for (c in f["moods"]!!.arr().map { it.obj() }) {
             val at = LocalDateTime.parse(c["when"]!!.str())
             assertEquals(c["moon"]!!.dbl(), Scene.moonPhase(at, zone), 0.0005)
-            compared += check("mood ${c["when"]!!.str()}", c["mood"]!!, Scene.chooseMood(at, zone))
+            val presets = I18n("en", ForestTestSupport::locale).presets
+            val look = presets.look("", false, at.toLocalDate())
+            compared += check("mood ${c["when"]!!.str()}", c["mood"]!!, Scene.chooseMood(presets, look, at, zone))
         }
         for (c in f["events"]!!.arr().map { it.obj() }) {
             val stats = Stats(0, 0, 0, 0, 0, 0, c["streak"]!!.int(), 0, 0, 0, c["age"]!!.int(), null, false, 0, 0, 0)

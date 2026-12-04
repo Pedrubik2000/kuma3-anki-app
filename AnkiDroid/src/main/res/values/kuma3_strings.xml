@@ -19,6 +19,9 @@
     <string name="kuma3_pref_forest_category" maxLength="41">Memory Forest</string>
     <string name="kuma3_pref_forest" maxLength="41">Memory Forest</string>
     <string name="kuma3_pref_forest_summary">A forest that grows with your study, and its heatmap, below the decks instead of the Review heatmap. Memory Forest by Barak Levy (MIT)</string>
+    <string name="kuma3_pref_forest_scenery" maxLength="41">Scenery</string>
+    <string name="kuma3_pref_forest_sky_clock" maxLength="41">Sky follows the clock</string>
+    <string name="kuma3_pref_forest_sky_clock_summary">Dawn, day, golden hour, dusk and night at your own hour. Off: each scenery keeps its own hour</string>
     <string name="kuma3_pref_forest_from" maxLength="41">Count from</string>
     <string name="kuma3_pref_forest_from_summary">Study before %s is not counted in the forest, the days learned or the streak</string>
     <string name="kuma3_pref_forest_everything">Everything counts</string>

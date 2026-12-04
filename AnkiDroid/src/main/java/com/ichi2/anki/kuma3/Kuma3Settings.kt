@@ -17,6 +17,12 @@ object Kuma3Settings {
     /** Memory Forest: study before this ISO date is not counted; empty: everything counts. */
     var forestFrom by Prefs.stringPref(R.string.kuma3_forest_from_key, "")
 
+    /** Memory Forest: the scenery, a preset key of the add-on ("daily": a different one each day); empty: its default. */
+    val forestScenery: String get() = Prefs.getString(R.string.kuma3_forest_scenery_key, "").orEmpty()
+
+    /** Memory Forest: the hour of the scene follows the clock instead of being the scenery's own. */
+    val forestSkyClock by Prefs.booleanPref(R.string.kuma3_forest_sky_clock_key, false)
+
     /** Memory Forest: 7, 6 or 5 study days a week. */
     val forestWeek: Int get() = Prefs.getString(R.string.kuma3_forest_week_key, "7")?.toIntOrNull() ?: 7
 

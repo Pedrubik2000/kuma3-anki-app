@@ -41,6 +41,8 @@ class PreferencesAnalyticsTest : RobolectricTest() {
             R.string.kuma3_forest_from_key,
             R.string.kuma3_forest_week_key,
             R.string.kuma3_forest_streak_start_key,
+            R.string.kuma3_forest_scenery_key,
+            R.string.kuma3_forest_sky_clock_key,
             R.string.kuma3_deck_times_key,
             R.string.kuma3_leaderboard_key,
             R.string.kuma3_lofi_key,
