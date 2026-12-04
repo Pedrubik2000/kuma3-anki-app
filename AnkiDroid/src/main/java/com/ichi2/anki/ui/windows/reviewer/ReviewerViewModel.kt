@@ -167,7 +167,10 @@ class ReviewerViewModel(
             updateNextTimes()
         }
         cardMediaPlayer.setOnMediaGroupCompletedListener {
-            mediaGroupCompletedFlow.tryEmit(Unit) // never suspends: this also runs while the playback is being cancelled
+            // this also runs while a playback is being cancelled: that is not an end (the next card's clock would
+            // start under its own audio), and it must not suspend (the lines below would be skipped)
+            val cancelled = kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]?.isCancelled == true
+            if (!cancelled) mediaGroupCompletedFlow.tryEmit(Unit)
             if (!autoAdvance.shouldWaitForAudio()) return@setOnMediaGroupCompletedListener
 
             if (showingAnswer.value) {

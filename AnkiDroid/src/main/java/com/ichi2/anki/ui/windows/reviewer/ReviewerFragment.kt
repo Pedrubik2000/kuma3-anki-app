@@ -146,7 +146,7 @@ class ReviewerFragment :
     private var xp: XpReview? = null
 
     /** kuma3: the game gets what the old study screen tells it (Reviewer.kt): each question, flip, answer and audio end */
-    private fun setupXp() {
+    private fun setupXp(rebuilt: Boolean) {
         val game = XpReview.attach(requireActivity() as? AnkiActivity ?: return, binding.mainLayout) ?: return
         xp = game
 
@@ -155,8 +155,8 @@ class ReviewerFragment :
             runCatching { viewModel.currentCard.await() }
                 .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
                 .getOrNull()
-        // the first card may be there before anyone listens
-        lifecycleScope.launch { card()?.let { game.question(it, answerShown = viewModel.showingAnswer.value) } }
+        // a screen built again is not told its card again (a new one is, once its page has loaded)
+        if (rebuilt) lifecycleScope.launch { card()?.let { game.question(it, answerShown = viewModel.showingAnswer.value) } }
         viewModel.onCardUpdatedFlow.collectIn(lifecycleScope) { card()?.let { game.question(it) } }
         viewModel.showingAnswer.collectIn(lifecycleScope) { if (it) game.answerShown() }
         viewModel.answerFeedbackFlow.collectIn(lifecycleScope) { game.answered(it.number + 1) }
@@ -216,7 +216,7 @@ class ReviewerFragment :
         setupActions()
         setupWhiteboard()
         setupTimebox()
-        setupXp()
+        setupXp(rebuilt = savedInstanceState != null)
 
         viewModel.finishResultFlow.collectIn(lifecycleScope) { result ->
             requireActivity().run {

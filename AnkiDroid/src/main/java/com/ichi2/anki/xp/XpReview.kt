@@ -175,6 +175,7 @@ class XpReview private constructor(
     }
 
     fun answered(ease: Int) {
+        shown = true // answered from the question side: the same card coming back is a new question
         val idle = SystemClock.uptimeMillis() - questionAt > XpGame.IDLE_MS
         val r = XpGame.score(ease, thinkMs, idle, deckId, cardId)
         XpSound.blip(ease, XpGame.combo)
