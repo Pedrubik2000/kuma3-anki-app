@@ -29,6 +29,12 @@
             android:dependency="@string/kuma3_forest_key"
             android:title="@string/kuma3_pref_forest_from" />
         <SwitchPreferenceCompat
+            android:key="@string/kuma3_forest_keep_trees_key"
+            android:dependency="@string/kuma3_forest_key"
+            android:title="@string/kuma3_pref_forest_keep_trees"
+            android:summary="@string/kuma3_pref_forest_keep_trees_summary"
+            android:defaultValue="false" />
+        <SwitchPreferenceCompat
             android:key="@string/kuma3_forest_streak_start_key"
             android:dependency="@string/kuma3_forest_key"
             android:title="@string/kuma3_pref_forest_streak_start"

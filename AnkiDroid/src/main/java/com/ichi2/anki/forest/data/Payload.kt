@@ -76,9 +76,13 @@ object Payload {
         // when the forest begins (Ignore before): never later than Anki's today
         val begin = date(config.ignoreBefore)?.let { days.start(minOf(it, ankiToday)) }
 
-        val reader = StudyReader(db, days, excluded, skip, begin?.let { it * 1000 } ?: 0L, config.keepSuspended, cacheDir)
+        // "Keep the trees from before it" (scope.trees_since / counts_since): the trees stay, the ponds and the like
+        // count from the start date
+        val countsFrom = if (config.keepEarlierTrees && begin != null) days.ago(begin.toDouble()) else null
+        val keep = countsFrom != null
+        val reader = StudyReader(db, days, excluded, skip, begin?.let { it * 1000 } ?: 0L, config.keepSuspended, cacheDir, keep)
         val rows = reader.loadRows()
-        var forest = ForestData.buildForest(rows, days, today, nowTs, null)
+        var forest = ForestData.buildForest(rows, days, today, nowTs, countsFrom)
         // Nature "peaceful": every animal earned at the first look, big days, cured leeches' songbirds, no crows
         val arrived = Milestones.arrivals(forest.stats, emptyMap(), null)
         val visitors = Milestones.visitors(forest.stats, arrived, today)
@@ -131,7 +135,7 @@ object Payload {
         var dayReviews = own
         var dayTime: Map<Int, Long>? = forest.dayTime
         var forestStart: String? = null
-        if (begin != null) {
+        if (begin != null && !keep) {
             forestStart = days.date(((dayCutoff - 1 - begin) / StudyLog.DAY_SECS).toInt()).toString()
             // the whole record: the days before the start date too (one statement gives the counts and the times)
             val record = reader.dayCounts(0L)
@@ -170,9 +174,9 @@ object Payload {
                     allTrees.filter { it.gap != null && it.gapFrom != null && it.gapTo != null }.map { listOf(it.gapFrom, it.gapTo) },
                 "forestStart" to forestStart,
                 "hiddenBefore" to null,
-                "countsFrom" to null,
+                "countsFrom" to countsFrom?.let { days.date(it).toString() },
                 "streakFromStart" to config.streakFromStart,
-                "marks" to emptyList<Any>(),
+                "marks" to Marks.importantDays(db),
                 "gone" to
                     gone
                         .filter { it.key <= oldest }
@@ -191,7 +195,14 @@ object Payload {
 
         // the numbers: the streak is the calendar's. A start date leaves it whole unless it counts from there too
         val fromStart = begin != null && config.streakFromStart
-        val streakDays = if (begin == null || fromStart) forest.reviewDays else dayReviews.keys
+        val streakDays =
+            when {
+                begin == null -> forest.reviewDays
+                // (the trees kept: every day is the forest's; from the start date only where the streak counts from there)
+                countsFrom != null -> if (fromStart) forest.reviewDays.filter { it <= countsFrom }.toSet() else forest.reviewDays
+                fromStart -> forest.reviewDays
+                else -> dayReviews.keys
+            }
         val (streak, longest) = ForestData.streaks(streakDays, free + daysOff(streakDays, free))
         val streakWeek = if (config.streakWeek in listOf(7, 6, 5)) config.streakWeek else 7
         val stats = LinkedHashMap(forest.stats.withStreaks(streak, longest).toMap()).apply { put("streak_week", streakWeek) }

@@ -23,6 +23,9 @@ object Kuma3Settings {
     /** Memory Forest: the hour of the scene follows the clock instead of being the scenery's own. */
     val forestSkyClock by Prefs.booleanPref(R.string.kuma3_forest_sky_clock_key, false)
 
+    /** Memory Forest: the trees from before the "count from" date stay; only the ponds, animals and counts start there. */
+    val forestKeepTrees by Prefs.booleanPref(R.string.kuma3_forest_keep_trees_key, false)
+
     /** Memory Forest: 7, 6 or 5 study days a week. */
     val forestWeek: Int get() = Prefs.getString(R.string.kuma3_forest_week_key, "7")?.toIntOrNull() ?: 7
 

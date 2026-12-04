@@ -25,6 +25,8 @@
     <string name="kuma3_pref_forest_from_summary">El estudio anterior al %s no cuenta en el bosque, los días con estudio ni la racha</string>
     <string name="kuma3_pref_forest_everything">Todo cuenta</string>
     <string name="kuma3_pref_forest_everything_button">Todo</string>
+    <string name="kuma3_pref_forest_keep_trees">Conservar los árboles anteriores</string>
+    <string name="kuma3_pref_forest_keep_trees_summary">Los árboles anteriores al día de \'Contar desde\' se quedan; solo los estanques, los animales y los recuentos empiezan ahí</string>
     <string name="kuma3_pref_forest_streak_start">La racha empieza ese día</string>
     <string name="kuma3_pref_forest_streak_start_summary">Desactivado: una racha puede seguir desde días anteriores al día de \'Contar desde\'</string>
     <string name="kuma3_pref_forest_week">Semana de estudio</string>

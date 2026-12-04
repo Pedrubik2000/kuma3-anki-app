@@ -269,7 +269,10 @@ object StudyLog {
 
 /**
  * Reads what the forest counts, for one choice of what to leave out: the whole collection but the [excluded] decks
- * and the [skip] cards, nothing before [sinceMs] (0: all), suspended cards kept or not.
+ * and the [skip] cards, nothing before [sinceMs] (0: all), suspended cards kept or not. With [keepEarlier] the trees and
+ * the counts from before [sinceMs] stay (the add-on's "Keep the trees from before it": study_log.load_rows with no `since`):
+ * only the state's key has the start date, so the file made for it serves both settings, with no rebuild when it is switched
+ * (the state holds the counts from the start date and the whole record both).
  *
  * The statements are the add-on's (study_log.py), cut in two where it pays: the days before today, a [PastState]
  * kept in memory and (with a [store] directory) in a file, and today's, read each time. A state made on an earlier
@@ -286,6 +289,7 @@ class StudyReader(
     private val sinceMs: Long,
     private val suspended: Boolean,
     private val store: File? = null,
+    private val keepEarlier: Boolean = false,
 ) {
     private val cutoff = days.cutoff
     private val cutoffMs = cutoff * 1000
@@ -559,15 +563,16 @@ class StudyReader(
         val newest = (db.scalar("select max(id) from revlog") as Number?)?.toLong() ?: 0L
         // up to `newest` only: a review made meanwhile is added next time, not counted twice
         val firstLast = FirstLast(state.firstLast, readFirstLast("id >= ? and id <= ?", todayMs, newest))
-        val counts = dayCounts(sinceMs, newest)
+        val from = if (keepEarlier) 0L else sinceMs
+        val counts = dayCounts(from, newest)
         val dayReviews = counts.reviews
-        val kept = if (sinceMs != 0L) cards.filter { (firstLast[it.cid]?.first ?: it.cid) >= sinceMs } else cards
+        val kept = if (from != 0L) cards.filter { (firstLast[it.cid]?.first ?: it.cid) >= sinceMs } else cards
         val lapseSinceMs = (cutoff - StudyLog.LAPSE_WINDOW_DAYS * StudyLog.DAY_SECS) * 1000
         val recentLapses =
             db
                 // (Python: without `not indexed`: the planner scans ix_revlog_cid, 300 ms on 4M rows; by the id range it takes 0)
                 .all(
-                    "select distinct cid from revlog not indexed where type = 1 and ease = 1 and id > ?$only${sinceSql(sinceMs)}",
+                    "select distinct cid from revlog not indexed where type = 1 and ease = 1 and id > ?$only${sinceSql(from)}",
                     lapseSinceMs,
                 ).map { it[0].long() }
                 .toSet()

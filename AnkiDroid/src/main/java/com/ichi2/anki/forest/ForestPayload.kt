@@ -56,6 +56,8 @@ data class ForestConfig(
     val scenery: String = "",
     /** "time_of_day": true = "auto", the hour follows the phone's clock; false = the preset's own hour */
     val skyClock: Boolean = false,
+    /** "keep_earlier_trees": with [ignoreBefore], the trees from before it stay; only the ponds, animals and counts start there */
+    val keepEarlierTrees: Boolean = false,
 )
 
 /** The phone's first day of the week, Sunday 0 (Monday 1 ... Saturday 6), as the page counts days. */

@@ -77,6 +77,7 @@ class ForestFooter(
                     streakWeek = Kuma3Settings.forestWeek,
                     scenery = Kuma3Settings.forestScenery,
                     skyClock = Kuma3Settings.forestSkyClock,
+                    keepEarlierTrees = Kuma3Settings.forestKeepTrees,
                     language = if (Locale.getDefault().language == "es") "es" else "en",
                 )
             val json = Kuma3Cache.get("forest:$config") { ForestPayload.build(config) }

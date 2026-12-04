@@ -26,6 +26,8 @@
     <string name="kuma3_pref_forest_from_summary">Study before %s is not counted in the forest, the days learned or the streak</string>
     <string name="kuma3_pref_forest_everything">Everything counts</string>
     <string name="kuma3_pref_forest_everything_button">Everything</string>
+    <string name="kuma3_pref_forest_keep_trees" maxLength="41">Keep the trees from before it</string>
+    <string name="kuma3_pref_forest_keep_trees_summary">The trees from before the \'Count from\' day stay; only the ponds, the animals and the counts start there</string>
     <string name="kuma3_pref_forest_streak_start" maxLength="41">Streak starts on that day</string>
     <string name="kuma3_pref_forest_streak_start_summary">Off: a streak may run on over the \'Count from\' day from earlier days</string>
     <string name="kuma3_pref_forest_week" maxLength="41">Study week</string>
