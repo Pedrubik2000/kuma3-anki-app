@@ -41,7 +41,7 @@ import java.io.IOException
  *
  * The backend does the work: once [prepare] has handed it the model, it loads the model state and
  * brings it up to date with the review history on its own thread (the collection stays usable, with
- * the standard order, meanwhile), and scores review cards itself whenever a review queue or the
+ * no review queued, meanwhile), and scores review cards itself whenever a review queue or the
  * deck counts are built (see `rslib/src/scheduler/rwkv/offline.rs`). Nothing else in the app calls
  * RWKV. The backend keeps the state in `collection.rwkv-offline` next to the collection, so a start
  * normally replays only the reviews since it was saved.
@@ -160,7 +160,7 @@ object RwkvOffline {
     @Volatile
     var onLoadFailed: ((Context, String) -> Unit)? = null
 
-    /** RWKV gave up loading: the standard order applies until the next prepare. */
+    /** RWKV gave up loading: no review is queued until the next prepare. */
     private fun loadFailed(
         context: Context,
         reason: String,

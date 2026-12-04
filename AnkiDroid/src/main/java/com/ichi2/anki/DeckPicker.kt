@@ -1950,6 +1950,7 @@ open class DeckPicker :
     private fun undo() {
         launchCatchingTask {
             undoAndShowSnackbar()
+            XpChrome.resume(this@DeckPicker) // kuma3: the Player box's streak and goal follow the undo
         }
     }
 

@@ -75,7 +75,7 @@ class ForestFooter(
         if (json == payload) return
         val hadRow = payload != null
         payload = json
-        trees = json?.let { JSONObject(it).optJSONArray("trees")?.length() } ?: 0
+        trees = json?.let { JSONObject(it).optJSONObject("stats")?.optInt("trees") } ?: 0 // the number the page shows
         if (json == null) heightPx = 0
         if (hadRow == (json != null)) {
             // the row stays: the page is built again with the new data, and keeps its height until it says another
