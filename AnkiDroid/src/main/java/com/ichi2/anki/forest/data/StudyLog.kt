@@ -838,4 +838,8 @@ class StudyReader(
         }
         return out
     }
+
+    /** Whether any new card is left to learn (suspended ones aside): with none, reviewing alone is no stagnation. */
+    fun hasNewCards(): Boolean =
+        (db.scalar("select exists (select 1 from cards c where c.type = 0 and c.queue != -1$inDecks)")?.long() ?: 0L) != 0L
 }

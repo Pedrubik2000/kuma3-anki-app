@@ -34,6 +34,10 @@ class Tree(
     var big: Int? = null
     var cured: Int? = null
 
+    /** Wild's fire: 1 while the tree blazes, less each day studied; [smoke] 1 on the day before. */
+    var burn: Double? = null
+    var smoke: Int? = null
+
     fun copy(): Tree =
         Tree(day, ago, date, n, stage, health, size, kind, seed, remembered, strength, struggling, measured).also {
             it.mature = mature
@@ -44,6 +48,8 @@ class Tree(
             it.gapTo = gapTo
             it.big = big
             it.cured = cured
+            it.burn = burn
+            it.smoke = smoke
         }
 
     /** The tree as the add-on holds it (`forPage` false) or as the page is sent it (`day` and `mature` left out). */
@@ -70,6 +76,8 @@ class Tree(
         gapTo?.let { m["gap_to"] = it }
         big?.let { m["big"] = it }
         cured?.let { m["cured"] = it }
+        burn?.let { m["burn"] = it }
+        smoke?.let { m["smoke"] = it }
         return m
     }
 }
@@ -268,6 +276,27 @@ object ForestData {
                 matureCards = trees.sumOf { it.mature },
             )
         return Forest(trees, stats, Milestones.visitors(stats), trees.firstOrNull()?.seed ?: 0, emptySet(), emptyMap(), emptyMap())
+    }
+
+    /** [forest] with only [trees] standing (after an asteroid): its stats and animals counted again from them, its streak from [reviewDays], its reviews [reviews]. */
+    fun rebuild(
+        forest: Forest,
+        trees: List<Tree>,
+        reviewDays: Set<Int>,
+        reviews: Long,
+    ): Forest {
+        val (streak, longest) = streaks(reviewDays)
+        val made = makeForest(trees, streak, longest, reviews, forest.stats.todayReviews)
+        return Forest(
+            made.trees,
+            made.stats,
+            made.visitors,
+            made.forestSeed,
+            forest.reviewDays,
+            forest.dayReviews,
+            forest.dayTime,
+            forest.merged,
+        )
     }
 
     private fun stage(

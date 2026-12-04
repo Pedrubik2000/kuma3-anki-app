@@ -89,9 +89,11 @@ class ForestFooter(
                     scenery = Kuma3Settings.forestScenery,
                     skyClock = Kuma3Settings.forestSkyClock,
                     keepEarlierTrees = Kuma3Settings.forestKeepTrees,
+                    nature = Kuma3Settings.forestNature,
                     language = if (Locale.getDefault().language == "es") "es" else "en",
                 )
-            val json = Kuma3Cache.get("forest:$config") { ForestPayload.build(config) }
+            // (settled is in the key: a sync that changed nothing still lets a held strike or fire come)
+            val json = Kuma3Cache.get("forest:$config:${ForestPayload.settled()}") { ForestPayload.build(config) }
             show(json.takeIf { it.length > 2 })
         } ?: show(null)
     }

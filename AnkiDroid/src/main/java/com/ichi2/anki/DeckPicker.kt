@@ -1659,6 +1659,7 @@ open class DeckPicker :
                     val auth = syncAuth() ?: return false
                     SyncMediaWorker.start(this, auth)
                 }
+                com.ichi2.anki.forest.ForestPayload.syncedThisSession = true // nothing to sync: the review log is all here
                 setLastSyncTimeToNow()
             }
             else -> {

@@ -137,6 +137,7 @@ class SyncWorker(
             // a successful sync returns this value
             SyncCollectionResponse.ChangesRequired.NO_CHANGES -> {
                 withCol { _loadScheduler() } // scheduler version may have changed
+                com.ichi2.anki.forest.ForestPayload.syncedThisSession = true
                 if (!syncMedia) return
                 val syncAuth =
                     if (response.hasNewEndpoint() && response.newEndpoint.isNotEmpty()) {

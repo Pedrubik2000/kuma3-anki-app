@@ -41,6 +41,12 @@ class Kuma3SettingsFragment : SettingsFragment() {
             }
         }
         // the add-on's sceneries on offer today (a seasonal one only in its week), in the words its page uses
+        // the summary says what the chosen level costs (a dialog message would hide the list of levels)
+        requirePreference<ListPreference>(R.string.kuma3_forest_nature_key).summaryProvider =
+            Preference.SummaryProvider<ListPreference> { pref ->
+                val i = pref.findIndexOfValue(pref.value).coerceAtLeast(0)
+                "${pref.entries[i]}\n${resources.getStringArray(R.array.kuma3_forest_nature_notes)[i]}"
+            }
         requirePreference<ListPreference>(R.string.kuma3_forest_scenery_key).apply {
             // ponytail: reads the forest's locale file here, on the main thread (once per opening of this screen)
             val rows =

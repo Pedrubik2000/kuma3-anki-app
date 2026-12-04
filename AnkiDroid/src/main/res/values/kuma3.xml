@@ -12,6 +12,12 @@
     <string name="kuma3_forest_keep_trees_key" translatable="false">kuma3_forest_keep_trees</string>
     <string name="kuma3_forest_scenery_key" translatable="false">kuma3_forest_scenery</string>
     <string name="kuma3_forest_sky_clock_key" translatable="false">kuma3_forest_sky_clock</string>
+    <string name="kuma3_forest_nature_key" translatable="false">kuma3_forest_nature</string>
+    <string-array name="kuma3_forest_nature_values" translatable="false">
+        <item>peaceful</item>
+        <item>wild</item>
+        <item>merciless</item>
+    </string-array>
     <string-array name="kuma3_forest_week_values" translatable="false">
         <item>7</item>
         <item>6</item>

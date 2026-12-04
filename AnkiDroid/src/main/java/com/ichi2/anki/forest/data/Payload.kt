@@ -20,10 +20,9 @@ import java.time.format.DateTimeFormatter
  * whole collection (no deck forest), less what only the deck list can use (phone_data.phone_payload).
  *
  * The scenery is the config's ([ForestConfig.scenery], [ForestConfig.skyClock]: [Presets], [Scene.chooseMood]).
- * Not yet (sent as the neutral value the page expects): Nature events (Wild, Merciless: craters, strike,
- * doom, fire, grass), live weather, the news, deck forests and highlights, marks, test forests, Plus, Onigiri,
- * the note on the phone; what the add-on remembers per profile (arrived animals and their day, the ancient trees
- * announced, the backlog cleared): each look is the "first look" of the add-on, so no animal is new.
+ * Nature (peaceful, wild, merciless: [ForestConfig.nature]) and the other study events are [Nature.apply]'s, what the add-on
+ * remembers per profile is [ForestState]. Not yet (sent as the neutral value the page expects): live weather, the news,
+ * deck forests and highlights, test forests, Customize, Plus, Onigiri, the note on the phone.
  */
 object Payload {
     /** Bumped whenever the note's JSON changes shape. */
@@ -67,6 +66,7 @@ object Payload {
         config: ForestConfig,
         words: I18n,
         cacheDir: File? = null,
+        settled: Boolean = true,
     ): Map<String, Any?> {
         val days = AnkiDays(dayCutoff, zone)
         val ankiToday = days.date(0) // Anki's day: until the rollover hour, still yesterday's anniversaries
@@ -82,32 +82,23 @@ object Payload {
         val keep = countsFrom != null
         val reader = StudyReader(db, days, excluded, skip, begin?.let { it * 1000 } ?: 0L, config.keepSuspended, cacheDir, keep)
         val rows = reader.loadRows()
-        var forest = ForestData.buildForest(rows, days, today, nowTs, countsFrom)
-        // Nature "peaceful": every animal earned at the first look, big days, cured leeches' songbirds, no crows
-        val arrived = Milestones.arrivals(forest.stats, emptyMap(), null)
-        val visitors = Milestones.visitors(forest.stats, arrived, today)
-        val trees = forest.trees
-        Events.markBigDays(trees)
-        for ((ago, n) in reader.cured(Events.CURED_DAYS)) trees.firstOrNull { it.ago == ago }?.cured = n
-        trees.forEach { it.leeches = null }
-        val (overdue, counts) = reader.backlog(today, Events.REVIEW_HELL_USUAL_DAYS)
-        val usual = Events.usualReviews(counts)
-        val backlog =
-            linkedMapOf<String, Any?>(
-                "overdue" to overdue,
-                "usual" to Math.rint(usual).toInt(),
-                "hell" to 0.0, // (no tumbleweeds on Peaceful)
-                "cleared" to false,
-            )
-
-        val allTrees = trees
+        val built = ForestData.buildForest(rows, days, today, nowTs, countsFrom)
+        // a forest's first week, as it grew (before an asteroid begins it again): its new tree glows
+        val firstWeek = built.trees.isNotEmpty() && built.trees[0].ago < NEW_TREE_GLOW_DAYS
+        // Nature and the other study events (events_state.apply): it goes by every day studied since the start date
+        val first = begin?.let { days.ago(it.toDouble()) }
+        val natureDays = if (first == null) built.reviewDays else built.reviewDays.filter { it <= first }.toSet()
+        val startKey = if (begin != null) config.ignoreBefore + (if (keep) " kept" else "") else null
+        val state = ForestState(cacheDir?.let { File(it, "state.json") })
+        val nature = Nature.apply(built, Events.natureLevel(config.nature), natureDays, reader, days, today, settled, state, startKey)
+        var forest = nature.forest
+        val extras = nature.extras
+        val allTrees = forest.trees
         val annAll = Milestones.anniversaries(allTrees.map { it.date }, ankiToday)
-        // a forest's first week, as it grew: its new tree glows
-        val firstWeek = allTrees.isNotEmpty() && allTrees[0].ago < NEW_TREE_GLOW_DAYS
-        forest = ForestData.mergeOld(forest.withTrees(allTrees, visitors))
+        forest = ForestData.mergeOld(forest)
         val mergedCount = allTrees.size - forest.trees.size
         var ann = annAll.filter { it >= mergedCount }.map { it - mergedCount }
-        if (firstWeek && allTrees.last().ago == 0) ann = listOf(allTrees.size - 1)
+        if (firstWeek && allTrees.isNotEmpty() && allTrees.last().ago == 0) ann = listOf(allTrees.size - 1)
 
         val presets = words.presets
         val look = presets.look(config.scenery, config.skyClock, now.toLocalDate())
@@ -160,7 +151,7 @@ object Payload {
                 "animals" to
                     Milestones.forPage(
                         Milestones.animalDays(
-                            visitors,
+                            forest.visitors,
                             allTrees.map { it.ago },
                             allTrees.firstOrNull { it.gap != null }?.ago,
                             own,
@@ -208,25 +199,27 @@ object Payload {
         val stats = LinkedHashMap(forest.stats.withStreaks(streak, longest).toMap()).apply { put("streak_week", streakWeek) }
 
         val journal =
-            Journal.journal(
-                forest.stats,
-                allTrees,
-                visitors,
-                mood["time"] as String,
-                mood["weather"] as String,
-                ankiToday,
-                annAll,
-                evs,
-                0.0,
-                words,
-            )
+            Nature.newsLine(extras, words).ifEmpty {
+                Journal.journal(
+                    forest.stats,
+                    allTrees,
+                    forest.visitors,
+                    mood["time"] as String,
+                    mood["weather"] as String,
+                    ankiToday,
+                    annAll,
+                    evs,
+                    extras["stagnation"] as Double,
+                    words,
+                )
+            }
 
         val (schedule, parts) = schedule(presets, look, now, zone, words)
 
         return linkedMapOf<String, Any?>(
             "trees" to forest.trees.map { it.toMap() },
             "stats" to stats,
-            "visitors" to Milestones.forPage(visitors, words),
+            "visitors" to Milestones.forPage(forest.visitors, words),
             "anniversaries" to ann,
             "mood" to mood,
             "journal" to journal,
@@ -246,16 +239,6 @@ object Payload {
             "inAnki" to false,
             "showForest" to true,
             "calendar" to calendar,
-            // Nature "peaceful", as events_state.apply gives it
-            "nature" to "peaceful",
-            "craters" to emptyList<Any>(),
-            "strike" to null,
-            "doom" to null,
-            "fire" to null,
-            "strikeAfter" to Events.STRIKE_AFTER,
-            "stagnation" to 0.0,
-            "backlog" to backlog,
-            "marks" to linkedMapOf("crows" to false, "grass" to false, "tumbleweeds" to false),
             // what phone_data.phone_payload adds
             "v" to VERSION,
             "script" to "",
@@ -263,7 +246,10 @@ object Payload {
             "updated" to now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")),
             "days" to schedule,
             "sun" to linkedMapOf("rise" to Scene.DEFAULT_SUNRISE, "set" to Scene.DEFAULT_SUNSET, "twilight" to Scene.TWILIGHT_MINUTES),
-        ).apply { putAll(presets.sceneName(look, now.toLocalDate(), words)) } // payload._scene_name: the caption's scenery
+        ).apply {
+            putAll(extras) // Nature and the events (events_state.apply)
+            putAll(presets.sceneName(look, now.toLocalDate(), words)) // payload._scene_name: the caption's scenery
+        }
     }
 
     /**

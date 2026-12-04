@@ -19,6 +19,17 @@
     <string name="kuma3_pref_forest">Bosque de la memoria</string>
     <string name="kuma3_pref_forest_summary">Un bosque que crece con tu estudio, y su mapa de calor, debajo de los mazos en lugar del mapa de calor de repasos. Memory Forest de Barak Levy (MIT)</string>
     <string name="kuma3_pref_forest_scenery">Paisaje</string>
+    <string name="kuma3_pref_forest_nature">Naturaleza</string>
+    <string-array name="kuma3_forest_nature_notes">
+        <item>Si faltas un día, no se pierde nada. Una semana o más sin estudiar deja un estanque en el bosque.</item>
+        <item>Si faltas 2 días seguidos, sale humo como aviso. Si faltas uno más, se extiende un incendio hasta que 7 días de estudio lo apagan.</item>
+        <item>Si faltas un día de repasos, un asteroide espera en el cielo e impacta cuando termina el día de Anki, a menos que repases. Un bosque nuevo crece desde su cráter.</item>
+    </string-array>
+    <string-array name="kuma3_forest_nature_labels">
+        <item>Apacible</item>
+        <item>Salvaje</item>
+        <item>Implacable</item>
+    </string-array>
     <string name="kuma3_pref_forest_sky_clock">El cielo sigue la hora</string>
     <string name="kuma3_pref_forest_sky_clock_summary">Amanecer, día, hora dorada, atardecer y noche a tu hora. Desactivado: cada paisaje mantiene su propia hora</string>
     <string name="kuma3_pref_forest_from">Contar desde</string>

@@ -18,6 +18,13 @@
             android:title="@string/kuma3_pref_forest_scenery"
             android:defaultValue=""
             app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="@string/kuma3_forest_nature_key"
+            android:dependency="@string/kuma3_forest_key"
+            android:title="@string/kuma3_pref_forest_nature"
+            android:entries="@array/kuma3_forest_nature_labels"
+            android:entryValues="@array/kuma3_forest_nature_values"
+            android:defaultValue="peaceful" />
         <SwitchPreferenceCompat
             android:key="@string/kuma3_forest_sky_clock_key"
             android:dependency="@string/kuma3_forest_key"

@@ -187,6 +187,7 @@ private suspend fun handleNormalSync(
         SyncCollectionResponse.ChangesRequired.NO_CHANGES -> {
             // scheduler version may have changed
             withCol { _loadScheduler() }
+            com.ichi2.anki.forest.ForestPayload.syncedThisSession = true
             val message = if (syncMedia) CommonString.col_synced_media_in_background else CommonString.sync_database_acknowledge
             deckPicker.showSyncLogMessage(message, output.serverMessage)
             deckPicker.refreshState()
@@ -268,6 +269,7 @@ private suspend fun handleDownload(
     }
 
     Timber.i("Full Download Completed")
+    com.ichi2.anki.forest.ForestPayload.syncedThisSession = true
     deckPicker.showSyncLogMessage(CommonString.backup_one_way_sync_from_server, "")
 }
 
@@ -300,6 +302,7 @@ private suspend fun handleUpload(
         }
     }
     Timber.i("Full Upload Completed")
+    com.ichi2.anki.forest.ForestPayload.syncedThisSession = true
     deckPicker.showSyncLogMessage(CommonString.sync_log_uploading_message, "")
 }
 
@@ -336,7 +339,7 @@ suspend fun monitorMediaSync(deckPicker: DeckPicker) {
                 }.setNegativeButton(TR.syncAbortButton()) { _, _ ->
                     isAborted = true
                     cancelMediaSync(backend)
-                }.apply { XpProgress.dress(this, deckPicker.getString(R.string.kuma3_syncing_media)) } // kuma3: an XP progress window with Anki XP
+                }.apply { XpProgress.dress(this, deckPicker.getString(R.string.kuma3_syncing_media)) } // kuma3: XP progress window
                 .show()
         }
 

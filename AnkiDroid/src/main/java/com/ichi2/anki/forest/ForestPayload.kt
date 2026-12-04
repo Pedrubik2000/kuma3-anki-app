@@ -10,6 +10,7 @@ import com.ichi2.anki.forest.data.ForestDb
 import com.ichi2.anki.forest.data.ForestRow
 import com.ichi2.anki.forest.data.I18n
 import com.ichi2.anki.forest.data.Payload
+import com.ichi2.anki.isLoggedIn
 import com.ichi2.anki.libanki.Collection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -58,6 +59,8 @@ data class ForestConfig(
     val skyClock: Boolean = false,
     /** "keep_earlier_trees": with [ignoreBefore], the trees from before it stay; only the ponds, animals and counts start there */
     val keepEarlierTrees: Boolean = false,
+    /** "nature": "peaceful", "wild" or "merciless" (events.py): what a day without reviews costs the forest */
+    val nature: String = "peaceful",
 )
 
 /** The phone's first day of the week, Sunday 0 (Monday 1 ... Saturday 6), as the page counts days. */
@@ -108,11 +111,24 @@ object ForestPayload {
             withContext(Dispatchers.IO) {
                 val job = coroutineContext.job
                 val (id, day) = withCol { Pair(System.identityHashCode(this) to db.database.path, sched.dayCutoff to sched.today) }
-                json(WithColDb(id.first, id.second, job), day.first, day.second, config, locale, clock, cacheDir)
+                json(WithColDb(id.first, id.second, job), day.first, day.second, config, locale, clock, cacheDir, settled())
             }
         }
 
     private val gate = Mutex()
+
+    /**
+     * A sync has finished in this app session, or found nothing to do (Sync.kt, SyncWorker, DeckPicker's auto-sync):
+     * what was studied on another device is in the review log. Not set by a sync that stopped at the conflict dialog.
+     */
+    @Volatile
+    var syncedThisSession = false
+
+    /**
+     * events_state.settled: whether the review log is all there, so a strike, fire or smoke that has not shown yet may come:
+     * a sync has finished this session, or this profile does not sync (not logged in to AnkiWeb).
+     */
+    fun settled(): Boolean = syncedThisSession || !isLoggedIn()
 
     /** The same over any database that speaks the collection's SQL, with Anki's day [dayCutoff] and [today] given. */
     fun json(
@@ -123,10 +139,11 @@ object ForestPayload {
         locale: (String) -> String?,
         clock: Clock = Clock.systemDefaultZone(),
         cacheDir: File? = null,
+        settled: Boolean = true,
     ): String {
         val now = LocalDateTime.now(clock)
         val words = I18n(config.language.ifEmpty { "en" }, locale)
-        return Payload.toJson(Payload.build(db, dayCutoff, today, now, clock.zone, config, words, cacheDir)).toString()
+        return Payload.toJson(Payload.build(db, dayCutoff, today, now, clock.zone, config, words, cacheDir, settled)).toString()
     }
 
     /**
