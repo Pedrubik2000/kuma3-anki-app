@@ -37,6 +37,10 @@ class PreferencesAnalyticsTest : RobolectricTest() {
             // kuma3's own settings: never reported
             R.string.kuma3_screen_key,
             R.string.kuma3_heatmap_key,
+            R.string.kuma3_forest_key,
+            R.string.kuma3_forest_from_key,
+            R.string.kuma3_forest_week_key,
+            R.string.kuma3_forest_streak_start_key,
             R.string.kuma3_deck_times_key,
             R.string.kuma3_leaderboard_key,
             R.string.kuma3_lofi_key,
