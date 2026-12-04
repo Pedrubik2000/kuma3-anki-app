@@ -229,11 +229,20 @@ object MarkedDays {
 
         val name =
             TextInputEditText(activity).apply {
-                setText(old?.name.orEmpty())
                 inputType = InputType.TYPE_CLASS_TEXT
                 isSingleLine = true
                 filters = arrayOf(InputFilter.LengthFilter(Marks.NAME_MAX))
             }
+
+        // a kept name goes in whole: the filter counts UTF-16 units, the add-on characters (40 emoji are 80 units), and a
+        // name cut on show would be stored cut by a save that only changed the icon
+        fun showName(text: String) {
+            val limit = name.filters
+            name.filters = arrayOf()
+            name.setText(text)
+            name.filters = limit
+        }
+        showName(old?.name.orEmpty())
         box.addView(
             TextInputLayout(activity)
                 .apply {
@@ -265,9 +274,17 @@ object MarkedDays {
             if (other != null) {
                 current = other
                 group.check(ids[Marks.ICONS.indexOf(other.icon)])
-                name.setText(other.name)
+                showName(other.name)
                 dialog.setTitle(other.line())
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).visibility = View.VISIBLE
+            } else if (current !== old && marks.none { it.day == day }) {
+                // a free day again: the mark that was only being looked at stays where it is; back to the one this
+                // dialog was opened for (none for "+ Mark a day")
+                current = old
+                group.check(ids[Marks.ICONS.indexOf(old?.icon ?: Marks.ICONS[0])])
+                showName(old?.name.orEmpty())
+                dialog.setTitle(old?.line() ?: activity.getString(R.string.kuma3_marks_dialog_title))
+                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).visibility = if (old == null) View.GONE else View.VISIBLE
             }
         }
         chosen() // "+ Mark a day" opens on today, which may be marked already
