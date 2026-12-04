@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- kuma3 marked days: the "birthday" icon, drawn from the picked mockup (option C), tinted by the text colour -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="?android:attr/textColorPrimary"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4 11h16v9H4z M4 15c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1 4 0M12 11V7 M10.7 4.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.2" />
+</vector>

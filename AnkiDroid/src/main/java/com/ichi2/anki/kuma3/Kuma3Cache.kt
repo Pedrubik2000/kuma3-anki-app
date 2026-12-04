@@ -3,6 +3,7 @@ package com.ichi2.anki.kuma3
 
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.common.time.TimeManager
+import com.ichi2.anki.forest.data.Marks
 import kotlinx.coroutines.CancellationException
 import timber.log.Timber
 
@@ -20,18 +21,27 @@ object Kuma3Cache {
 
     private val entries = HashMap<String, Entry>()
 
-    /** Newest review, newest card change (reviews, sync, edits), newest options change, and the day. */
+    /**
+     * Newest review, newest card change (reviews, sync, edits), newest options change, when the forest's marked days
+     * were last written (only that config row: the rest of the config changes on every deck selection), and the day.
+     */
     private suspend fun fingerprint(): List<Long> =
         withCol {
             db
                 .query(
                     "select (select coalesce(max(id), 0) from revlog), (select coalesce(max(mod), 0) from cards), " +
-                        "(select coalesce(max(mtime_secs), 0) from deck_config)",
+                        "(select coalesce(max(mtime_secs), 0) from deck_config), " +
+                        "(select coalesce(max(mtime_secs), 0) from config where key = '${Marks.KEY}')",
                 ).use {
                     it.moveToFirst()
-                    listOf(it.getLong(0), it.getLong(1), it.getLong(2), sched.today.toLong())
+                    listOf(it.getLong(0), it.getLong(1), it.getLong(2), it.getLong(3), sched.today.toLong())
                 }
         }
+
+    /** Drops the results whose name starts with [prefix]: the mtime above counts whole seconds, two writes may share one. */
+    fun forget(prefix: String) {
+        synchronized(entries) { entries.keys.removeAll { it.startsWith(prefix) } }
+    }
 
     /** [load]'s last result while the fingerprint is the same and it is younger than [maxAgeMs]. */
     @Suppress("UNCHECKED_CAST")

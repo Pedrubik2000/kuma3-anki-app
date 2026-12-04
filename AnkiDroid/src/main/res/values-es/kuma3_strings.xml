@@ -40,6 +40,24 @@
         <item quantity="other">Bosque de la memoria: %d árboles</item>
         <item quantity="many">Bosque de la memoria: %d árboles</item>
     </plurals>
+    <string name="kuma3_marks_label">Días marcados</string>
+    <string name="kuma3_marks_dialog_title">Marcar un día</string>
+    <string name="kuma3_marks_add">+ Marcar un día</string>
+    <string name="kuma3_marks_name_hint">Nombre (opcional)</string>
+    <string name="kuma3_marks_remove">Quitar marca</string>
+    <string name="kuma3_marks_removed">Marca quitada</string>
+    <string name="kuma3_marks_empty">Aún no hay días marcados. Marca un examen, un viaje o un cumpleaños para verlo en el mapa de calor.</string>
+    <string name="kuma3_marks_sync">Los días marcados se sincronizan con tu colección.</string>
+    <string-array name="kuma3_marks_icon_names">
+        <item>Chincheta</item>
+        <item>Examen</item>
+        <item>Viaje</item>
+        <item>Cumpleaños</item>
+        <item>Estrella</item>
+        <item>Corazón</item>
+        <item>Hecho</item>
+        <item>Enfermo</item>
+    </string-array>
     <string name="kuma3_pref_deck_times">Tiempo por mazo</string>
     <string name="kuma3_pref_deck_times_summary">El tiempo respondido hoy en cada fila de mazo</string>
     <string name="kuma3_pref_leaderboard_signed_in">Sesión iniciada como %s. Apagado oculta la tabla y deja de subir datos; la sesión se mantiene.</string>

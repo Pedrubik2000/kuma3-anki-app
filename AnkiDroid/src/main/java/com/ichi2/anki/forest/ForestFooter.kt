@@ -4,22 +4,28 @@ package com.ichi2.anki.forest
 
 import android.annotation.SuppressLint
 import android.provider.Settings
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.google.android.material.snackbar.Snackbar
 import com.ichi2.anki.DeckPicker
 import com.ichi2.anki.R
 import com.ichi2.anki.common.time.TimeManager
+import com.ichi2.anki.forest.data.Marks
 import com.ichi2.anki.kuma3.FrameAdapter
 import com.ichi2.anki.kuma3.Kuma3Cache
 import com.ichi2.anki.kuma3.Kuma3Settings
 import com.ichi2.anki.kuma3.quietly
+import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.settings.enums.DayTheme
+import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.utils.ext.launchCollectionInLifecycleScope
 import com.ichi2.themes.Themes
 import org.json.JSONObject
@@ -38,6 +44,11 @@ class ForestFooter(
     private var payload: String? = null
     private var trees = 0
     private var webView: WebView? = null
+
+    /** The marked days of [payload], the row under the page, and the column holding the page and the row. */
+    private var marks = emptyList<Mark>()
+    private var column: LinearLayout? = null
+    private var markRow: View? = null
 
     /** What the page is built from now, to load it again only when it changed. */
     private var loaded: String? = null
@@ -90,6 +101,8 @@ class ForestFooter(
         val hadRow = payload != null
         payload = json
         trees = json?.let { JSONObject(it).optJSONObject("stats")?.optInt("trees") } ?: 0 // the number the page shows
+        marks = json?.let { MarkedDays.fromPayload(it) }.orEmpty()
+        bindRow()
         if (json == null) heightPx = 0
         if (hadRow == (json != null)) {
             // the row stays: the page is built again with the new data, and keeps its height until it says another
@@ -99,6 +112,43 @@ class ForestFooter(
             notifyDataSetChanged()
         }
     }
+
+    private fun bindRow() {
+        val column = column ?: return
+        markRow?.let { column.removeView(it) }
+        markRow = MarkedDays.row(deckPicker, marks, ::edit).also { column.addView(it) }
+    }
+
+    private fun edit(old: Mark?) = MarkedDays.dialog(deckPicker, marks, old, ::save, ::remove)
+
+    private fun save(
+        old: Mark?,
+        new: Mark,
+    ) = change { json ->
+        val base = if (old == null) json else Marks.without(json, old.day.toString())
+        Marks.withMark(base, new.day.toString(), new.icon, new.name)
+    }
+
+    private fun remove(old: Mark) {
+        change { Marks.without(it, old.day.toString()) }
+        deckPicker.showSnackbar(R.string.kuma3_marks_removed, Snackbar.LENGTH_LONG) {
+            setAction(R.string.undo) { change { Marks.withMark(it, old.day.toString(), old.icon, old.name) } }
+        }
+    }
+
+    /**
+     * Writes the marked days [edit] makes from the stored ones, shows them in the row at once, and builds the forest again
+     * without the cache (the cache's key sees the row's mtime, in whole seconds: a remove and its undo may share one).
+     */
+    private fun change(edit: (String?) -> String) =
+        deckPicker.launchCatchingTask {
+            val json = edit(MarkedDays.read())
+            MarkedDays.write(json)
+            marks = MarkedDays.fromJson(json)
+            bindRow()
+            Kuma3Cache.forget("forest:")
+            reload()
+        }
 
     /** The page again, with the payload and the theme. */
     private fun load(view: WebView) {
@@ -163,7 +213,7 @@ class ForestFooter(
         // a page being loaded again says 0 first: keep the last height, or the deck list jumps after every review
         if (px == heightPx || (cssPx == 0 && heightPx > 1)) return
         heightPx = px
-        view.layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px)
+        view.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px)
     }
 
     override fun getItemCount() = if (payload == null) 0 else 1
@@ -173,10 +223,16 @@ class ForestFooter(
         position: Int,
     ) {
         val view = webView ?: createWebView().also { webView = it }
-        if (view.parent !== holder.frame) {
-            (view.parent as? ViewGroup)?.removeView(view)
-            holder.frame.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, maxOf(1, heightPx)))
+        val column = column ?: LinearLayout(deckPicker).apply { orientation = LinearLayout.VERTICAL }.also { column = it }
+        if (column.parent !== holder.frame) {
+            (column.parent as? ViewGroup)?.removeView(column)
+            holder.frame.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
+        if (view.parent !== column) {
+            (view.parent as? ViewGroup)?.removeView(view)
+            column.addView(view, 0, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, maxOf(1, heightPx)))
+        }
+        bindRow()
         view.contentDescription = deckPicker.resources.getQuantityString(R.plurals.kuma3_forest_trees, trees, trees)
         if (loaded != payload) load(view)
     }

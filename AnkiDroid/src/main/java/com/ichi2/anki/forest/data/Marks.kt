@@ -12,7 +12,7 @@ import java.time.LocalDate
 
 /**
  * The days marked as important on the study heatmap (an exam, say), kept in the collection's own config (so they sync):
- * read only. Writing a mark (marks.set_mark, unmark) is not ported.
+ * [withMark] and [without] make the value to store; the app layer (forest/MarkedDays.kt) writes it.
  *
  * ponytail: a date is read as `2026-10-21` only (Python's `date.fromisoformat` takes a few other ISO spellings too).
  */
@@ -55,6 +55,30 @@ object Marks {
         }
         return out.keys.sorted().map { out.getValue(it) }
     }
+
+    /**
+     * marks.set_mark: the config value after marking [day] (an ISO date): the cleaned old marks without that day, then the new one
+     * last, as the add-on stores it (compact JSON, keys day, icon, name). The collection's own Rust re-writes it the same way.
+     */
+    fun withMark(
+        json: String?,
+        day: String,
+        icon: String = ICONS[0],
+        name: String = "",
+    ): String {
+        require(isDate(JsonPrimitive(day))) { "not a date: $day" }
+        val mark = linkedMapOf("day" to day, "icon" to (if (icon in ICONS) icon else ICONS[0]), "name" to clean(JsonPrimitive(name)))
+        return encode(parse(json).filter { it["day"] != day } + mark)
+    }
+
+    /** marks.unmark: the config value without [day]'s mark (the others cleaned, as the add-on does). */
+    fun without(
+        json: String?,
+        day: String,
+    ): String = encode(parse(json).filter { it["day"] != day })
+
+    private fun encode(marks: List<Map<String, Any?>>): String =
+        JsonArray(marks.map { m -> JsonObject(m.mapValues { JsonPrimitive(it.value as String) }) }).toString()
 
     /** marks._mark: a kept mark as important_days gives it, or null for one it can't read. */
     private fun mark(d: JsonElement): Map<String, Any?>? {
