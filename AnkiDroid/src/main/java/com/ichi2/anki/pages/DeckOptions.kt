@@ -353,7 +353,7 @@ class DeckOptions : PageFragment() {
         /**
          * Tracks the HTTP body read, not completion of frontend decoding or state.save().
          *
-         * The native handler finishes saving before returning its response. Waiting for blob()
+         * The native handler finishes saving before returning its response. Waiting for the read
          * also avoids interrupting the frontend's network body read when we reload. Subsequent
          * decoding is not awaited: the new page reads the saved settings from the backend.
          */
@@ -363,9 +363,9 @@ class DeckOptions : PageFragment() {
                 (() => {
                     const originalFetch = window.fetch;
 
-                    async function readSaveBody(readBlob) {
+                    async function readSaveBody(readBody) {
                         try {
-                            const body = await readBlob();
+                            const body = await readBody();
                             ankidroidSave.finished(true);
                             return body;
                         } catch (error) {
@@ -391,9 +391,12 @@ class DeckOptions : PageFragment() {
                         }
 
                         // fetch() only waits for headers. Anki's postProto reads the body with
-                        // blob(); keep navigation blocked until that read actually completes.
-                        const readBlob = response.blob.bind(response);
-                        response.blob = () => readSaveBody(readBlob);
+                        // blob(), kuma3's (the RWKV fork's) with arrayBuffer(); keep navigation
+                        // blocked until that read actually completes.
+                        for (const read of ["blob", "arrayBuffer"]) {
+                            const readBody = response[read].bind(response);
+                            response[read] = () => readSaveBody(readBody);
+                        }
                         return response;
                     };
                 })();
