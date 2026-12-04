@@ -36,6 +36,7 @@ import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import anki.scheduler.CardAnswer.Rating
+import com.ichi2.anki.AnkiActivity
 import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.DispatchKeyEventListener
@@ -79,6 +80,7 @@ import com.ichi2.anki.utils.ext.sharedPrefs
 import com.ichi2.anki.utils.ext.showDialogFragment
 import com.ichi2.anki.utils.ext.window
 import com.ichi2.anki.workarounds.SafeWebViewLayout
+import com.ichi2.anki.xp.XpReview
 import com.ichi2.themes.Themes
 import com.ichi2.ui.TypeAnswerEditText
 import com.ichi2.utils.ViewGroupUtils.setRenderWorkaround
@@ -140,6 +142,32 @@ class ReviewerFragment :
         shakeDetector?.start()
     }
 
+    /** kuma3: the Anki XP game, null unless the Anki XP day theme is on */
+    private var xp: XpReview? = null
+
+    /** kuma3: the game gets what the old study screen tells it (Reviewer.kt): each question, flip, answer and audio end */
+    private fun setupXp() {
+        val game = XpReview.attach(requireActivity() as? AnkiActivity ?: return, binding.mainLayout) ?: return
+        xp = game
+        // the first card may be there before anyone listens
+        lifecycleScope.launch { game.question(viewModel.currentCard.await()) }
+        viewModel.onCardUpdatedFlow.collectIn(lifecycleScope) { game.question(viewModel.currentCard.await()) }
+        viewModel.showingAnswer.collectIn(lifecycleScope) { if (it) game.answerShown() }
+        viewModel.answerFeedbackFlow.collectIn(lifecycleScope) { game.answered(it.number + 1) }
+        viewModel.mediaGroupCompletedFlow.collectIn(lifecycleScope) { game.audioDone() }
+    }
+
+    override fun onPause() {
+        xp?.pause()
+        if (requireActivity().isFinishing) xp?.finish()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        xp?.resume()
+    }
+
     override fun onStop() {
         super.onStop()
         if (!requireActivity().isChangingConfigurations) {
@@ -177,6 +205,7 @@ class ReviewerFragment :
         setupActions()
         setupWhiteboard()
         setupTimebox()
+        setupXp()
 
         viewModel.finishResultFlow.collectIn(lifecycleScope) { result ->
             requireActivity().run {

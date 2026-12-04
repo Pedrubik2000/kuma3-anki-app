@@ -126,6 +126,9 @@ class ReviewerViewModel(
     val pageDownFlow = MutableSharedFlow<Unit>()
     val statesMutationEvalFlow = MutableSharedFlow<String>()
 
+    /** kuma3: a side's audio ended (the Anki XP game's clock waits for the word audio) */
+    val mediaGroupCompletedFlow = MutableSharedFlow<Unit>()
+
     override val server: AnkiServer = AnkiServer(this, repository.getServerPort()).also { it.start() }
     private val stateMutationKey = repository.generateStateMutationKey()
     private val stateMutationJs: Deferred<String> = asyncIO { repository.getCustomSchedulingJs() }
@@ -164,6 +167,7 @@ class ReviewerViewModel(
             updateNextTimes()
         }
         cardMediaPlayer.setOnMediaGroupCompletedListener {
+            mediaGroupCompletedFlow.emit(Unit)
             if (!autoAdvance.shouldWaitForAudio()) return@setOnMediaGroupCompletedListener
 
             if (showingAnswer.value) {

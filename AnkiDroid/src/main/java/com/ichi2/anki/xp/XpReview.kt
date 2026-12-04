@@ -45,6 +45,7 @@ import kotlin.random.Random
  */
 class XpReview private constructor(
     private val activity: AnkiActivity,
+    barHost: ViewGroup?,
 ) {
     private val bar = XpBar(activity)
     private val overlay = activity.findViewById<FrameLayout>(android.R.id.content)
@@ -92,6 +93,11 @@ class XpReview private constructor(
                 bar,
                 android.widget.RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
             )
+        }
+        // the new study screen has no counts bar to cover: the strip is a row of its own under the toolbar
+        barHost?.let {
+            bar.background = ResourcesCompat.getDrawable(activity.resources, R.drawable.xp_status, null)
+            it.addView(bar, 1, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         bar.setOnClickListener { XpWindows.quests(activity) }
         overlay.addView(said, FrameLayout.LayoutParams(1, 1))
@@ -222,7 +228,8 @@ class XpReview private constructor(
         }
     }
 
-    private fun bottomOffset() = (activity.findViewById<View>(R.id.bottom_area_layout)?.height ?: 0) + dp(24)
+    private fun bottomOffset() =
+        ((activity.findViewById<View?>(R.id.bottom_area_layout) ?: activity.findViewById<View?>(R.id.bottom_layout))?.height ?: 0) + dp(24)
 
     private fun textView(
         text: String,
@@ -387,11 +394,14 @@ class XpReview private constructor(
         /** behind gold text (the +XP totals): DESIGN.md title-shadow navy, 9:1 */
         private val NAVY = Color.rgb(0x0f, 0x10, 0x89)
 
-        /** null unless the Anki XP day theme is on */
-        fun attach(activity: AnkiActivity): XpReview? {
+        /** null unless the Anki XP day theme is on. [barHost]: the new study screen's column, for the game strip */
+        fun attach(
+            activity: AnkiActivity,
+            barHost: ViewGroup? = null,
+        ): XpReview? {
             if (!XpChrome.isOn()) return null
             XpGame.init(activity)
-            return XpReview(activity)
+            return XpReview(activity, barHost)
         }
 
         fun balloon(
