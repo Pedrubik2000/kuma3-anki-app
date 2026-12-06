@@ -38,11 +38,6 @@ import kotlin.math.exp
 import kotlin.math.min
 import kotlin.random.Random
 
-/**
- * kuma3: the Anki XP game in the reviewer (only with the Anki XP day theme). Reviewer calls [question],
- * [audioDone], [answerShown], [answered], [pause]/[resume] and [finish]; this keeps the combo clock, scores with
- * [XpGame] and shows the game bar, the pop-ups, the balloons and the sounds.
- */
 class XpReview private constructor(
     private val activity: AnkiActivity,
     barHost: ViewGroup?,
@@ -51,7 +46,6 @@ class XpReview private constructor(
     private val overlay = activity.findViewById<FrameLayout>(android.R.id.content)
     private val handler = Handler(Looper.getMainLooper())
 
-    /** what TalkBack says after each answer ("+15 XP, combo 6"): an all-but-invisible polite live region */
     private val said =
         TextView(activity).apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
@@ -83,21 +77,17 @@ class XpReview private constructor(
         }
 
     init {
-        // The game strip covers AnkiDroid's counts bar under the title (Anki XP "maximized" reviewer): it draws the
-        // flag/mark icons of the views underneath and its own cards-left count, so the reviewer's logic is untouched.
         activity.findViewById<android.widget.RelativeLayout>(R.id.top_bar)?.let { top ->
             top.setPadding(0, 0, 0, 0)
-            top.background = ResourcesCompat.getDrawable(activity.resources, R.drawable.xp_status, null) // also under the side insets
+            top.background = ResourcesCompat.getDrawable(activity.resources, R.drawable.xp_status, null)
             bar.icons = listOf(R.id.flag_icon, R.id.mark_icon).mapNotNull { activity.findViewById<android.widget.ImageView>(it) }
             top.addView(
                 bar,
                 android.widget.RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
             )
         }
-        // the new study screen has no counts bar to cover: the strip is a row of its own
         barHost?.let {
             bar.background = ResourcesCompat.getDrawable(activity.resources, R.drawable.xp_status, null)
-            // right above the card, wherever the toolbar is (top, bottom or hidden)
             val at = it.indexOfChild(it.findViewById(R.id.web_view_container)).coerceAtLeast(0)
             it.addView(bar, at, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
@@ -114,16 +104,13 @@ class XpReview private constructor(
         handler.post(tick)
     }
 
-    /** [answerShown]: the screen was built again with the answer already up (no speed bonus for that one) */
     fun question(
         card: Card,
         answerShown: Boolean = false,
     ) {
-        // the new study screen says some cards twice (at its start, after bury / suspend / delete)
         if (card.id == cardId && !shown) return
         cardId = card.id
         deckId = card.did
-        // the deck's name in the Luna title bar
         runCatching { activity.supportActionBar?.title = Decks.basename(activity.getColUnsafe.decks.name(card.did)) }
         shown = false
         thinkMs = 0
@@ -132,7 +119,6 @@ class XpReview private constructor(
         clockOn = !hasAudio
         clockStart = SystemClock.uptimeMillis()
         bar.setClock(1f, clockOn)
-        // the clock waits for the word audio, or 5 s if it never reports back
         val t = ++token
         if (hasAudio) handler.postDelayed({ if (t == token) audioDone() }, 5000)
         if (XpGame.firstClock()) {
@@ -142,8 +128,6 @@ class XpReview private constructor(
             )
         }
         activity.launchCatchingTask {
-            // the queue's counts, as the reviewer shows them: the deck list's due tree re-scored every RWKV card
-            // after each answer in a deck outside the last scored scope (grammar: 2 s per card on a Tab S7+)
             bar.cardsLeft = withCol { sched.counts().count() }
             bar.invalidate()
         }
@@ -157,7 +141,6 @@ class XpReview private constructor(
         }
     }
 
-    /** the screen is destroyed without closing (it is built again): the clock's ticks stop */
     fun detach() = handler.removeCallbacksAndMessages(null)
 
     fun audioDone() {
@@ -175,7 +158,7 @@ class XpReview private constructor(
     }
 
     fun answered(ease: Int) {
-        shown = true // answered from the question side: the same card coming back is a new question
+        shown = true
         val idle = SystemClock.uptimeMillis() - questionAt > XpGame.IDLE_MS
         val r = XpGame.score(ease, thinkMs, idle, deckId, cardId)
         XpSound.blip(ease, XpGame.combo)
@@ -197,8 +180,6 @@ class XpReview private constructor(
         bar.juice(r.multUp)
     }
 
-    // The note is only for other devices and kuma3 Skins (`mine` is in SharedPreferences after every answer): written
-    // after each answer, its search and save held the collection while the next card loaded (~90 ms on a Tab S7+).
     fun pause() {
         if (pausedAt == 0L) pausedAt = SystemClock.uptimeMillis()
         writeNote()
@@ -213,7 +194,6 @@ class XpReview private constructor(
         pausedAt = 0
     }
 
-    /** the reviewer closes: the combo ends, the session report waits for the deck list, the note is written again */
     fun finish() {
         handler.removeCallbacksAndMessages(null)
         XpGame.breakCombo()
@@ -222,8 +202,6 @@ class XpReview private constructor(
     }
 
     private fun writeNote() = applicationScope.launch { runCatching { withCol { XpGame.writeNote(this) } } }
-
-    // ---------------------------------------------------------------- effects
 
     private fun dp(v: Int) = (v * activity.resources.displayMetrics.density + 0.5f).toInt()
 
@@ -246,7 +224,6 @@ class XpReview private constructor(
     }
 
     private fun bottomOffset(): Int {
-        // the new study screen: whatever lies under the card (the answer buttons may be in a toolbar at the bottom)
         activity.findViewById<View?>(R.id.web_view_container)?.let { card ->
             val c = IntArray(2).also { card.getLocationInWindow(it) }
             val o = IntArray(2).also { overlay.getLocationInWindow(it) }
@@ -286,7 +263,6 @@ class XpReview private constructor(
     ) {
         val v = textView(text, color, sp).apply { if (color == GOLD) chipBackground(this, NAVY) }
         addOverlay(v, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, bottomOffset() + dp(50))
-        // with Remove animations the fade ends at once: hold it still for a second instead
         if (XpBar.calm(activity)) {
             handler.postDelayed({ overlay.removeView(v) }, 1000)
             return
@@ -299,7 +275,6 @@ class XpReview private constructor(
             .withEndAction { overlay.removeView(v) }
     }
 
-    /** the skin's Points × Mult: the blue points (10 or 15) and a red ×m slide in, slam into the total, count up, fly off */
     private fun pointsMult(
         points: Int,
         mult: Double,
@@ -335,7 +310,6 @@ class XpReview private constructor(
             val t =
                 textView("+0 XP", GOLD, 28f).apply {
                     chipBackground(this, NAVY)
-                    // as wide as the final number, so the count-up does not clip in the chip
                     gravity = Gravity.CENTER
                     minWidth = (paint.measureText("+$xp XP") + totalPaddingLeft + totalPaddingRight).toInt() + 1
                 }
@@ -344,7 +318,6 @@ class XpReview private constructor(
                 addUpdateListener { t.text = "+${Math.round(xp * (1 - Math.pow(1.0 - it.animatedFraction, 3.0)))} XP" }
                 start()
             }
-            // scale the row, not the chip: the content frame clips the row to its bounds, which scale with it
             row.scaleX = 1.8f
             row.scaleY = 1.8f
             row
@@ -357,10 +330,9 @@ class XpReview private constructor(
             row.animate().translationY(-overlay.height * 0.6f).scaleX(0.5f).scaleY(0.5f).alpha(0f).setDuration(350).withEndAction {
                 overlay.removeView(row)
             }
-        }, if (XpBar.calm(activity)) 1600 else 950) // still: the total stays readable
+        }, if (XpBar.calm(activity)) 1600 else 950)
     }
 
-    /** a game chip: white-on-colour, 2dp black border, 4dp corners */
     private fun chipBackground(
         v: TextView,
         bg: Int,
@@ -374,16 +346,11 @@ class XpReview private constructor(
             }
     }
 
-    /** an XP balloon tip, bottom right; several stack up */
     fun balloon(
         title: String,
         msg: String,
     ) = Companion.balloon(activity, title, msg, bottomOffset())
 
-    /**
-     * the game bar shakes and flashes white, stronger at each multiplier step (s = 1..5). Only the bar: shaking the
-     * whole screen moved the answer buttons under the thumb (a mis-grade).
-     */
     private fun shake(s: Int) {
         if (XpBar.calm(activity)) return
         val target = bar
@@ -415,10 +382,8 @@ class XpReview private constructor(
     companion object {
         private val GOLD = Color.rgb(0xff, 0xd7, 0x00)
 
-        /** behind gold text (the +XP totals): DESIGN.md title-shadow navy, 9:1 */
         private val NAVY = Color.rgb(0x0f, 0x10, 0x89)
 
-        /** null unless the Anki XP day theme is on. [barHost]: the new study screen's column, for the game strip */
         fun attach(
             activity: AnkiActivity,
             barHost: ViewGroup? = null,
@@ -450,7 +415,7 @@ class XpReview private constructor(
                     background = ResourcesCompat.getDrawable(resources, R.drawable.xp_tooltip, null)
                     elevation = 6 * d
                     maxWidth = (260 * d).toInt()
-                    accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE // TalkBack reads it as it appears
+                    accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
                 }
             val stacked =
                 (0 until overlay.childCount)
@@ -483,10 +448,6 @@ class XpReview private constructor(
     }
 }
 
-/**
- * The game bar: combo clock on top, then the daily goal ring, reps/goal, streak, level, XP bar and the combo
- * (hot from 5, on fire from 10). Drawn by hand: one view, no layout.
- */
 class XpBar(
     context: Context,
 ) : View(context) {
@@ -499,13 +460,10 @@ class XpBar(
         }
     private val bold = Paint(text).apply { typeface = ResourcesCompat.getFont(context, R.font.xp_tahoma_bold) }
 
-    /** the reviewer's flag/mark icons, drawn at the right */
     var icons: List<android.widget.ImageView> = emptyList()
 
-    /** cards left today in this deck (new + learning + review), or < 0 until read */
     var cardsLeft = -1
 
-    /** fraction of the combo clock left, or < 0 when hidden */
     var timeLeft = -1f
         private set
     private var clockRunning = false
@@ -525,7 +483,6 @@ class XpBar(
         invalidate()
     }
 
-    // at least the old 30dp; taller when a large font needs it (text, the 4dp clock and some air)
     override fun onMeasure(
         widthMeasureSpec: Int,
         heightMeasureSpec: Int,
@@ -540,13 +497,12 @@ class XpBar(
         invalidate()
     }
 
-    @SuppressLint("DrawAllocation") // ponytail: small per-frame allocations; preallocate the Paints/RectFs if a profile shows GC jank
+    @SuppressLint("DrawAllocation")
     override fun onDraw(canvas: Canvas) {
         XpGame.newDay()
         val g = XpGame.g
         val w = width.toFloat()
         val calm = calm(context)
-        // what TalkBack reads for the bar (it opens the quests)
         val toGoal = g.goal - g.reps
         val said =
             (
@@ -561,12 +517,11 @@ class XpBar(
                 (if (cardsLeft >= 0) context.getString(R.string.kuma3_xp_bar_said_left, cardsLeft) else "") +
                 context.getString(R.string.kuma3_xp_bar_said_rest, g.streak, XpGame.level(g.xp) + 1, XpGame.combo)
         if (contentDescription != said) contentDescription = said
-        // the combo clock along the bottom edge: blue while waiting for the word audio, green, red in the last 3 s
         val clockH = 4 * d
         val h = height.toFloat()
         if (timeLeft >= 0) {
             paint.shader = null
-            paint.color = Color.rgb(0xd8, 0xd5, 0xc8) // the track: light, so the fill reads 3:1 on it
+            paint.color = Color.rgb(0xd8, 0xd5, 0xc8)
             canvas.drawRect(0f, h - clockH, w, h, paint)
             paint.color =
                 when {
@@ -589,7 +544,6 @@ class XpBar(
             canvas.drawText(s, x, base, pt)
             x += pt.measureText(s) + 8 * d
         }
-        // the finish lines: reps to the daily goal (green once met) and cards left today
         if (toGoal > 0) {
             word(context.getString(R.string.kuma3_xp_bar_to_goal, toGoal), bold)
         } else {
@@ -599,7 +553,6 @@ class XpBar(
         word("🔥${g.streak}")
         val lv = XpGame.level(g.xp)
         word("Lv ${lv + 1}", bold)
-        // combo, right aligned, with its juice bounce
         val combo = XpGame.combo
         val mult = XpGame.mult()
         val multText = if (combo >= 5) "×${if (mult % 1.0 == 0.0) mult.toInt() else mult} " else ""
@@ -620,7 +573,6 @@ class XpBar(
             } else {
                 1f
             }
-        // the flag/mark icons at the right end
         var rx = w - 8 * d
         for (icon in icons.asReversed()) {
             val dr = icon.drawable ?: continue
@@ -643,7 +595,6 @@ class XpBar(
             postInvalidateOnAnimation()
         }
         if (combo >= 10 && multText.isNotEmpty()) {
-            // the ×N on fire, taller as the combo grows
             val mw = cp.measureText(multText.trim())
             val flicker = if (calm) 1f else 0.9f + Random.nextFloat() * 0.25f
             val h = (cp.textSize * (1.1f + min(1f, (combo - 10) / 40f) * 0.9f)) * flicker
@@ -674,7 +625,6 @@ class XpBar(
             canvas.drawText(multText + comboText, cx, base, cp)
         }
         canvas.restore()
-        // XP bar between the level and the combo
         val right = cx - 10 * d
         if (right - x > 30 * d) {
             val lo = XpGame.levelStart(lv)
@@ -701,7 +651,6 @@ class XpBar(
     }
 
     companion object {
-        /** the system's Remove animations (animator scale 0): the game stays still */
         fun calm(context: Context) =
             android.provider.Settings.Global.getFloat(
                 context.contentResolver,

@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- kuma3's own texts in Spanish (any Spanish locale). English: values/kuma3_strings.xml -->
 <resources>
-    <!-- Statistics: Search Stats Extended's RWKV graphs -->
     <string name="kuma3_cal_fsrs">FSRS se está evaluando con repasos con los que no se entrenó (una vez por pliegue de prueba, como en el escritorio). Tiempo restante: %s.</string>
     <string name="kuma3_cal_rwkv">RWKV está recorriendo todo tu historial una vez (%1$d%%). Tiempo restante: %2$s. Hasta que termine, los mazos con orden RWKV-Instant no muestran repasos; puedes salir de las estadísticas.</string>
     <string name="kuma3_cal_rwkv_wait">Esperando a que RWKV termine de cargar (%d%%).</string>
@@ -10,7 +8,6 @@
     <string name="kuma3_cal_start" maxLength="41">Empezar</string>
     <string name="kuma3_cal_minutes">unos %d min</string>
     <string name="kuma3_cal_under_minute">menos de un minuto</string>
-    <!-- Settings > kuma3 -->
     <string name="kuma3_settings_summary">Mapa de calor • Tiempo por mazo • Clasificación • RWKV • Actualizaciones</string>
     <string name="kuma3_pref_deck_list">Lista de mazos</string>
     <string name="kuma3_pref_heatmap">Mapa de calor de repasos</string>
@@ -140,7 +137,6 @@
     <string name="kuma3_leaderboard">Clasificación</string>
     <string name="kuma3_custom_study">Estudio personalizado</string>
 
-    <!-- actualizaciones -->
     <string name="kuma3_pref_updates">Actualizaciones</string>
     <string name="kuma3_pref_update_check">Buscar actualizaciones</string>
     <string name="kuma3_pref_update_check_summary">Una vez al día, pregunta a GitHub si hay una versión más nueva de kuma3 Anki y ofrece instalarla</string>
@@ -157,7 +153,6 @@
     <string name="kuma3_update_download_failed">Falló la descarga: %s</string>
     <string name="kuma3_update_damaged">el archivo descargado está dañado</string>
 
-    <!-- Anki XP (com.ichi2.anki.xp) -->
     <string name="kuma3_xp_quest_reps">Haz %d repasos</string>
     <string name="kuma3_xp_quest_combo">Logra un combo de %d</string>
     <string name="kuma3_xp_quest_fast">%d bonos de velocidad</string>
@@ -311,7 +306,6 @@
         <item quantity="many">Quedan %d minutos</item>
     </plurals>
 
-    <!-- leaderboard (com.ichi2.anki.leaderboard) -->
     <string name="kuma3_lb_rank">Puesto</string>
     <string name="kuma3_lb_username">Usuario</string>
     <string name="kuma3_lb_reviews_today">Repasos hoy</string>
@@ -342,7 +336,6 @@
     <string name="kuma3_lb_users_home_title">Usuarios en la pantalla principal</string>
     <string name="kuma3_lb_users_home_message">Cuántas filas muestra la tabla debajo de los mazos (de 1 a %d).</string>
 
-    <!-- deck list boxes, heatmap, RWKV forecast, lofi, reviewer -->
     <string name="kuma3_box_activity">Actividad</string>
     <string name="kuma3_box_forest">Bosque de la memoria</string>
     <string name="kuma3_box_rwkv_recall">Recuerdo RWKV</string>

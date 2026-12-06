@@ -35,12 +35,10 @@ suspend fun tryUndo(): String {
                 OpChangesAfterUndo.getDefaultInstance()
             }
         }
-    // kuma3: an undone answer takes back the Anki XP game's rep and XP too
     if (changes.operation == TR.actionsAnswerCard()) {
         com.ichi2.anki.xp.XpGame
             .undoAnswer()
     }
-    // kuma3: RWKV rebuilds its state after an undo; the deck list's counts follow when it is ready
     if (changes.operation.isNotEmpty()) RwkvOffline.historyChanged(AnkiDroidApp.instance)
     return if (changes.operation.isEmpty()) {
         TR.actionsNothingToUndo()

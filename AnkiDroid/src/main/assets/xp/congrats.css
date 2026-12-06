@@ -1,7 +1,4 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* kuma3 XP theme on the congrats page ("Congratulations! You have finished this deck"): the XP desktop (sky,
-   clouds, hills) with the message in an Internet Explorer-style window. Injected after pages.css by
-   PageWebViewClient for /congrats only. */
 html, body {
     min-height: 100vh;
     background:
@@ -15,7 +12,6 @@ html, body {
         linear-gradient(#2a6fd6, #6fa8ee 45%, #b6d7f7 75%) fixed !important;
 }
 
-/* the generic section window from pages.css doesn't belong here */
 .container {
     border: 0 !important;
     box-shadow: none !important;
@@ -33,7 +29,6 @@ html, body {
     box-shadow: 3px 6px 18px rgba(0, 0, 0, 0.45);
 }
 
-/* title bar with the three buttons */
 .congrats::before {
     content: "Congratulations - kuma3";
     position: absolute;
@@ -53,7 +48,6 @@ html, body {
         linear-gradient(#0997ff, #0053ee 8%, #0050ee 40%, #06f 88%, #06f 93%, #005bff 95%, #003dd7 96%, #003dd7);
 }
 
-/* Internet Explorer's menu bar, with the flag at the right */
 .congrats::after {
     content: "File   Edit   View   Favorites   Tools   Help";
     white-space: pre;

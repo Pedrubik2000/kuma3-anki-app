@@ -10,12 +10,7 @@ import com.ichi2.anki.kuma3.quietly
 import com.ichi2.anki.utils.ext.launchCollectionInLifecycleScope
 import com.ichi2.anki.widgets.DeckAdapter
 
-/**
- * Time spent answering cards today, per deck, shown on the deck list's rows (the `deck_time`
- * text in `item_deck.xml`, filled by [DeckAdapter.timesToday]).
- */
 object DeckTimes {
-    /** Reload the times whenever the deck list reloads its counts (on resume, after a sync). */
     fun attach(
         deckPicker: DeckPicker,
         adapter: DeckAdapter,
@@ -23,7 +18,6 @@ object DeckTimes {
         with(deckPicker) {
             viewModel.flowOfDecksReloaded.launchCollectionInLifecycleScope {
                 quietly("deck times") {
-                    // Settings > kuma3 > Time per deck
                     adapter.timesToday =
                         if (Kuma3Settings.deckTimes) Kuma3Cache.get("deckTimes") { load() } else emptyMap()
                 }
@@ -31,10 +25,6 @@ object DeckTimes {
         }
     }
 
-    /**
-     * Milliseconds answered today (since Anki's day rollover) by deck id. A card counts for its
-     * home deck, and every deck includes its sub-decks, like the due counts.
-     */
     suspend fun load(): Map<Long, Long> =
         withCol {
             val dayStartMillis = (sched.dayCutoff - 86_400) * 1000
@@ -49,7 +39,6 @@ object DeckTimes {
                 }
             if (own.isEmpty()) return@withCol emptyMap()
 
-            // names only: libanki's Decks.parents looks parents up with Decks.id, which creates a missing one
             val names = decks.allNamesAndIds(skipEmptyDefault = false, includeFiltered = true)
             val idByName = names.associate { it.name to it.id }
             val nameById = names.associate { it.id to it.name }
@@ -65,7 +54,6 @@ object DeckTimes {
             total
         }
 
-    /** "40s", "6m", "1h 5m"; empty for no time. */
     fun format(millis: Long): String {
         if (millis <= 0) return ""
         val seconds = Math.round(millis / 1000.0)

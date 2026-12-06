@@ -142,20 +142,16 @@ class ReviewerFragment :
         shakeDetector?.start()
     }
 
-    /** kuma3: the Anki XP game, null unless the Anki XP day theme is on */
     private var xp: XpReview? = null
 
-    /** kuma3: the game gets what the old study screen tells it (Reviewer.kt): each question, flip, answer and audio end */
     private fun setupXp(rebuilt: Boolean) {
         val game = XpReview.attach(requireActivity() as? AnkiActivity ?: return, binding.mainLayout) ?: return
         xp = game
 
-        // a card that failed to load is the screen's own error to show
         suspend fun card() =
             runCatching { viewModel.currentCard.await() }
                 .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
                 .getOrNull()
-        // a screen built again is not told its card again (a new one is, once its page has loaded)
         if (rebuilt) lifecycleScope.launch { card()?.let { game.question(it, answerShown = viewModel.showingAnswer.value) } }
         viewModel.onCardUpdatedFlow.collectIn(lifecycleScope) { card()?.let { game.question(it) } }
         viewModel.showingAnswer.collectIn(lifecycleScope) { if (it) game.answerShown() }

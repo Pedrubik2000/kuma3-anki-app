@@ -61,9 +61,6 @@ class PostRequestHandlerTest : RobolectricTest() {
             "writeClipboard",
         )
 
-    // ts/lib/tslib/profile.ts is imported by ts/routes/editor and ts/routes/preferences, which isSvelteKitPage()
-    // does not expose. The fork's deck options (build 118) also reads and writes the profile config for its
-    // "Classic view" switch: those two are handled, so they are not excluded here.
     private val editorAndPreferencesFunctions =
         setOf(
             "getConfigJson",
@@ -74,11 +71,6 @@ class PostRequestHandlerTest : RobolectricTest() {
 
     private val unsupportedRouteFunctions = experimentalEditorFunctions + editorAndPreferencesFunctions
 
-    // The fork's pages also call some methods by name, `postProto("graphs", ...)`, which ts_funcs.txt (built from
-    // imports) doesn't list: the statistics page (graphs), kuma3's phone RWKV calls in deck options and the
-    // "Compare RWKV with FSRS" window's workload calls. Its desktop-only calls (rescheduleRwkvReviewCards, ...)
-    // stay unmapped: phones hide them.
-    // Plus Search Stats Extended's endpoints (assets/sse, not a backend page).
     private val calledByName =
         setOf(
             "graphs",

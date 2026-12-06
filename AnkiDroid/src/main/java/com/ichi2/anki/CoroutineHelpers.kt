@@ -433,7 +433,7 @@ suspend fun <T> withProgressDialog(
                 |
                         """.trimMargin(),
                     )
-                    XpProgress.show(dialog) // kuma3: an XP progress window with the Anki XP day theme, else dialog.show()
+                    XpProgress.show(dialog)
                     AnkiDroidApp.instance.progressDialogShown = true
                     dialogIsOurs = true
                 } else {

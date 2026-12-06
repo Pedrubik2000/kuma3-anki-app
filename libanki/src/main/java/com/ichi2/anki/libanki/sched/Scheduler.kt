@@ -733,7 +733,6 @@ fun Collection.computeOptimalRetentionRaw(input: ByteArray): ByteArray = backend
 
 fun Collection.evaluateParamsRaw(input: ByteArray): ByteArray = backend.evaluateParamsRaw(input = input)
 
-// JSchoreels FSRS-7 fork: used by the deck options page
 fun Collection.getFsrsNewCardIntervalsRaw(input: ByteArray): ByteArray = backend.getFsrsNewCardIntervalsRaw(input = input)
 
 fun Collection.simulateFsrsReviewRaw(input: ByteArray): ByteArray = backend.simulateFsrsReviewRaw(input = input)

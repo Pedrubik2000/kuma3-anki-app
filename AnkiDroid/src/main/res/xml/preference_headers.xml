@@ -105,7 +105,6 @@
         app:summaryEntries="@array/controls_summary_entries">
     </com.ichi2.preferences.HeaderPreference>
 
-    <!-- kuma3: the extras of this build (com.ichi2.anki.kuma3) -->
     <com.ichi2.preferences.HeaderPreference
         android:fragment="com.ichi2.anki.kuma3.Kuma3SettingsFragment"
         android:key="@string/kuma3_screen_key"

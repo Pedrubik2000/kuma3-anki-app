@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- kuma3's RWKV messages in Spanish. English: values -->
 <resources>
     <string name="kuma3_rwkv_rebuilding">Reconstruyendo RWKV (%d repasos): los mazos con orden RWKV-Instant no muestran repasos hasta que termine</string>
     <string name="kuma3_rwkv_unavailable">RWKV no disponible: los mazos con orden RWKV-Instant no muestran repasos</string>

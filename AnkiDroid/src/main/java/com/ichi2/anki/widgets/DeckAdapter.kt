@@ -90,7 +90,6 @@ class DeckAdapter(
             }
         }
 
-    /** Milliseconds answered today per deck id (sub-decks included); set by decktimes/DeckTimes.kt. */
     var timesToday: Map<Long, Long> = emptyMap()
         set(value) {
             if (field != value) {

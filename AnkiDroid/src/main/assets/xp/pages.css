@@ -1,7 +1,4 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* kuma3 XP theme on the backend's web pages (statistics, deck options, card info, congrats, import, image
-   occlusion). Injected by PageWebViewClient when the day theme is Anki XP. Only Anki's own CSS variables and a few
-   generic elements are touched, so a backend update can't break a page, at worst it loses some XP look. */
 :root {
     --canvas: #ece9d8;
     --canvas-elevated: #ffffff;
@@ -40,7 +37,6 @@
     --bs-border-radius-lg: 3px;
 }
 
-/* Wine's Tahoma, served by PageWebViewClient from res/font */
 @font-face { font-family: "XP Tahoma"; src: url("/_xp/tahoma.ttf"); }
 @font-face { font-family: "XP Tahoma"; font-weight: bold; src: url("/_xp/tahomabd.ttf"); }
 
@@ -52,16 +48,12 @@ html, body {
     background: #ece9d8 !important;
 }
 
-/* Titled sections (TitledContainer: a .container whose first child holds the h1) become XP group boxes on the
-   window face, like an XP Properties sheet and the home screen: thin etched frame, the title set into the top
-   edge on the left, the help badge into it on the right. Only titled sections: the page's own layout
-   .container stays unframed. */
 .container:has(> .position-relative > h1) {
     position: relative;
     background: transparent !important;
     border: 1px solid #b9b6a1 !important;
     border-radius: 3px !important;
-    box-shadow: inset 1px 1px 0 #ffffff !important; /* etched: the white inner line of an XP group box */
+    box-shadow: inset 1px 1px 0 #ffffff !important;
     padding: 20px 12px 10px !important;
 }
 
@@ -91,7 +83,6 @@ html, body {
     background: #ece9d8;
 }
 
-/* Scheduler's "Apply schedule to all presets" starts the first row under the title */
 .container > .inline-heading {
     justify-content: flex-start !important;
     margin-bottom: 8px !important;
@@ -102,8 +93,6 @@ button:not(.badge):not(.scheduler-help), .btn, select, input[type="number"], inp
     border-radius: 3px !important;
 }
 
-/* not the small revert (.badge) and help (.scheduler-help) icon buttons: framed they became big boxes over the
-   labels and toggles */
 button:not(.badge):not(.scheduler-help), .btn {
     background: linear-gradient(#ffffff, #ecebe6 86%, #d6d0c5) !important;
     border: 1px solid #003c74 !important;
@@ -115,27 +104,21 @@ button:not(.badge):not(.scheduler-help):active, .btn:active {
 }
 
 h1, h2 {
-    font-family: "XP Tahoma", Tahoma, Roboto, sans-serif !important; /* Trebuchet is not on Android */
+    font-family: "XP Tahoma", Tahoma, Roboto, sans-serif !important;
     color: #215dc6;
 }
 
-/* Deck options Preset / This deck / Today only tabs: the button rule above wipes Anki's active underline, so
-   the active tab gets the XP selection colour (only TabbedValue uses aria-pressed) */
 li.active > button[aria-pressed="true"] {
     background: #316ac5 !important;
     color: #ffffff !important;
 }
 
-/* the chosen scheduler (FSRS-6 / FSRS-7 / RWKV-...) in the same selection colour as the tabs */
 .scheduler-choices label.active {
     background: #316ac5 !important;
     border-color: #003c74 !important;
     color: #ffffff !important;
 }
 
-/* Accessibility (2026-10-15 check on the Pixel): the revert icon was #9a9a9a (2.8:1) on a ~20 px target next to
-   the field; the Preset / This deck / Today only tabs were 20 px
-   tall. The revert badge is the only .badge with p-1 (RevertButton.svelte). */
 button.badge.p-1 {
     color: #444444 !important;
     opacity: 1 !important;
@@ -148,8 +131,6 @@ li > button[aria-pressed] {
     min-height: 32px;
 }
 
-/* Switches become XP check boxes (DESIGN.md: no Material pills): 24 px square, navy edge, the XP white-to-grey
-   diagonal face, green tick when on. The label still toggles it, so the target is the whole row. */
 .form-switch .form-check-input {
     width: 24px !important;
     height: 24px !important;
@@ -170,7 +151,6 @@ li > button[aria-pressed] {
     box-shadow: none !important;
 }
 
-/* Easy Days sliders become XP trackbars: a thin sunken groove and a push-button thumb */
 input[type="range"] {
     -webkit-appearance: none;
     appearance: none;
@@ -195,12 +175,10 @@ input[type="range"]::-webkit-slider-thumb {
     background: linear-gradient(#ffffff, #ecebe6 86%, #d6d0c5);
 }
 
-/* Drop-downs are XP combo boxes: a white field (the arrow button keeps Anki's own) */
 .select-container {
     background: #ffffff !important;
 }
 
-/* Section help: XP blue "?" instead of a dark grey disc, on a 32 px target centred on the frame line */
 .container > .position-relative > .help-badge {
     top: -16px !important;
     color: #215dc6 !important;
@@ -211,9 +189,6 @@ input[type="range"]::-webkit-slider-thumb {
     min-height: 32px;
 }
 
-/* Statistics (/graphs): the range controls become XP option buttons and check boxes on 32 px rows (they were
-   stock 16 px controls with 10 px labels), chart text is Tahoma and fully opaque, stat values outweigh their
-   labels. Chart fills stay Anki's own (d3 sets them in code). Scoped to the stats markup (.range-box, .graph). */
 :is(.range-box, .graph) label:has(> input[type="radio"], > input[type="checkbox"]) {
     display: inline-flex;
     align-items: center;
@@ -254,7 +229,6 @@ input[type="range"]::-webkit-slider-thumb {
     outline-offset: 2px;
 }
 
-/* chart text: Tahoma (beats the d3 font-family attributes), axis labels opaque instead of 50% */
 svg text {
     font-family: "XP Tahoma", Tahoma, Roboto, sans-serif !important;
 }
@@ -265,7 +239,6 @@ svg text {
     font-size: 18px;
 }
 
-/* Retention table: the young/mature greens were 1.8:1 and 2.7:1 on the face */
 table .young {
     color: #26703a !important;
 }
@@ -274,7 +247,6 @@ table .mature {
     color: #00501e !important;
 }
 
-/* stat tables (Today, Future Due, intervals...): the value outweighs its label */
 table td.align-end + td.align-start {
     font-weight: bold;
     font-size: 14px;
@@ -286,7 +258,6 @@ table td.align-end + td.align-start {
     color: #444444 !important;
 }
 
-/* a row of range controls wraps between labels, never off the screen edge */
 :is(.range-box, .graph) div:has(> label > input[type="radio"]) {
     display: flex;
     flex-wrap: wrap;
@@ -294,7 +265,6 @@ table td.align-end + td.align-start {
     column-gap: 2px;
 }
 
-/* Statistics "At a glance" (xp/XpGlance.kt): four read-only XP fields, number first */
 .xp-glance {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -337,32 +307,24 @@ table td.align-end + td.align-start {
     color: #444444;
 }
 
-/* the help modal's close button keeps Bootstrap's drawn × (last in the file: it must beat the push-button rule) */
 button.btn-close.btn-close {
     background: transparent var(--bs-btn-close-bg) center / 1em auto no-repeat !important;
     border: 0 !important;
 }
 
-/* ===== Deck options "Study" layout (fork 2026-11): everything below is scoped to .deck-options-page.study (or the
-   deck options top bar), so Statistics, Card Info and the classic deck options keep the rules above. ===== */
-
-/* Tahoma everywhere: the RWKV and FSRS parts set their own fonts */
 .deck-options-page.study, .deck-options-page.study :not(svg, svg *) {
     font-family: "XP Tahoma", Tahoma, Roboto, sans-serif !important;
 }
 
-/* secondary text: Muted Text, not the sheet's #444 everywhere */
 .deck-options-page.study :is(.caption, .reasons, .rail small, .study-muted, .rwkv-description, .rwkv-mode-subtitle,
     .model-heading p, .stat-caption, .text-muted) {
     color: #595959 !important;
 }
 
-/* the section's own header row (title, deck combo, help): a flex row again, not an absolute legend */
 .deck-options-page.study .container > .position-relative.inline-heading {
     justify-content: space-between !important;
 }
 
-/* Session Preview tiles are <button>s: no push-button frame, they are list items of a preview */
 .deck-options-page.study .rail button {
     background: #ffffff !important;
     border: 1px solid #7f9db9 !important;
@@ -402,7 +364,6 @@ button.btn-close.btn-close {
     color: #ffffff !important;
 }
 
-/* plain check boxes and option buttons become XP ones (the sheet only covered .form-switch) */
 .deck-options-page input[type="checkbox"]:not(.form-check-input),
 .deck-options-page.study input[type="radio"] {
     -webkit-appearance: none;
@@ -431,7 +392,6 @@ button.btn-close.btn-close {
     background: radial-gradient(circle, #21a121 0 4px, transparent 4.5px), linear-gradient(135deg, #dcdcd7, #ffffff 70%);
 }
 
-/* disabled: XP's grey frame and face, label still readable (#66645A, 4.9:1 on the face) */
 .deck-options-page input[type="checkbox"]:disabled,
 .deck-options-page.study input[type="radio"]:disabled {
     border-color: #a6a495 !important;
@@ -449,13 +409,11 @@ button.btn-close.btn-close {
     box-shadow: none !important;
 }
 
-/* each check box row is a 32 px touch target */
 .deck-options-page.study .study-line label {
     align-items: center !important;
     min-height: 32px;
 }
 
-/* RWKV model sizes: the chosen one in Selection Blue (One Selection Rule), not a pale tint */
 .deck-options-page.study .model-size {
     background: #ffffff !important;
     border: 1px solid #7f9db9 !important;
@@ -482,23 +440,19 @@ button.btn-close.btn-close {
     border-radius: 3px !important;
 }
 
-/* top bar: Classic view, preset combo, Save */
 .sticky-container:has(.button-bar) .select-container:not(.inline-value) {
     border: 1px solid #7f9db9 !important;
     border-radius: 0 !important;
 }
 
-/* an empty help slot must not push the deck combo to the middle of the header row */
 .deck-options-page.study .container > .position-relative > .help-badge:empty {
     display: none !important;
 }
 
-/* the drop arrow sits in the value, without the fork's divider line */
 .deck-options-page.study .select-container.inline-value .chevron {
     border: 0 !important;
 }
 
-/* Scheduling's "Apply Schedule to All Presets": a whole push button on a 32 px target, never cut by the frame */
 .deck-options-page button.apply-schedule {
     flex: none;
     min-height: 32px;
@@ -507,13 +461,10 @@ button.btn-close.btn-close {
     white-space: nowrap;
 }
 
-/* new layout: the revert arrow of a check box row sat on the group box's right border: left of the box instead */
 .deck-options-page.study .config-input:has(.form-switch) > .revert {
     right: calc(100% + 2px);
 }
 
-/* ----- Option A: XP Properties sheet. Group boxes on the face (as above), values as sunken white edit boxes and
-   combo boxes, sub-headings bold black. ----- */
 .deck-options-page.study h2,
 .deck-options-page.study .rwkv-subheading,
 .deck-options-page.study h3 {
@@ -528,7 +479,6 @@ button.btn-close.btn-close {
     box-shadow: inset 0 1px 0 #ffffff;
 }
 
-/* the deck combo sits in the top edge of the frame, at the right, like the help badge */
 .deck-options-page.study .container > .position-relative.inline-heading {
     margin-bottom: 4px !important;
     min-height: 0;
@@ -542,7 +492,6 @@ button.btn-close.btn-close {
     background: #ece9d8;
 }
 
-/* numbers: XP edit boxes */
 .deck-options-page.study input.study-value {
     box-sizing: content-box !important;
     height: 24px;
@@ -556,7 +505,6 @@ button.btn-close.btn-close {
     min-width: 2ch;
 }
 
-/* choices: XP combo boxes (white field + the blue arrow button) */
 .deck-options-page.study .select-container.inline-value {
     align-items: stretch;
     min-height: 30px;

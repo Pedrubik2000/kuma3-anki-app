@@ -16,17 +16,11 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/**
- * Nature's rules (events.py: strikes, Merciless, fire and smoke, the tall grass, review hell, the backlog, big days, calm trees)
- * against the add-on's own Python on 400 made-up cases (resources/forest/events.json, made by scripts/coder5_ref.py: dense,
- * sparse, weekends off, long breaks, empty, today studied or not).
- */
 class EventsTest {
     private val ref = ForestTestSupport.fixture("events").obj()
 
     private fun orNull(e: JsonElement): Int? = if (e is JsonNull) null else e.jsonPrimitive.content.toInt()
 
-    /** The case's trees: [ago, gap, burn, smoke, big, leeches] rows of the reference, with the seeds and counts. */
     private fun trees(c: JsonElement): List<Tree> {
         val rows = c.obj()["trees"]!!.arr()
         val seeds = c.obj()["seeds"]!!.arr()
@@ -71,7 +65,6 @@ class EventsTest {
 
             val m = Events.merciless(trees, days, hold, after)
             val (fireTrees, info) = Events.setFire(trees, days, limit, fireFrom, heal)
-            // (mark_big_days and calm_trees on their own copies of the trees)
             val bigTrees = trees(c).also { Events.markBigDays(it) }
             val expected =
                 mapOf(
@@ -106,7 +99,6 @@ class EventsTest {
                     "missed_now" to Events.missedNow(days),
                 )
             ForestTestSupport.compare(Payload.toJson(expected), Payload.toJson(actual), diff, "case$i")
-            // the trees given are left alone (they may be shared): no burn or smoke on them
             assertEquals("case $i", 0, trees.count { it.burn != null || it.smoke != null })
         }
         println("events-test $diff")
@@ -154,9 +146,9 @@ class EventsTest {
         ForestState(file).save(state)
         assertEquals(state, ForestState(file).load())
         file.writeText("{not json")
-        assertEquals(emptyMap<String, Any?>(), ForestState(file).load()) // (a damaged file is no state)
+        assertEquals(emptyMap<String, Any?>(), ForestState(file).load())
         file.delete()
-        assertEquals(emptyMap<String, Any?>(), ForestState(null).load()) // (no folder: kept in memory only)
+        assertEquals(emptyMap<String, Any?>(), ForestState(null).load())
     }
 
     @Test

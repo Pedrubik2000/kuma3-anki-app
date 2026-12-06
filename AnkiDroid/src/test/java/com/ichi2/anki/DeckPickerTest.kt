@@ -513,7 +513,6 @@ class DeckPickerTest : RobolectricTest() {
 
     private fun DeckPicker.longPressDeck(name: String): View {
         val decks = deckPickerBinding.decks
-        // kuma3: the list is a ConcatAdapter (Player box, decks, extras): positions shift by the rows above the decks
         val concat = decks.adapter as ConcatAdapter
         val adapter = concat.adapters.filterIsInstance<DeckAdapter>().single()
         val offset = concat.adapters.takeWhile { it !== adapter }.sumOf { it.itemCount }
@@ -673,7 +672,6 @@ class DeckPickerTest : RobolectricTest() {
     @Test
     fun `deck search stays open while filtering`() {
         addBasicNote()
-        // kuma3: decks with nothing due fold under "decks done for today", so each gets a card
         repeat(10) { addBasicNote("q$it", "a").moveToDeck("Test Deck $it") }
 
         deckPicker {

@@ -16,10 +16,6 @@ import java.text.DateFormat
 import java.util.Date
 import kotlin.math.max
 
-/**
- * kuma3: the Anki XP windows (Daily Quests, Statistics, Trophies, Settings, the deck report), as XP dialogs with
- * the skin's HTML inside. Opened from the game bar in reviews and the taskbar button on the deck list.
- */
 object XpWindows {
     private const val CSS = """
 @font-face{font-family:T;src:url("file:///android_res/font/xp_tahoma.ttf")}
@@ -50,9 +46,7 @@ body{padding:10px 14px}
         val web =
             WebView(context).apply {
                 setBackgroundColor(Color.parseColor("#ece9d8"))
-                // a wrap_content WebView in a dialog can re-measure itself forever (the session report jumped up and
-                // down): once loaded, pin it to the page height, at most 70% of the screen (taller pages scroll)
-                @Suppress("SetJavaScriptEnabled") // our own HTML only
+                @Suppress("SetJavaScriptEnabled")
                 settings.javaScriptEnabled = true
                 webViewClient =
                     object : android.webkit.WebViewClient() {
@@ -92,7 +86,6 @@ body{padding:10px 14px}
         n: Int,
     ) = context.resources.getQuantityString(R.plurals.kuma3_xp_days, n, n)
 
-    /** a Luna title bar with the red close box, for every Anki XP window */
     fun titleBar(
         context: Context,
         title: String,
@@ -163,7 +156,6 @@ body{padding:10px 14px}
         window(context, context.getString(R.string.kuma3_xp_trophies_title, n, XpGame.TROPHIES.size), html)
     }
 
-    /** the last 30 days of reps (green = goal done) and the totals, from every device's merged parts */
     fun stats(context: Context) {
         XpGame.newDay()
         val g = XpGame.g
@@ -242,11 +234,6 @@ body{padding:10px 14px}
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private var pending: Runnable? = null
 
-    /**
-     * The deck report after a session, shown once on the deck list. Called after every deck list reload (it reloads
-     * more than once after reviews, each time behind "Please wait..."): shown 1.5 s after the last one, once the deck
-     * list is in front (not when recreated after Settings: it would be lost with the old one) and nothing is loading.
-     */
     fun summary(activity: AppCompatActivity) {
         if (XpGame.session?.finished != true) return
         pending?.let(handler::removeCallbacks)

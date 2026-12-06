@@ -17,11 +17,6 @@ import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
 import androidx.core.content.res.ResourcesCompat
 import com.ichi2.anki.R
 
-/**
- * kuma3: parts of the XP message box (layout/xp_alert_dialog.xml). The icon picks its kind from the dialog it sits
- * in: an error or a delete gets the red ✖, a warning the yellow triangle, a question (two or more buttons) the blue
- * "?", anything else the blue "i". No message (lists, custom views): no icon.
- */
 class XpDialogIcon(
     context: Context,
     attrs: AttributeSet? = null,
@@ -39,7 +34,6 @@ class XpDialogIcon(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        // the dialog fills its views before showing; decide once they are there
         post {
             val root = rootView
             val message =
@@ -69,7 +63,7 @@ class XpDialogIcon(
         }
     }
 
-    @SuppressLint("DrawAllocation") // ponytail: small per-frame allocations; preallocate the Paints/RectFs if a profile shows GC jank
+    @SuppressLint("DrawAllocation")
     override fun onDraw(canvas: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
@@ -125,7 +119,6 @@ class XpDialogIcon(
     }
 
     private companion object {
-        // English, then Spanish (AnkiDroid's own dialogs follow the phone's language)
         val ERROR =
             Regex(
                 "error|fail|could ?n.t|unable|delete|remove|corrupt|invalid|not a valid|" +
@@ -139,7 +132,6 @@ class XpDialogIcon(
     }
 }
 
-/** The red close box of the XP message box: Cancel when the dialog has one, else Back (cancels the dialog). */
 class XpDialogClose(
     context: Context,
     attrs: AttributeSet? = null,
@@ -155,14 +147,12 @@ class XpDialogClose(
             if (cancel != null && cancel.visibility == VISIBLE) {
                 cancel.performClick()
             } else {
-                // Back: only AppCompat dialogs inflate this (Xp.AlertDialog), and as ComponentDialogs they cancel
-                // through their OnBackPressedDispatcher
                 rootView.findViewTreeOnBackPressedDispatcherOwner()?.onBackPressedDispatcher?.onBackPressed()
             }
         }
     }
 
-    @SuppressLint("DrawAllocation") // ponytail: small per-frame allocations; preallocate the Paints/RectFs if a profile shows GC jank
+    @SuppressLint("DrawAllocation")
     override fun onDraw(canvas: Canvas) {
         val box = RectF(d, d, width - d, height - d)
         paint.shader =

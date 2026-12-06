@@ -26,10 +26,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.google.android.material.color.MaterialColors
 
-/**
- * Runs [action] on each global layout until [lifecycleOwner] is destroyed.
- * Use a fragment's `viewLifecycleOwner` when observing its views.
- */
 fun View.onGlobalLayout(
     lifecycleOwner: LifecycleOwner,
     action: () -> Unit,
@@ -40,7 +36,6 @@ fun View.onGlobalLayout(
     lifecycleOwner.lifecycle.addObserver(
         object : DefaultLifecycleObserver {
             override fun onDestroy(owner: LifecycleOwner) {
-                // The observer is shared with the window and can outlive the lifecycle owner.
                 viewTreeObserver.takeIf { it.isAlive }?.removeOnGlobalLayoutListener(listener)
             }
         },

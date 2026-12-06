@@ -88,8 +88,6 @@ class StudyOptionsFragment :
 
     private var fragmented = false
 
-    /** Deck whose scroll position is held by the current or saved view. */
-    // TODO: Include deckId in StudyOptionsState, and stop resetting scroll based on this
     private var displayedDeckId: DeckId? = null
 
     private val buttonClickListener =
@@ -108,10 +106,8 @@ class StudyOptionsFragment :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         displayedDeckId = savedInstanceState?.getLong(STATE_DISPLAYED_DECK_ID)?.takeIf { it != 0L }
-        // Subscribe once per fragment: returning from another panel can recreate its view.
         ChangeManager.subscribe(this)
         viewModel.flowOfState.launchCollectionInLifecycleScope(::rebuildUi)
-        // kuma3: the reviews arrive when RWKV is ready (see DeckStudyData.rwkvReviewsWaiting)
         RwkvOffline.ready.launchCollectionInLifecycleScope { refreshInterface() }
     }
 
@@ -346,7 +342,6 @@ class StudyOptionsFragment :
         initAllContentViews(studyOptionsView)
 
         if (displayedDeckId != null && displayedDeckId != viewModel.selectedDeckId) {
-            // ScrollView restores its saved position during its first layout after a panel returns.
             studyOptionsView.findViewById<ScrollView>(R.id.studyoptions_scrollview).doOnLayout { it.scrollTo(0, 0) }
         }
         displayedDeckId = viewModel.selectedDeckId
@@ -540,8 +535,6 @@ class StudyOptionsFragment :
         changes: OpChanges,
         handler: Any?,
     ) {
-        // hidden behind the reviewer (tablet layout) it refreshes in onResume: its due tree re-scored every RWKV
-        // card after each answer
         if (isResumed) {
             refreshInterface()
         }

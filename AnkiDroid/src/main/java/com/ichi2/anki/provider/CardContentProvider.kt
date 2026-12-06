@@ -115,37 +115,23 @@ class CardContentProvider : ContentProvider() {
         private const val MEDIA = 5000
         private const val CARDS = 6000
 
-        /** kuma3: update() of "cards" with this value = JSON {card id: due} sets new cards' order. */
         private const val KUMA3_NEW_DUE = "kuma3_new_due"
 
-        /** kuma3: update() of "notes/#/cards/#" with this boolean suspends (true) or unsuspends the card. */
         private const val KUMA3_SUSPEND = "kuma3_suspend"
         private const val CARD_ID = 6001
 
-        // kuma3: for kuma3 Skins (its companion reviewer app)
-
-        /** "kuma3/today": one row (cards, seconds) = "Studied N cards in M minutes today", counted like the deck list. */
         private const val KUMA3_TODAY = 7000
 
-        /** "kuma3/undo": one row (undo) = what Undo would undo ("" = nothing); update() of it undoes that. */
         private const val KUMA3_UNDO = 7001
 
-        /**
-         * "kuma3/sync": one row (last_sync, logged_in) = when the collection last synced (epoch ms) and whether there is
-         * an AnkiWeb login; update() of it starts a sync in the background (kumapie on a TV, where kuma3 is never opened).
-         */
         private const val KUMA3_SYNC = 7004
 
-        /** "kuma3/revlog": the review history, selection "since=?" (epoch ms, default all): id, cid, nid, did, ease, ivl, time, type. */
         private const val KUMA3_REVLOG = 7002
 
-        /** "kuma3/due": the cards kuma3 would show today (the deck list's queue: RWKV-Instant, daily limits), every top-level deck: cid, queue. */
         private const val KUMA3_DUE = 7003
 
-        /** kuma3: "schedule" column: the queue the card comes from, "new" | "learn" | "review" (the count to underline). */
         private const val KUMA3_QUEUE = "kuma3_queue"
 
-        /** kuma3: "decks" column (1 = collapsed in the deck list) and update() of "decks/#" with this boolean. */
         private const val KUMA3_COLLAPSED = "kuma3_collapsed"
         private val uriMatcher = UriMatcher(UriMatcher.NO_MATCH)
 
@@ -189,17 +175,8 @@ class CardContentProvider : ContentProvider() {
             }
         }
 
-        /**
-         * kuma3: this api URI under the authority [caller] used (kuma3 Anki's own, not AnkiDroid's), so
-         * the URI an insert returns can be queried back by clients like AddContentApi.
-         */
         private fun Uri.under(caller: Uri): Uri = buildUpon().authority(caller.authority).build()
 
-        /**
-         * kuma3: the URIs under [authority]. The api module is built with AnkiDroid's names, but the
-         * provider is declared as `${applicationId}.flashcards`, so an app with its own id (kuma3 Anki:
-         * io.github.pedrubik2000.kuma3) registers its own authority too (from [onCreate]).
-         */
         @Synchronized
         private fun registerAuthority(authority: String) {
             if (!registeredAuthorities.add(authority)) return
@@ -235,11 +212,6 @@ class CardContentProvider : ContentProvider() {
         }
     }
 
-    /**
-     * kuma3: the permission other apps must hold, named after this app's id like the one the
-     * manifest declares (`${applicationId}.permission.READ_WRITE_DATABASE`). The api module's
-     * [FlashCardsContract.READ_WRITE_PERMISSION] is AnkiDroid's name, which kuma3 Anki doesn't define.
-     */
     private val readWritePermission: String
         get() = "${context!!.packageName}.permission.READ_WRITE_DATABASE"
 
@@ -491,7 +463,6 @@ class CardContentProvider : ContentProvider() {
                 rv
             }
             KUMA3_TODAY -> {
-                // rslib's studied_today.sql: since the start of the day, without manual and rescheduled entries
                 val start = (col.sched.dayCutoff - 86_400) * 1000
                 MatrixCursor(arrayOf("cards", "seconds"), 1).apply {
                     col.db
@@ -508,8 +479,6 @@ class CardContentProvider : ContentProvider() {
                 }
             KUMA3_DUE ->
                 MatrixCursor(arrayOf("cid", "queue")).apply {
-                    // Each top-level deck's queue as studying it builds it (the deck list counts the same way), built
-                    // without selecting the deck: no "Select Deck" undo step, Undo still takes back kumapie's ratings.
                     for (deck in col.sched.deckDueTree().children) {
                         val queue = col.backend.getDeckQueue(deck.did)
                         queue.cardIdsList.forEachIndexed { i, cid -> addRow(arrayOf<Any>(cid, queueName(queue.getQueuesValue(i)))) }
@@ -684,8 +653,6 @@ class CardContentProvider : ContentProvider() {
                             updated++
                         }
                         KUMA3_SUSPEND -> {
-                            // kuma3: kumapie keeps its progress in a note per device; its card is suspended so it
-                            // never comes up for review. Send it alone (other keys would save the old queue).
                             val ids = listOf(currentCard.id)
                             if (values.getAsBoolean(key) == true) col.sched.suspendCards(ids) else col.sched.unsuspendCards(ids)
                             updated++
@@ -698,9 +665,6 @@ class CardContentProvider : ContentProvider() {
                 }
             }
             CARDS -> {
-                // kuma3: new cards' order in one go (kumapie's morphs recalc): "kuma3_new_due" = JSON
-                // {"<card id>": due, ...}. Only new cards change (suspended or buried ones too, as morphs on the
-                // PC does: due is their position); one bulk update.
                 val dues = JSONObject(requireNotNull(values?.getAsString(KUMA3_NEW_DUE)) { "Only $KUMA3_NEW_DUE is supported" })
                 val cards =
                     dues
@@ -870,7 +834,6 @@ class CardContentProvider : ContentProvider() {
             }
             DECKS -> throw IllegalArgumentException("Can't update decks in bulk")
             DECKS_ID -> {
-                // kuma3: only the deck list's collapsed state (kuma3 Skins' deck tree)
                 if (values?.containsKey(KUMA3_COLLAPSED) != true) throw UnsupportedOperationException("Not yet implemented")
                 col.decks.setCollapsed(
                     uri.pathSegments[1].toLong(),
@@ -886,7 +849,6 @@ class CardContentProvider : ContentProvider() {
                 }
             }
             KUMA3_SYNC -> {
-                // In the background, as the deck list's automatic sync; a sync that is already running is kept.
                 val auth = syncAuth()
                 if (auth != null) {
                     SyncWorker.start(context!!, auth, shouldFetchMedia())
@@ -1359,8 +1321,6 @@ class CardContentProvider : ContentProvider() {
         col: Collection,
         columns: Array<String>,
     ) {
-        // kuma3: rendered only when a column asks for them (reading 7,000 cards' stability took 87 s
-        // on a tablet because every card's question and answer were rendered)
         val cardName: String by lazy {
             try {
                 currentCard.template(col).name
@@ -1534,7 +1494,6 @@ class CardContentProvider : ContentProvider() {
         }
     }
 
-    /** kuma3: a card's queue code as "new" | "learn" | "review" (kuma3_queue; kuma3/due passes QueuedCards.Queue: 0 new, 1 learning, 2 review). */
     private fun queueName(code: Int) =
         when (code) {
             0 -> "new"

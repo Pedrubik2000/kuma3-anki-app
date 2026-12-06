@@ -267,10 +267,9 @@ open class Reviewer :
         startLoadingCollection()
         registerOnForgetHandler { listOf(currentCardId!!) }
         previousCardId = savedInstanceState?.getLongOrNull(KEY_PREVIOUS_CARD_ID)
-        xp = XpReview.attach(this) // kuma3: the Anki XP game (only with the Anki XP day theme)
+        xp = XpReview.attach(this)
     }
 
-    /** kuma3: the Anki XP game, null unless the Anki XP day theme is on */
     private var xp: XpReview? = null
 
     override fun onMediaGroupCompleted() {
@@ -1282,7 +1281,7 @@ open class Reviewer :
             // Set the undo tooltip, only if the icon is shown in the action bar
             undoIcon.actionView?.let { undoView ->
                 TooltipCompat.setTooltipText(undoView, undoIcon.title)
-                undoView.contentDescription = undoIcon.title // kuma3: TalkBack said only "button"
+                undoView.contentDescription = undoIcon.title
             }
 
             menu.findItem(R.id.action_redo)?.apply {

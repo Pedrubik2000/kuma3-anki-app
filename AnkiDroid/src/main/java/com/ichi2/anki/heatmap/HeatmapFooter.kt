@@ -24,11 +24,6 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/**
- * One row below the decks (DeckPicker puts it in a ConcatAdapter after the deck list): the
- * heatmap with its year/month buttons, caption and stats line. Reloads whenever the deck list
- * reloads its counts (on resume, after a sync).
- */
 class HeatmapFooter(
     private val deckPicker: DeckPicker,
 ) : FrameAdapter() {
@@ -36,10 +31,8 @@ class HeatmapFooter(
 
     private val prefs = deckPicker.getSharedPreferences("heatmap", Context.MODE_PRIVATE)
 
-    /** One month with large squares instead of the whole year; remembered between runs. */
     private var monthView = prefs.getBoolean("monthView", false)
 
-    /** A day inside the year or month being shown; null for the current one. */
     private var shown: LocalDate? = null
 
     init {
@@ -47,11 +40,10 @@ class HeatmapFooter(
     }
 
     private suspend fun reload() {
-        // Settings > kuma3 > Review heatmap
         if (!com.ichi2.anki.kuma3.Kuma3Settings.heatmap || com.ichi2.anki.kuma3.Kuma3Settings.forest) {
             if (data != null) {
                 data = null
-                @Suppress("NotifyDataSetChanged") // a single row
+                @Suppress("NotifyDataSetChanged")
                 notifyDataSetChanged()
             }
             return
@@ -60,7 +52,7 @@ class HeatmapFooter(
             val fresh = Kuma3Cache.get("heatmap") { HeatmapData.load() }
             if (fresh.sameAs(data)) return@quietly
             data = fresh
-            @Suppress("NotifyDataSetChanged") // a single row
+            @Suppress("NotifyDataSetChanged")
             notifyDataSetChanged()
         }
     }
@@ -85,7 +77,6 @@ class HeatmapFooter(
         val grid = HeatmapGrid(context) { text -> caption.text = text }.apply { this.data = data }
         lateinit var zoom: TextView
 
-        /** Draw the year or month around [shown] and name it under the grid. */
         fun showPeriod() {
             val day = shown ?: data.today
             if (monthView) {
@@ -93,7 +84,6 @@ class HeatmapFooter(
                 grid.show(month.atDay(1), month.lengthOfMonth())
                 caption.text = month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()))
             } else {
-                // kuma3: half a year, 18 weeks back and 8 ahead, instead of January to December (mostly empty)
                 val first = day.minusWeeks(18)
                 val last = day.plusWeeks(8)
                 grid.show(first, (last.toEpochDay() - first.toEpochDay() + 1).toInt())
@@ -103,7 +93,6 @@ class HeatmapFooter(
             zoom.text = deckPicker.getString(if (monthView) R.string.kuma3_heatmap_six_months else R.string.kuma3_heatmap_month)
         }
 
-        /** < and > move one month in month view, half a year in the six-month view. */
         fun move(steps: Long) {
             val day = shown ?: data.today
             shown = if (monthView) day.withDayOfMonth(1).plusMonths(steps) else day.plusWeeks(26 * steps)
@@ -123,7 +112,7 @@ class HeatmapFooter(
                 action()
                 showPeriod()
             }
-            XpChrome.pushButton(this) // kuma3: XP push buttons with the Anki XP day theme
+            XpChrome.pushButton(this)
         }
         zoom =
             button("") {
@@ -166,7 +155,6 @@ class HeatmapFooter(
         )
     }
 
-    /** "Daily average: 44 reviews   Days learned: 25%   ..." with the values in green. */
     private fun statsLine(data: HeatmapData): CharSequence {
         val line = SpannableStringBuilder()
 
@@ -175,12 +163,10 @@ class HeatmapFooter(
             value: String,
             color: Int,
         ) {
-            // no-break spaces inside an item, so a narrow screen wraps between items only
             if (line.isNotEmpty()) line.append("     ")
             line.append("$label: ".replace(' ', ' '))
             val start = line.length
             line.append(value.replace(' ', ' '))
-            // the darkest green on a day theme's white list (6.9:1)
             val ink = if (com.ichi2.themes.Themes.currentTheme is com.ichi2.anki.settings.enums.DayTheme) GREENS[3] else color
             line.setSpan(ForegroundColorSpan(ink), start, line.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             line.setSpan(StyleSpan(android.graphics.Typeface.BOLD), start, line.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)

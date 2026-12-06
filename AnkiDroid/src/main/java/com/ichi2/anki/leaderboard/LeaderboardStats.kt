@@ -10,14 +10,12 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
-/** The numbers the leaderboard uploads, computed as in the add-on's Stats.py. */
 internal class Stats(
     val streak: Int,
     val cards: Int,
     val minutes: Double,
     val month: Int,
     val retention: Double,
-    /** Null outside a league season. */
     val league: League?,
 )
 
@@ -28,13 +26,11 @@ internal class League(
     val daysPercent: Double,
 )
 
-/** The current league season, from the server. */
 internal class Season(
     val start: LocalDateTime,
     val end: LocalDateTime,
 )
 
-/** Start of the leaderboard day containing [now]; its days start at [newDayHour], not Anki's rollover. */
 internal fun dayStart(
     now: LocalDateTime,
     newDayHour: Int,
@@ -88,13 +84,12 @@ internal fun computeStats(
         return if (spent <= 0) 0.0 else round1(spent / 60000.0)
     }
 
-    // streak: consecutive days with a review, counted back from today (days start at newDayHour)
     val shift = newDayHour * 3_600_000L
     var day: LocalDate = dayStart.toLocalDate()
     var streak = 0
     for (id in col.db.queryLongList("SELECT id FROM revlog WHERE ease > 0 ORDER BY id DESC")) {
         val reviewed = Instant.ofEpochMilli(id - shift).atZone(zone).toLocalDate()
-        if (reviewed.isAfter(day)) continue // a day already counted
+        if (reviewed.isAfter(day)) continue
         if (reviewed != day) break
         streak++
         day = day.minusDays(1)

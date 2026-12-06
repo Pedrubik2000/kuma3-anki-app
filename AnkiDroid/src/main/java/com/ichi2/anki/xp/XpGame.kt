@@ -22,27 +22,14 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 
-/**
- * kuma3: the Anki XP game, a port of the kuma3 Skins "Anki XP" skin's rules (skins/xp/index.html in
- * kuma3-skins-catalog). Hard/Good/Easy pay 10 XP × the multiplier, Again 2 XP; the combo grows on Hard/Good/Easy
- * answered within the time limit; ×1.5 after the daily goal; boss cards ×3; three daily quests; trophies.
- *
- * Progress is shared with kuma3 Skins: every device keeps its own part `mine` = {xp, record, goal: [reps, set at ms],
- * days: {day: {reps, fast, best, xp, got, goal}}, ach: {id: ms}, bosses} in its own `🐻 Anki XP progress` note
- * (fields Device, Data; card suspended in the kumapie deck); [g] is every part merged. Between answers `mine` lives
- * in SharedPreferences; the note is written when the reviewer pauses or closes ([writeNote]: no undo
- * entry, and Anki's undo stays since core 2466c29f2).
- */
 object XpGame {
     const val PROGRESS = "🐻 Anki XP progress"
     private const val DECK = "kumapie"
     const val QUEST_XP = 100
 
-    /** points per answer, any grade; within the clock (speed bonus) */
     const val POINTS = 10
     const val FAST_POINTS = 15
 
-    /** this long on one card (minus time outside the app) and the combo is over */
     const val IDLE_MS = 5 * 60_000L
 
     val MILESTONES = listOf(10, 25, 50, 100)
@@ -70,12 +57,10 @@ object XpGame {
         get() = prefs.getBoolean("crt", true)
         set(v) = prefs.edit { putBoolean("crt", v) }
 
-    /** The speed bonus time in seconds (the clock): a flip within it, then Good or Easy, earns [FAST_POINTS] */
     var limit: Int
         get() = prefs.getInt("limit", 10)
         set(v) = prefs.edit { putInt("limit", v) }
 
-    /** The game's texts (res/values/kuma3_strings.xml, Spanish in values-es) */
     private val app get() = AnkiDroidApp.instance
 
     private fun s(
@@ -95,11 +80,8 @@ object XpGame {
         g = merge()
     }
 
-    // ---------------------------------------------------------------- days, merge
-
     private fun now() = TimeManager.time.intTimeMS()
 
-    /** Anki's day starts at 4 am; same format as the skin ("2026-10-14", no zero padding) */
     fun dayKey(back: Int = 0): String {
         val t =
             Instant
@@ -168,7 +150,6 @@ object XpGame {
             val pa = p.optJSONObject("ach") ?: continue
             for (k in pa.keys()) ach[k] = min(ach[k] ?: Long.MAX_VALUE, pa.optLong(k))
         }
-        // the review streak, as the heatmap counts it (read with the notes), plus today once reviewed here
         val repsHere = mine.optJSONObject("days")?.optJSONObject(day)?.optInt("reps") ?: 0
         return Merged(
             ach = ach,
@@ -183,7 +164,6 @@ object XpGame {
         )
     }
 
-    /** this device's part for today */
     private fun today(): JSONObject {
         val days = mine.optJSONObject("days") ?: JSONObject().also { mine.put("days", it) }
         return days.optJSONObject(dayKey()) ?: JSONObject()
@@ -210,7 +190,6 @@ object XpGame {
 
     fun level(xp: Int) = floor((sqrt(1 + 0.08 * xp) - 1) / 2).toInt()
 
-    /** XP where level [lv] (0-based) starts: the inverse of [level]; the level is 100·(lv+1) XP long */
     fun levelStart(lv: Int) = 50 * lv * (lv + 1)
 
     fun mult(): Double = min(5, 1 + combo / 5) * (if (g.reps >= g.goal) 1.5 else 1.0)
@@ -220,8 +199,6 @@ object XpGame {
         today().put("goal", max(10, goal))
         save()
     }
-
-    // ---------------------------------------------------------------- quests, trophies
 
     class Quest(
         val id: String,
@@ -303,7 +280,6 @@ object XpGame {
             trophy("boss10", "👑", R.string.kuma3_xp_trophy_boss10, { s(R.string.kuma3_xp_trophy_boss10_desc) }) { g.bosses >= 10 },
         )
 
-    /** newly unlocked trophies (saved into mine.ach) */
     fun checkTrophies(extra: List<String> = emptyList()): List<Trophy> {
         val out = mutableListOf<Trophy>()
         for (t in TROPHIES) {
@@ -315,9 +291,6 @@ object XpGame {
         return out
     }
 
-    // ---------------------------------------------------------------- boss cards
-
-    /** Per deck per day: its due card with the most lapses (1+); ×3 XP when answered right. */
     fun pickBoss(
         col: Collection,
         deckId: Long,
@@ -350,8 +323,6 @@ object XpGame {
         mine.put("bosses", mine.optInt("bosses") + 1)
     }
 
-    // ---------------------------------------------------------------- scoring
-
     class Session(
         val xp0: Int,
         val start: Long,
@@ -364,7 +335,6 @@ object XpGame {
         var finished = false
     }
 
-    /** true once ever: the reviewer explains the combo clock the first time it runs */
     fun firstClock(): Boolean {
         if (prefs.getBoolean("clockHint", false)) return false
         prefs.edit { putBoolean("clockHint", true) }
@@ -375,7 +345,6 @@ object XpGame {
         session = Session(g.xp, now())
     }
 
-    /** What an answer did, for the screen and the sounds */
     class Result(
         val xp: Int,
         val points: Int,
@@ -386,7 +355,6 @@ object XpGame {
         val levelUp: Boolean,
     )
 
-    /** A balloon after an answer; [kind] picks its sound */
     class Win(
         val title: String,
         val msg: String,
@@ -402,7 +370,6 @@ object XpGame {
         return broke
     }
 
-    /** The game before one answer, so an undone answer gives back its rep, XP, quests and boss */
     private class Before(
         val ease: Int,
         val mine: String,
@@ -412,7 +379,6 @@ object XpGame {
 
     private val answers = ArrayDeque<Before>()
 
-    /** tryUndo undid an "Answer Card": the game as it was before that answer */
     fun undoAnswer() {
         if (!::prefs.isInitialized) return
         val last = answers.removeLastOrNull() ?: return
@@ -427,12 +393,6 @@ object XpGame {
         save()
     }
 
-    /**
-     * One answer. Honest grading never costs anything: every grade earns the same points and grows the combo, so
-     * pressing Hard instead of Again never pays (it would feed FSRS/RWKV a lie). Speed only adds: a flip within the
-     * clock that you then pass with Good or Easy earns [FAST_POINTS], so flipping before recalling doesn't pay. The
-     * combo breaks only when the reviewer closes or after [IDLE_MS] away.
-     */
     fun score(
         ease: Int,
         thinkMs: Long,
@@ -514,15 +474,11 @@ object XpGame {
         return Result(xp, points, mult, broke, mult() > m0 && combo > 0, wins, levelUp)
     }
 
-    // ---------------------------------------------------------------- the shared progress note
-
-    /** The one streak: days in a row with a review in the collection (the heatmap's Current streak). */
     private var reviewStreak = 0
     private var reviewedToday = false
     var longestStreak = 0
         private set
 
-    /** every other device's part (kuma3 Skins' and the other phones'/tablets'), and the review streak */
     fun readNotes(col: Collection) {
         runCatching {
             val past =
@@ -546,7 +502,6 @@ object XpGame {
         }.onFailure { Timber.w(it, "Anki XP: reading the progress notes") }
     }
 
-    /** this device's part into its note (made with its note type the first time) */
     fun writeNote(col: Collection) {
         runCatching {
             val data = mine.toString()
@@ -556,7 +511,6 @@ object XpGame {
                 val note = col.getNote(nid)
                 if (note.fields[1] == data) return
                 note.setItem("Data", data)
-                // no undo entry: the reviewer's Undo stays on the answer (so no changes to hand to the UI)
                 @Suppress("CheckResult")
                 col.updateNote(note, skipUndoEntry = true)
                 return

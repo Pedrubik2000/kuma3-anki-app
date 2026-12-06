@@ -11,28 +11,18 @@ import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.floor
 
-/**
- * What the forest looks like at a moment, and the night-sky events tied to the way you study.
- *
- * ponytail: no live weather (kuma3 has no city and asks nothing of the network: the weather is always the preset's),
- * so no real sunrise or sunset either (06:30 and 19:00), no custom look, no polar day; see [Presets] for the rest.
- */
 object Scene {
     const val SYNODIC_MONTH = 29.530588853
 
-    /** 2000-01-06 18:14 UTC, as epoch seconds. */
     const val KNOWN_NEW_MOON = 947182440L
 
-    /** Meteor showers fall on these streak days, and every year on the night of the Perseids (12 August). */
     val METEOR_SHOWER_STREAKS = setOf(100, 200, 365, 500, 730, 1000)
     const val DAYS_PER_YEAR = 365
 
-    /** The sunrise and sunset the page assumes without live weather (06:30, 19:00), and the twilight either side, in minutes. */
     const val DEFAULT_SUNRISE = "06:30"
     const val DEFAULT_SUNSET = "19:00"
     const val TWILIGHT_MINUTES = 60
 
-    /** 0 = new moon, 0.5 = full moon (a local date and time, read in [zone]). */
     fun moonPhase(
         local: LocalDateTime,
         zone: ZoneId,
@@ -43,15 +33,12 @@ object Scene {
         return x - floor(x)
     }
 
-    /** The weathers (scene.WEATHERS) and times of day (scene.TIMES) a look can name. */
     private val WEATHERS = setOf("clear", "cloudy", "fog", "rain", "storm", "snow", "deep_winter", "after_rain")
     private val TIMES = setOf("dawn", "day", "golden_hour", "dusk", "night")
 
-    /** The weathers that can blow (scene.choose_mood), and the chance of wind on one (scene.WIND_CHANCE). */
     private val WINDY_WEATHERS = setOf("cloudy", "rain", "storm")
     private const val WIND_CHANCE = 0.3
 
-    /** scene._roll: a number in [0, 1) that is the same for a date and a salt, from the first 4 bytes of a SHA-1. */
     fun roll(
         date: LocalDate,
         salt: String,
@@ -60,7 +47,6 @@ object Scene {
         return (h.take(4).fold(0L) { n, b -> n * 256 + (b.toInt() and 0xff) }) / 4294967296.0
     }
 
-    /** scene.time_of_day with the add-on's default sunrise and sunset: dawn, day, golden hour, dusk or night at [now]. */
     fun timeOfDay(now: LocalDateTime): String {
         val rise = now.toLocalDate().atTime(LocalTime.parse(DEFAULT_SUNRISE))
         val set = now.toLocalDate().atTime(LocalTime.parse(DEFAULT_SUNSET))
@@ -79,11 +65,6 @@ object Scene {
         }
     }
 
-    /**
-     * scene.choose_mood without live weather: the five look settings of [look] resolved for this moment, "daily" taking
-     * the day's preset ([Presets.ofTheDay]), a time of day that is "auto" following the clock. [local] is a local date
-     * and time in [zone].
-     */
     fun chooseMood(
         presets: Presets,
         look: Look,
@@ -101,10 +82,7 @@ object Scene {
 
         val weatherCfg = setting(look.weather, Preset::weather)
         val timeCfg = setting(look.timeOfDay, Preset::time)
-        // ponytail: the scenery, landscape and landmark are always the catalogue's (scene.py falls back to the first
-        // preset's for a name it does not know), so that check is left out
         val environment = setting(look.environment, Preset::environment)
-        // (scene.preset_weather, where the weather is not one of the real ones, is only reached by "auto": live weather)
         val weather = if (weatherCfg in WEATHERS) weatherCfg else base.weather
         val windy = weather in WINDY_WEATHERS && roll(date, "wind") < WIND_CHANCE
         return linkedMapOf(
@@ -122,7 +100,6 @@ object Scene {
         )
     }
 
-    /** Night-sky events tied to your study: they only show on clear nights. */
     fun events(
         stats: Stats,
         today: LocalDate,

@@ -75,10 +75,6 @@ class ReviewerViewModel(
     ChangeManager.Subscriber,
     BindingProcessor<ReviewerBinding, ViewerAction>,
     AutoAdvance.ActionListener {
-    /**
-     * kuma3: the card on screen, kept over process death. The queue is built again then, and RWKV or a
-     * retrievability sort may put another card first, which was shown with the restored answer side.
-     */
     private val shownCardId = savedStateHandle.getMutableStateFlow<Long?>(KEY_SHOWN_CARD_ID, null)
 
     private var queueState: Deferred<CurrentQueueState?> =
@@ -126,7 +122,6 @@ class ReviewerViewModel(
     val pageDownFlow = MutableSharedFlow<Unit>()
     val statesMutationEvalFlow = MutableSharedFlow<String>()
 
-    /** kuma3: a side's audio ended (the Anki XP game's clock waits for the word audio) */
     val mediaGroupCompletedFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     override val server: AnkiServer = AnkiServer(this, repository.getServerPort()).also { it.start() }
@@ -167,8 +162,6 @@ class ReviewerViewModel(
             updateNextTimes()
         }
         cardMediaPlayer.setOnMediaGroupCompletedListener {
-            // this also runs while a playback is being cancelled: that is not an end (the next card's clock would
-            // start under its own audio), and it must not suspend (the lines below would be skipped)
             val cancelled = kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]?.isCancelled == true
             if (!cancelled) mediaGroupCompletedFlow.tryEmit(Unit)
             if (!autoAdvance.shouldWaitForAudio()) return@setOnMediaGroupCompletedListener
@@ -186,7 +179,6 @@ class ReviewerViewModel(
         if (isAfterRecreation) {
             launchCatchingIO {
                 // TODO handle "Don't keep activities"
-                // kuma3: never the answer of another card than the one it was shown for
                 if (showingAnswer.value && currentCard.await().id == shownCardId.value) {
                     showAnswer()
                     // on configuration change: mutationSignal & queueState are retained

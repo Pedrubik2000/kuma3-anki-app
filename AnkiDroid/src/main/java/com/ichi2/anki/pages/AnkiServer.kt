@@ -57,7 +57,6 @@ open class AnkiServer(
             newChunkedResponse(status, mimeType, ByteArrayInputStream(data))
         }
 
-    /** kuma3: the request's work is still running: answered with 202, which the page polls again. */
     class PendingResponseException : Exception()
 
     companion object {

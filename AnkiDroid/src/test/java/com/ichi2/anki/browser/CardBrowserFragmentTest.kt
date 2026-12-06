@@ -34,7 +34,6 @@ class CardBrowserFragmentTest : RobolectricTest() {
                 val adapter = browser.cardBrowserFragment.cardsAdapter
                 assertThat("initial search results", adapter.itemCount, equalTo(2))
 
-                // The browser stops collecting search updates while the note editor is open.
                 stopBrowser()
                 col.removeNotes(noteIds = listOf(removedNote.id))
                 browser.refreshSearchAndWait()

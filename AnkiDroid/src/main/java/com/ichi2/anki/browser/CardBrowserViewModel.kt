@@ -1453,7 +1453,6 @@ class CardBrowserViewModel(
 
                     withContext(Dispatchers.Main) {
                         ensureActive()
-                        // The adapter takes snapshots on the main thread.
                         this@CardBrowserViewModel.cards.replaceWith(cardsOrNotes, cards)
                     }
                     ensurePaneRowValid()

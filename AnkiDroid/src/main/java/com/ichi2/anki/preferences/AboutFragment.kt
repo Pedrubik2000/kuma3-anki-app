@@ -60,7 +60,6 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
         binding.fsrsVersion.text = Fsrs.displayVersion ?.let { version ->
             "($version)"
         } ?: ""
-        // the size labels of Settings > kuma3 > RWKV model, without their "(most accurate, ...)" part
         val sizeKeys = resources.getStringArray(R.array.kuma3_rwkv_model_values)
         val sizeLabels = resources.getStringArray(R.array.kuma3_rwkv_model_labels)
         binding.rwkvModels.text =

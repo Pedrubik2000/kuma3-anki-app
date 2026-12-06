@@ -20,13 +20,7 @@ import com.ichi2.anki.R
 import com.ichi2.anki.common.utils.android.showThemedToast
 import com.ichi2.anki.kuma3.Kuma3Settings
 
-/**
- * The Lofi button in the top bar of the deck list and the reviewer (the add-on's toolbar button):
- * tap = play / pause (bright while playing, the track in its tooltip), long-press = [menu]: next
- * track, volume, source, offline downloads, own folder.
- */
 object LofiButton {
-    /** Adds the button to an activity's options menu (call from onCreateOptionsMenu). */
     fun addTo(
         activity: AppCompatActivity,
         menu: Menu,
@@ -54,7 +48,6 @@ object LofiButton {
         refresh()
         val listener = ::refresh
         Lofi.listeners += listener
-        // the reviewer rebuilds its menu for every card: drop this button's listener with it
         button.addOnAttachStateChangeListener(
             object : android.view.View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: android.view.View) = Unit
@@ -136,7 +129,6 @@ object LofiButton {
         }
     }
 
-    /** Offline: queue tracks in Android's download manager (about 3–8 MB each), or delete them. */
     private fun downloads(activity: AppCompatActivity) {
         val choices =
             listOf(

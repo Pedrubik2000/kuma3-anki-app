@@ -32,30 +32,20 @@ import com.ichi2.themes.Themes
 import org.json.JSONObject
 import java.util.Locale
 
-/**
- * One row below the decks: Memory Forest by Barak Levy (MIT), the add-on's phone card (assets/memory_forest/)
- * in one WebView, with its study heatmap. It replaces [com.ichi2.anki.heatmap.HeatmapFooter] while
- * [Kuma3Settings.forest] is on. The page is built from page.html and the payload [ForestPayload.json]; the row is
- * as tall as the page says (KumaForest.height), and 0 rows while there is nothing to show.
- */
 class ForestFooter(
     private val deckPicker: DeckPicker,
 ) : FrameAdapter() {
-    /** The payload the page was built from; null: nothing to show. */
     private var payload: String? = null
     private var trees = 0
     private var webView: WebView? = null
 
-    /** The marked days of [payload], the row under the page, and the column holding the page and the row. */
     private var marks = emptyList<Mark>()
     private var column: LinearLayout? = null
     private var markRow: View? = null
 
-    /** What the page is built from now, to load it again only when it changed. */
     private var loaded: String? = null
     private var heightPx = 0
 
-    /** The half hour the page was loaded in: the sky's hours turn on half hours (06:30 and 19:00, an hour either side). */
     private var loadedSlot = 0L
 
     private fun slot() = TimeManager.time.intTimeMS() / 1_800_000
@@ -65,10 +55,9 @@ class ForestFooter(
         deckPicker.lifecycle.addObserver(
             LifecycleEventObserver { _, event ->
                 when (event) {
-                    Lifecycle.Event.ON_PAUSE -> webView?.onPause() // the page's animations stop (document.hidden)
+                    Lifecycle.Event.ON_PAUSE -> webView?.onPause()
                     Lifecycle.Event.ON_RESUME -> {
                         webView?.onResume()
-                        // the page works out the hour and the day's scenery only when it is laid out
                         val moves = Kuma3Settings.forestSkyClock || Kuma3Settings.forestScenery == "daily"
                         if (moves && loaded != null && slot() != loadedSlot) webView?.let { load(it) }
                     }
@@ -94,7 +83,6 @@ class ForestFooter(
                     natureCustom = Kuma3Settings.forestNatureCustom,
                     language = if (Locale.getDefault().language == "es") "es" else "en",
                 )
-            // (settled is in the key: a sync that changed nothing still lets a held strike or fire come)
             val json = Kuma3Cache.get("forest:$config:${ForestPayload.settled()}") { ForestPayload.build(config) }
             show(json.takeIf { it.length > 2 })
         } ?: show(null)
@@ -104,15 +92,14 @@ class ForestFooter(
         if (json == payload) return
         val hadRow = payload != null
         payload = json
-        trees = json?.let { JSONObject(it).optJSONObject("stats")?.optInt("trees") } ?: 0 // the number the page shows
+        trees = json?.let { JSONObject(it).optJSONObject("stats")?.optInt("trees") } ?: 0
         marks = json?.let { MarkedDays.fromPayload(it) }.orEmpty()
         bindRow()
         if (json == null) heightPx = 0
         if (hadRow == (json != null)) {
-            // the row stays: the page is built again with the new data, and keeps its height until it says another
             webView?.let { load(it) }
         } else {
-            @Suppress("NotifyDataSetChanged") // a single row
+            @Suppress("NotifyDataSetChanged")
             notifyDataSetChanged()
         }
     }
@@ -123,7 +110,6 @@ class ForestFooter(
         markRow = MarkedDays.row(deckPicker, marks, ::edit)?.also { column.addView(it) }
     }
 
-    /** The dialog on screen, so a second tap does not open a second one. */
     private var dialog: AlertDialog? = null
 
     private fun edit(old: Mark?) {
@@ -146,10 +132,6 @@ class ForestFooter(
         }
     }
 
-    /**
-     * Writes the marked days [edit] makes from the stored ones, shows them in the row at once, and builds the forest again
-     * without the cache (the cache's key sees the row's mtime, in whole seconds: a remove and its undo may share one).
-     */
     private fun change(edit: (String?) -> String) =
         deckPicker.launchCatchingTask {
             val json = edit(MarkedDays.read())
@@ -160,9 +142,7 @@ class ForestFooter(
             reload()
         }
 
-    /** The page again, with the payload and the theme. */
     private fun load(view: WebView) {
-        // ponytail: the page is loaded again for new data (rare: reviews, sync), not told it; upgrade: re-run phone.js on the new data
         val json = payload ?: return
         val night = Themes.currentTheme !is DayTheme
         val still = Settings.Global.getFloat(deckPicker.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
@@ -176,27 +156,26 @@ class ForestFooter(
                 .replace("__ANIMATE__", (!still).toString())
                 .replace("__LINK__", MarkedDays.linkColor())
                 .replace("__MARK__", JSONObject.quote(deckPicker.getString(R.string.kuma3_marks_add)).replace("<", "\\u003c"))
-                .replace("__DATA__", data) // last: the data is not ours to look into
+                .replace("__DATA__", data)
         view.loadDataWithBaseURL("file:///android_asset/memory_forest/", html, "text/html", "utf-8", null)
         loaded = json
         loadedSlot = slot()
     }
 
-    @SuppressLint("SetJavaScriptEnabled") // the add-on's page is JavaScript; it is ours and loads nothing from outside
+    @SuppressLint("SetJavaScriptEnabled")
     private fun createWebView(): WebView =
         WebView(deckPicker).apply {
-            setBackgroundColor(0) // transparent: the deck list's own background shows through
+            setBackgroundColor(0)
             overScrollMode = android.view.View.OVER_SCROLL_NEVER
             isVerticalScrollBarEnabled = false
             isHorizontalScrollBarEnabled = false
-            isNestedScrollingEnabled = true // vertical drags go on to the deck list
+            isNestedScrollingEnabled = true
             with(settings) {
                 javaScriptEnabled = true
                 blockNetworkLoads = true
-                allowFileAccess = false // the assets stay reachable (file:///android_asset)
+                allowFileAccess = false
                 allowContentAccess = false
             }
-            // a link in the page goes nowhere
             webViewClient =
                 object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(
@@ -206,13 +185,11 @@ class ForestFooter(
                 }
             addJavascriptInterface(
                 object {
-                    /** The page's height in CSS pixels, 0 while it has no forest. */
                     @JavascriptInterface
                     fun height(cssPx: Int) {
                         this@apply.post { setHeight(this@apply, cssPx) }
                     }
 
-                    /** "+ Mark a day", the link on the heatmap's key line, was tapped. */
                     @JavascriptInterface
                     fun mark() {
                         this@apply.post { edit(null) }
@@ -226,9 +203,7 @@ class ForestFooter(
         view: WebView,
         cssPx: Int,
     ) {
-        // never 0: a view with no height may not be drawn, and its page would never say its size
         val px = maxOf(1, (cssPx * view.resources.displayMetrics.density).toInt())
-        // a page being loaded again says 0 first: keep the last height, or the deck list jumps after every review
         if (px == heightPx || (cssPx == 0 && heightPx > 1)) return
         heightPx = px
         view.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px)

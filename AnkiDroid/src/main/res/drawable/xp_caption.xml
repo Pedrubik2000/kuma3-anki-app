@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- kuma3 XP theme: a title bar caption button (blue rounded square, light top left, white edge) behind toolbar
-     actions; a fixed 32dp square, so wider actions (sync with its badge) get the same size as the others -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:width="32dp" android:height="32dp" android:gravity="center">
         <selector>

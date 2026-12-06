@@ -81,10 +81,6 @@ class MediaCheckViewModel :
             }
         }
 
-    /**
-     * kuma3: emptied file by file, so the dialog shows "done/total" (thousands of files took minutes with only
-     * "Processing..."); the backend's emptyTrash then removes anything left.
-     */
     fun deleteTrash(): Deferred<Unit> =
         viewModelScope.async {
             progressManager.withProgress(message = MediaCheckProgress.DELETING_MEDIA) {
@@ -105,7 +101,6 @@ class MediaCheckViewModel :
             progressManager.withProgress { withCol { media.restoreTrash() } }
         }
 
-    // kuma3: deleted in batches, so the dialog shows "done/total" (a few thousand files took minutes with no sign of progress)
     fun deleteUnusedMedia(): Deferred<Unit> =
         viewModelScope.async {
             progressManager.withProgress(message = MediaCheckProgress.DELETING_MEDIA) {
@@ -123,16 +118,10 @@ class MediaCheckViewModel :
     companion object {
         private const val DELETE_BATCH = 100
 
-        /** A report line: the backend drops the bidi isolation marks around values */
         private fun line(s: String) = withoutUnicodeIsolation(s)
 
         private val AUDIO_TAG = Regex("""\[audio:\s*([^\]]+?)\s*]""")
 
-        /**
-         * kuma3: files played by `[audio:file]` tags (kuma3's own audio, see card_template / the German cards) are in
-         * use, but Anki's media check only knows `[sound:]` and HTML: without this, "Delete unused" removed them
-         * (2026-10-14: 64 card audio files, also from AnkiWeb).
-         */
         private fun Collection.keepAudioTags(result: CheckMediaResponse): CheckMediaResponse {
             val used =
                 db
@@ -140,7 +129,6 @@ class MediaCheckViewModel :
                     .flatMapTo(HashSet()) { flds -> AUDIO_TAG.findAll(flds).map { it.groupValues[1] } }
             if (used.isEmpty() || result.unusedList.none { it in used }) return result
             val unused = result.unusedList.filter { it !in used }
-            // the report's lines as the backend writes them, in the app's language
             val keptLines = result.unusedList.filter { it in used }.mapTo(HashSet()) { line(TR.mediaCheckUnusedFile(it)) }
             val countLine = line(TR.mediaCheckUnusedCount(result.unusedList.size))
             val report =

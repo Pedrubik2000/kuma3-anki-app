@@ -12,7 +12,6 @@ import com.ichi2.anki.R
 import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.withProgress
 
-/** Deck list menu > Leaderboard (and a tap on the board below the decks): sign in, or show the board. */
 fun showLeaderboard(deckPicker: DeckPicker) = deckPicker.openLeaderboard()
 
 private fun DeckPicker.openLeaderboard() {
@@ -90,7 +89,6 @@ private fun DeckPicker.showBoard(board: Leaderboard.Board) {
         .setView(
             FrameLayout(this).apply {
                 setPadding(padding, padding, padding, 0)
-                // dialogs are about four fifths of the screen wide; the list scrolls inside
                 addView(boardList(context, board, maxWidth = metrics.widthPixels * 3 / 4, maxHeight = metrics.heightPixels * 3 / 5))
             },
         ).setPositiveButton(R.string.kuma3_lb_refresh) { _, _ -> refreshLeaderboard() }
@@ -99,7 +97,6 @@ private fun DeckPicker.showBoard(board: Leaderboard.Board) {
         .show()
 }
 
-/** The account and the add-on's options (Leaderboard > Config on the desktop). */
 private fun DeckPicker.showLeaderboardOptions() {
     fun onOff(value: Boolean) = getString(if (value) R.string.kuma3_xp_on else R.string.kuma3_xp_off)
     val items =
@@ -124,7 +121,6 @@ private fun DeckPicker.showLeaderboardOptions() {
                 else -> Leaderboard.signOut()
             }
             LeaderboardFooter.refresh()
-            // after a switch, show the options again with its new value
             if (which in 2..4) showLeaderboardOptions()
         }.show()
 }

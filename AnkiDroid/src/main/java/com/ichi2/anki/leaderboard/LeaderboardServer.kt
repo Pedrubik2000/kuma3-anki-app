@@ -17,14 +17,11 @@ import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 import java.util.zip.InflaterInputStream
 
-/** HTTP to the add-on's server. Blocking: call from Dispatchers.IO. */
 internal object LeaderboardServer {
     private const val API = "https://shigeyuki.pythonanywhere.com/api/v2/"
 
-    /** The add-on version this client behaves like. */
     const val ADDON_VERSION = "v5.0 (Fixed by Shige)"
 
-    /** Posts a form; the reply's text, or an IOException with the server's message. */
     fun post(
         endpoint: String,
         form: Map<String, String>,
@@ -34,7 +31,6 @@ internal object LeaderboardServer {
         return text
     }
 
-    /** The current league season; null if the server does not say. */
     fun fetchSeason(): Season? =
         try {
             val reply = JSONArray(request("season/", null).second)
@@ -75,10 +71,6 @@ internal object LeaderboardServer {
         }
     }
 
-    /**
-     * The server compresses the board (seen: a zlib stream, which the desktop's `requests` unpacks
-     * by itself and OkHttp does not: it only undoes the gzip it asked for). Unpack by what the bytes are, not by the headers.
-     */
     private fun decode(bytes: ByteArray): String {
         fun byte(index: Int) = bytes[index].toInt() and 0xff
         val unpacked =
@@ -86,7 +78,6 @@ internal object LeaderboardServer {
                 when {
                     bytes.size > 2 && byte(0) == 0x1f && byte(1) == 0x8b ->
                         GZIPInputStream(bytes.inputStream()).use { it.readCapped() }
-                    // zlib header: deflate method, and the two bytes are a multiple of 31
                     bytes.size > 2 && (byte(0) and 0x0f) == 8 && (byte(0) * 256 + byte(1)) % 31 == 0 ->
                         InflaterInputStream(bytes.inputStream()).use { it.readCapped() }
                     else -> bytes
@@ -97,7 +88,6 @@ internal object LeaderboardServer {
         return unpacked.toString(Charsets.UTF_8)
     }
 
-    /** The whole board is ~4 MB; anything far bigger is refused instead of filling the memory. */
     private const val MAX_REPLY = 32 shl 20
 
     private fun InputStream.readCapped(): ByteArray {
@@ -107,15 +97,12 @@ internal object LeaderboardServer {
             val read = read(buffer)
             if (read < 0) return out.toByteArray()
             out.write(buffer, 0, read)
-            // IllegalStateException, not IOException: decode must not take it for "not compressed"
             if (out.size() > MAX_REPLY) error("leaderboard reply over $MAX_REPLY bytes")
         }
     }
 }
 
-/** A number as the add-on sends it: one decimal, a dot. */
 internal fun decimal(value: Double) = String.format(Locale.US, "%.1f", value)
 
-/** Python's `str(datetime.now())`. */
 internal fun timestamp(time: LocalDateTime) =
     time.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) + String.format(Locale.US, ".%06d", time.nano / 1000)

@@ -124,7 +124,7 @@ private object AcraCrashReporter : CrashReporter {
                     HttpSenderConfigurationBuilder()
                         .withHttpMethod(HttpSender.Method.PUT)
                         .withUri(BuildConfig.ACRA_URL)
-                        .withEnabled(false) // kuma3: never send to AnkiDroid's server
+                        .withEnabled(false)
                         .build(),
                     ToastConfigurationBuilder()
                         .withText(toastText)
@@ -163,8 +163,6 @@ private object AcraCrashReporter : CrashReporter {
         toastText = ToastType.AUTO_TOAST.getToastMessage(application)
 
         // Setup logging and crash reporting
-        // kuma3: never send crash reports, as in debug builds: ACRA_URL is AnkiDroid's server (ankidroid.org), and
-        // kuma3's crashes are not theirs to fix
         setDebugACRAConfig(application.sharedPrefs())
         if (ACRA.isACRASenderServiceProcess() && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
             try {
@@ -211,8 +209,6 @@ private object AcraCrashReporter : CrashReporter {
         // Disable crash reporting
         setReportingMode(FEEDBACK_REPORT_NEVER)
         prefs.edit { putString(FEEDBACK_REPORT_KEY, FEEDBACK_REPORT_NEVER) }
-        // kuma3: ACRA reads its switch from the "acra" prefs (withSharedPreferencesName below), not from the
-        // default prefs setReportingMode writes, so it stayed on and showed its "Report" dialog. Disable it there.
         application.getSharedPreferences("acra", Context.MODE_PRIVATE).edit { putBoolean(ACRA.PREF_DISABLE_ACRA, true) }
         dialogEnabled = false
         // Use a wider logcat filter in case crash reporting manually re-enabled

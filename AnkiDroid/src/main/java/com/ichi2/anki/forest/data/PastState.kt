@@ -13,29 +13,16 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 
-/**
- * What decides whether a kept [PastState] is still the same question: the file's format and the add-on's version,
- * the collection's creation time, and what is left out or started after. Days are absolute day numbers (the day
- * cutoff's `floorDiv(86400)` less the days ago), so they stay right as the days go by.
- */
 data class PastKey(
     val format: Int,
     val addon: String,
     val crt: Long,
-    /** the schema-modified time: a full sync download keeps the path and `crt` but changes it */
     val scm: Long,
     val sinceMs: Long,
     val excluded: Set<Long>,
     val skip: Set<Long>,
 )
 
-/**
- * What the free-days runs are worked out from, as absolute days: each card's answers set when it falls due and the
- * card is due until its next answer (study_log.load_free_days). The ranges of the answers that have a next one are
- * final and counted in [ranges] (key: [PastStore.pack] of their older and newer day); the last answer of each card
- * still waits for its next, in [last] (cid -> the day it set the card due on). [studied] are the days with a
- * review and [oldest] the day of the first answer (null: no answers).
- */
 class FreeBase(
     val oldest: Int?,
     val studied: HashSet<Int>,
@@ -43,10 +30,6 @@ class FreeBase(
     val last: HashMap<Long, Int>,
 )
 
-/**
- * The free-days runs worked out at [cutoff] for the cards in learning or review ([cards] of them, their ids adding up to
- * [idSum]): as days ago then, so only good that day. Kept in memory only; it is cheap to put together again.
- */
 class FreeState(
     val cutoff: Long,
     val cards: Long,
@@ -54,43 +37,29 @@ class FreeState(
     val runs: List<IntArray>,
 )
 
-/**
- * Everything computed from the days before the day of [cutoff] (the review log before `(cutoff - 86400) * 1000`):
- * read once, kept in memory and in a file, and extended a day at a time (see [StudyReader]). Valid while the
- * review log before that moment is untouched: [newest] and [count] are its last id and size when this was made.
- */
 class PastState(
     val key: PastKey,
     val cutoff: Long,
     val newest: Long,
     val count: Long,
-    /** cid -> (first, last) review id */
     val firstLast: HashMap<Long, Pair<Long, Long>>,
-    /** absolute day -> (reviews, ms), from the key's start date */
     val counts: HashMap<Int, LongArray>,
-    /** the same from the very first review, only kept when the key has a start date */
     val record: HashMap<Int, LongArray>?,
-    /** absolute day -> median seconds an answer took */
     val answers: HashMap<Int, Double>,
-    /** the cards of the log that are gone (what the `deleted` days were worked out for) */
     var gone: Set<Long>,
-    /** absolute day -> (cards since deleted, cards reviewed) */
     var deleted: HashMap<Int, IntArray>,
     val freeBase: FreeBase,
     var free: FreeState? = null,
 )
 
-/** The file a [PastState] is kept in: a stream of numbers, written whole to a temporary file and moved into place. */
 object PastStore {
     const val FORMAT = 3
 
-    /** No day in a file is further from the file's own day than this (273 years): a value outside it is a damaged file. */
     const val MAX_DAYS = 100_000
     const val ADDON = "1.7.0"
-    private const val MAGIC = 0x4B464F52 // "KFOR"
+    private const val MAGIC = 0x4B464F52
     private const val DAY_SECS = 86400L
 
-    /** The file of a collection (by its path) in [dir]. */
     fun fileFor(
         dir: File,
         path: String,
@@ -161,7 +130,6 @@ object PastStore {
                 }
             }
             Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
-            // the files of other collection paths (an old profile, a moved collection) and of an interrupted write are no use
             file.parentFile?.listFiles()?.forEach { other ->
                 if (other != file && other.name.startsWith("forest-") && (other.name.endsWith(".bin") || other.name.endsWith(".tmp"))) {
                     other.delete()
@@ -173,14 +141,12 @@ object PastStore {
         }
     }
 
-    /** The state in [file], or null where there is none or it cannot be read (logged, never thrown): every value is checked. */
     @Suppress("LongMethod")
     fun read(file: File): PastState? {
         if (!file.isFile) return null
         return try {
             val size = file.length()
             DataInputStream(BufferedInputStream(file.inputStream(), 1 shl 16)).use { i ->
-                // a count that cannot fit the file is a foreign or broken file: refuse it before allocating anything
                 fun count(each: Int): Int = i.readInt().also { require(it >= 0 && it.toLong() * each <= size) { "count $it" } }
                 require(i.readInt() == MAGIC) { "not a forest file" }
                 val format = i.readInt()
@@ -195,7 +161,6 @@ object PastStore {
                 require(cutoff > 0) { "cutoff $cutoff" }
                 val base = cutoff.floorDiv(DAY_SECS)
 
-                // a day (absolute) of the file: within MAX_DAYS before its own day, and not after the day before it (or `ahead` more)
                 fun day(
                     v: Int,
                     ahead: Int = -1,
@@ -270,7 +235,6 @@ object PastStore {
         }
     }
 
-    /** A range of the free-days (its older and newer absolute days) as the one key it is counted under. */
     fun pack(
         older: Int,
         newer: Int,

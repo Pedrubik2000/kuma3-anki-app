@@ -938,7 +938,6 @@ class CardBrowserFragment :
 
     override fun onStart() {
         super.onStart()
-        // Search update flows can be missed while the note editor is open.
         cardsAdapter.refreshRows()
     }
 

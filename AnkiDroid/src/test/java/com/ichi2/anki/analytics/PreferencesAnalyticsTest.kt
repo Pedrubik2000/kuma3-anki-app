@@ -34,7 +34,6 @@ class PreferencesAnalyticsTest : RobolectricTest() {
     /** Keys of preferences that shouldn't be reported */
     private val excludedPrefs: Set<String> =
         setOf(
-            // kuma3's own settings: never reported
             R.string.kuma3_screen_key,
             R.string.kuma3_heatmap_key,
             R.string.kuma3_forest_key,
@@ -45,7 +44,6 @@ class PreferencesAnalyticsTest : RobolectricTest() {
             R.string.kuma3_forest_keep_trees_key,
             R.string.kuma3_forest_sky_clock_key,
             R.string.kuma3_forest_nature_key,
-            // Customize Nature: its link, its screen and its rows (they hold one string, kuma3_forest_nature_custom, never reported)
             R.string.kuma3_forest_nature_custom_link_key,
             R.string.kuma3_nature_screen_key,
             R.string.kuma3_nature_note_key,

@@ -34,14 +34,6 @@ import java.security.MessageDigest
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-/**
- * In-app updates from the GitHub releases of kuma3-anki-app (Settings > kuma3 > Updates).
- *
- * A release is newer when GitHub says its tag is ahead of the commit this APK was built from
- * ([BuildConfig.GIT_COMMIT_HASH]): a kuma3-dev build newer than the latest release is not offered
- * an older one. The APK is downloaded to the cache and handed to Android's installer, which only
- * accepts it over this app when it carries the same release key.
- */
 object Kuma3Update {
     private const val REPO = "Pedrubik2000/kuma3-anki-app"
     private const val APK = "kuma3-anki-arm64.apk"
@@ -55,24 +47,18 @@ object Kuma3Update {
     class Release(
         val name: String,
         val tag: String,
-        /** The whole release body: [notesFor] picks this release's own notes from it. */
         val notes: String,
         val apkUrl: String,
-        /** The release's SHA256SUMS.txt, if it has one. */
         val sumsUrl: String?,
     )
 
-    /** Debug builds have another app id and key: a release can't install over them. */
     val available: Boolean get() = !BuildConfig.DEBUG
 
-    /** The commit this APK was built from. */
     private val builtFrom = BuildConfig.GIT_COMMIT_HASH
 
-    /** An update is being downloaded: its file must stay */
     @Volatile
     private var downloading = false
 
-    /** The automatic daily check (Settings > kuma3 > Updates). */
     val autoCheck by Prefs.booleanPref(R.string.kuma3_update_check_key, true)
 
     private val client by lazy {
@@ -97,11 +83,9 @@ object Kuma3Update {
                 JSONObject(it.body.string())
             }
 
-    /** The latest release if it is newer than this build, else null. Blocking: call from Dispatchers.IO. */
     fun newerRelease(): Release? {
         val latest = getJson("https://api.github.com/repos/$REPO/releases/latest")
         val tag = latest.getString("tag_name")
-        // "ahead": the tag has commits this build hasn't
         val status = getJson("https://api.github.com/repos/$REPO/compare/$builtFrom...$tag").getString("status")
         if (status != "ahead") return null
         val assets = latest.getJSONArray("assets")
@@ -116,12 +100,7 @@ object Kuma3Update {
         )
     }
 
-    /**
-     * From the deck list (it refreshes after every sync too): once a day after a successful check, quietly unless
-     * there is an update; offline or refused (GitHub allows 60 calls an hour per address), tried again an hour later.
-     */
     fun checkDaily(activity: Activity) {
-        // a downloaded update is no longer needed once the deck list is back
         if (!downloading) File(activity.cacheDir, DOWNLOADS).deleteRecursively()
         if (!available || !autoCheck) return
         val prefs = activity.getSharedPreferences("kuma3_update", Context.MODE_PRIVATE)
@@ -131,7 +110,6 @@ object Kuma3Update {
         check(activity, quiet = true) { prefs.edit { putLong(LAST_CHECK, now) } }
     }
 
-    /** Checks now and offers the update; [quiet] says nothing when there is none or on errors. */
     fun check(
         activity: Activity,
         quiet: Boolean = false,
@@ -168,10 +146,7 @@ object Kuma3Update {
         activity: Activity,
         release: Release,
     ) {
-        // Android asks once per app: "Allow from this source"
-        // Android 8+: an "Install unknown apps" permission per app (before it, the installer asks itself)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
-            // offered again when the deck list is next shown, not only tomorrow
             activity.getSharedPreferences("kuma3_update", Context.MODE_PRIVATE).edit {
                 remove(LAST_CHECK)
                 remove(LAST_TRY)
@@ -218,7 +193,6 @@ object Kuma3Update {
                     release.sumsUrl?.let { verify(file, it) }
                 }
             } catch (e: CancellationException) {
-                // the activity is gone (left, recreated): nothing to show
                 file.delete()
                 throw e
             } catch (e: Exception) {
@@ -234,7 +208,6 @@ object Kuma3Update {
             dialog.dismiss()
             val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.apkgfileprovider", file)
 
-            // INSTALL_PACKAGE, not VIEW: only package installers take it (VIEW also offers file apps like Termux)
             @Suppress("DEPRECATION")
             val install = Intent.ACTION_INSTALL_PACKAGE
             activity.startActivity(
@@ -247,10 +220,6 @@ object Kuma3Update {
 
     private class DamagedDownload : IOException("SHA-256 differs")
 
-    /**
-     * This release's own notes from a release body, as plain text: English, or the Spanish after the
-     * workflow's `---` line; the template (Which file? / ¿Qué archivo?) that follows each is left out.
-     */
     internal fun notesFor(
         body: String,
         spanish: Boolean,
@@ -266,11 +235,9 @@ object Kuma3Update {
                 .replace("`", "")
                 .trim()
         val english = clean(text.substringBefore(separator))
-        // a release without Spanish notes: the English ones
         return if (spanish && separator in text) clean(text.substringAfter(separator)).ifEmpty { english } else english
     }
 
-    /** At most [NOTES_MAX] characters, cut after a sentence or a line, with "…" when cut. */
     private fun shortened(notes: String): String {
         if (notes.length <= NOTES_MAX) return notes
         val head = notes.take(NOTES_MAX)
@@ -278,7 +245,6 @@ object Kuma3Update {
         return (if (end > NOTES_MAX / 2) head.take(end + 1) else head).trimEnd() + " …"
     }
 
-    /** The SHA-256 that a SHA256SUMS.txt (`<hash>  <name>` lines) lists for [APK]. */
     internal fun expectedSha256(sums: String): String? =
         sums
             .lineSequence()
@@ -286,7 +252,6 @@ object Kuma3Update {
             .firstOrNull { it.size == 2 && it[1] == APK && it[0].length == 64 }
             ?.get(0)
 
-    /** Throws unless [file] has the SHA-256 that the release's SHA256SUMS.txt lists for [APK]. */
     private fun verify(
         file: File,
         sumsUrl: String,

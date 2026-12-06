@@ -7,7 +7,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
-/** The marked days as marks.important_days cleans them (the expected value is the add-on's own Python's). */
 class MarksTest {
     @Test
     fun marksAreCleanedAsTheAddonDoes() {
@@ -36,8 +35,6 @@ class MarksTest {
         assertEquals(emptyList<Any>(), Marks.parse(null))
     }
 
-    // The expected strings are what the add-on's own marks.py stores (C:\dojo\work\tmp\teresa_forest\coder4_marks_ref.py):
-    // compact JSON, keys day, icon, name, the new mark last.
     private val base = """[{"day":"2026-07-04","icon":"star","name":"Final"},{"day":"2026-09-01","icon":"trip","name":""}]"""
 
     @Test
@@ -90,7 +87,6 @@ class MarksTest {
     @Test
     fun removingADay() {
         assertEquals("""[{"day":"2026-09-01","icon":"trip","name":""}]""", Marks.without(base, "2026-07-04"))
-        // a day that is not there: nothing goes, the rest is still cleaned (a bare date becomes a pin, junk is dropped)
         assertEquals(base, Marks.without(base, "2030-01-01"))
         val junk = """["2026-09-01", 7, {"day":"nope"}]"""
         assertEquals("""[{"day":"2026-09-01","icon":"pin","name":""}]""", Marks.without(junk, "2030-01-01"))

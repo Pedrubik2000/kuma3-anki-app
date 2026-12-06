@@ -1,11 +1,5 @@
-/* kuma3: fixes for the fork's Deck Options page in the non-XP themes (the XP theme has assets/xp/pages.css).
-   Re-check at every fork merge: the selectors are the fork's class names. */
-/* Every rule starts with :root: the page loads its own style sheets after this one, so equal selectors would lose. */
-/* side margin: the cards sat 4 px from the screen edge */
 :root .deck-options-page .container-columns { padding-left: 12px !important; padding-right: 12px !important; }
-/* the revert arrow hung in the gutter right of the switches: put it in the free space left of the switch */
 :root .config-input:has(.form-switch) > .revert { right: auto; left: 0; }
-/* lighter tables (RWKV review cards now, FSRS intervals): horizontal hairlines only */
 :root .deck-options-page .rwkv-forecast th, :root .deck-options-page .rwkv-forecast td,
 :root .deck-options-page .interval-preview-table th, :root .deck-options-page .interval-preview-table td {
     border: 0; border-bottom: 1px solid rgba(128, 128, 128, 0.25); background: none;
@@ -16,22 +10,17 @@
 :root .deck-options-page .rwkv-forecast tbody tr:last-child > *,
 :root .deck-options-page .interval-preview-table tbody tr:last-child > * { border-bottom: 0; }
 :root .deck-options-page .rwkv-forecast .dot { width: 5px; height: 5px; margin-left: -2.5px; opacity: 0.8; }
-/* inline dropdowns looked like dotted links: a light box with the chevron, so they read as dropdowns */
 :root .deck-options-page .select-container.inline-value {
     color: var(--fg); text-decoration: none; padding: 0.05em 0.15em 0.05em 0.45em; align-items: center;
     border: 1px solid rgba(128, 128, 128, 0.4); border-radius: 0.35em; background: var(--canvas-elevated, transparent);
 }
 :root .deck-options-page .select-container.inline-value .chevron { display: flex; align-items: center; width: 1.1em; opacity: 0.7; }
-/* typed values (numbers, steps) were blue text on a dotted line: the same box as the dropdowns, so an empty
-   one ("Learning steps") is visible too */
 :root .deck-options-page.study input.study-value {
     box-sizing: content-box; padding: 0.05em 0.35em; text-align: center; color: var(--fg);
     border: 1px solid rgba(128, 128, 128, 0.4); border-radius: 0.35em; background: var(--canvas-elevated, transparent);
 }
-/* dark themes: the FSRS table's Again and Good rows used the light theme's dark red / dark green */
 :root:is([data-bs-theme="dark"], .night-mode) .deck-options-page .interval-preview-table tr.interval-again > * { color: #ff8a80; }
 :root:is([data-bs-theme="dark"], .night-mode) .deck-options-page .interval-preview-table tr.interval-good > * { color: #5fd08a; }
-/* one kind of on/off control: the plain check boxes become small switches */
 :root .deck-options-page input[type="checkbox"]:not(.form-check-input) {
     appearance: none; width: 2em; height: 1.1em; border-radius: 1em; vertical-align: -0.15em;
     background: rgba(128, 128, 128, 0.35) radial-gradient(circle at 0.55em 50%, #fff 0.38em, transparent 0.42em);
@@ -41,5 +30,4 @@
     background: #0d6efd radial-gradient(circle at 1.45em 50%, #fff 0.38em, transparent 0.42em);
 }
 :root .deck-options-page input[type="checkbox"]:not(.form-check-input):disabled { opacity: 0.5; }
-/* one kind of button on the page: filled */
 :root .deck-options-page .row-columns .btn-outline-primary { background: #0d6efd; color: #fff; border-color: #0d6efd; }

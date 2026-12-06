@@ -23,17 +23,11 @@ import com.ichi2.anki.kuma3.FrameAdapter
 import com.ichi2.anki.widgets.DeckAdapter
 import com.ichi2.anki.xp.XpChrome.px
 
-/**
- * kuma3: in every theme the decks with nothing due fold into one row and the studied-today line with the RWKV
- * forecast sits in the list. Anki XP adds the Player box and draws the deck list as XP group boxes: Player (level, XP, streak, quests), Decks (only the decks with
- * cards due; the finished ones fold into one row), Activity (heatmap) and RWKV recall. Stock list with XP off.
- */
 object XpHome {
     private var player: Player? = null
     private var done: Done? = null
     private var today: Today? = null
 
-    /** the deck search is open: show every deck */
     var searching = false
         set(v) {
             if (field == v) return
@@ -41,20 +35,13 @@ object XpHome {
             done?.resubmit()
         }
 
-    /** the deck picker's adapter: [footers] are (label, adapter) in order after the deck list */
     fun adapter(
         picker: DeckPicker,
         decks: DeckAdapter,
         footers: List<Pair<String, RecyclerView.Adapter<*>>>,
     ): RecyclerView.Adapter<*> {
         val d = Done(decks).also { done = it }
-        // the "Studied … today" line and the RWKV forecast in the list, not a bar at the bottom under the + button
-        // (the bottom line itself is gone in include_deck_picker.xml)
         val t = Today().also { today = it }
-        // rows jump to their new place: an animated change (a deck folding away, the summary updating) slid rows
-        // under the group-box labels and cross-faded two summaries over each other for half a second.
-        // Zero durations, not no animator: a selection change still gets a fresh row, so a pressed row's ripple
-        // isn't restarted by its new background (DeckAdapter's getChangePayload)
         picker.deckPickerBinding.decks.itemAnimator =
             DefaultItemAnimator().apply {
                 addDuration = 0
@@ -62,7 +49,6 @@ object XpHome {
                 moveDuration = 0
                 changeDuration = 0
             }
-        // footers come as Activity, RWKV recall, then the rest: what to act on first, the year of history last
         val rest = listOf(picker.getString(R.string.kuma3_xp_today) to t, footers[1], footers[0]) + footers.drop(2)
         if (!XpChrome.isOn()) {
             player = null
@@ -82,7 +68,6 @@ object XpHome {
         return concat
     }
 
-    /** DeckPicker.onDeckListChanged */
     fun submit(
         decks: DeckAdapter,
         data: List<DisplayDeckNode>,
@@ -95,16 +80,14 @@ object XpHome {
         d.resubmit()
     }
 
-    /** RwkvForecast.show: the summary line, with its colours and links */
     fun summary(text: CharSequence) {
         today?.let {
             it.text = text
-            @Suppress("NotifyDataSetChanged") // zero or one row
+            @Suppress("NotifyDataSetChanged")
             it.notifyDataSetChanged()
         }
     }
 
-    /** DeckPicker.onResume, after the game's new day */
     fun resume() {
         player?.notifyItemChanged(0)
     }
@@ -116,7 +99,6 @@ object XpHome {
         sp: Float,
     ) = TextView(context).apply {
         textSize = sp
-        // the theme's own text colour and font outside Anki XP (night themes too)
         if (XpChrome.isOn()) {
             setTextColor(Color.BLACK)
             typeface = ResourcesCompat.getFont(context, R.font.xp_tahoma)
@@ -133,7 +115,6 @@ object XpHome {
         setOnClickListener { open() }
     }
 
-    /** Lv 4 [=====     ] 45/500 XP, then streak, goal, and the Quests and Trophies links */
     private class Player(
         val picker: DeckPicker,
     ) : FrameAdapter() {
@@ -202,7 +183,6 @@ object XpHome {
         }
     }
 
-    /** an XP progress bar: blue fill in a white trough */
     private class Bar(
         context: Context,
         val f: Float,
@@ -221,7 +201,6 @@ object XpHome {
         }
     }
 
-    /** "▸ 5 decks done for today": shows or folds the decks with nothing due */
     private class Done(
         val decks: DeckAdapter,
     ) : FrameAdapter() {
@@ -233,11 +212,10 @@ object XpHome {
         fun resubmit() {
             val waiting = last.filter { due(it) > 0 }
             val was = hidden
-            // nothing due anywhere: the whole list, not one fold row
             hidden = if (searching || waiting.isEmpty()) 0 else last.size - waiting.size
             decks.submit(if (open || hidden == 0) last else waiting, hasSubDecks)
             if ((was > 0) != (hidden > 0)) {
-                @Suppress("NotifyDataSetChanged") // zero or one row
+                @Suppress("NotifyDataSetChanged")
                 notifyDataSetChanged()
             } else if (hidden > 0) {
                 notifyItemChanged(0)
@@ -260,7 +238,7 @@ object XpHome {
                             hidden,
                             hidden,
                         )
-                    if (XpChrome.isOn()) setTextColor(Color.rgb(0x59, 0x59, 0x59)) else alpha = 0.7f // 7:1 on white
+                    if (XpChrome.isOn()) setTextColor(Color.rgb(0x59, 0x59, 0x59)) else alpha = 0.7f
                     setPadding(px(c, 16f), px(c, 10f), px(c, 16f), px(c, 10f))
                     setOnClickListener {
                         open = !open
@@ -271,7 +249,6 @@ object XpHome {
         }
     }
 
-    /** the "Studied … today" line and the RWKV forecast */
     private class Today : FrameAdapter() {
         var text: CharSequence = ""
 
@@ -295,7 +272,6 @@ object XpHome {
         }
     }
 
-    /** XP group boxes: a thin rounded frame around each section with its label set into the top edge */
     private class Boxes(
         context: Context,
         val concat: ConcatAdapter,

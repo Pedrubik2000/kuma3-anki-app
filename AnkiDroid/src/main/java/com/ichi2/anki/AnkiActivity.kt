@@ -311,7 +311,7 @@ open class AnkiActivity(
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
-        XpChrome.install(this) // kuma3: Anki XP title bars, taskbar, CRT (only with the Anki XP day theme)
+        XpChrome.install(this)
     }
 
     override fun setContentView(view: View?) {

@@ -1,8 +1,4 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* kuma3 XP theme on the card: the "maximized" reviewer (Luna title bar and game strip are native views above),
-   so the card is a plain white page edge to edge. Scoped to body.kuma3-xp (set by CardAppearance only for the
-   Anki XP day theme); the note type's own styling inside the card is kept. The CRT scanlines come from
-   XpChrome, over the whole screen. */
 html:has(body.kuma3-xp), body.kuma3-xp.card, body.kuma3-xp {
     background: #ffffff !important;
     min-height: 100vh;

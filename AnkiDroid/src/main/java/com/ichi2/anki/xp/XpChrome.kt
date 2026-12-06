@@ -43,13 +43,7 @@ import com.ichi2.anki.ui.windows.reviewer.AnswerButton
 import com.ichi2.themes.Themes
 import java.util.WeakHashMap
 
-/**
- * kuma3: the Anki XP chrome on top of the XP day theme (theme_xp.xml has the colours). Restyles views the theme
- * can't reach: toolbars become Luna title bars with caption-button actions, Material buttons become XP push buttons,
- * the deck list becomes a white Explorer list, every screen gets the skin's CRT scanlines. One call from AnkiActivity.onPostCreate.
- */
 object XpChrome {
-    /** toolbar icons: white, half white when disabled */
     private val WHITE_ICONS =
         ColorStateList(
             arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
@@ -73,11 +67,9 @@ object XpChrome {
         }
     }
 
-    /** DeckPicker.onResume: the Player box's level and streak */
     fun resume(activity: DeckPicker) {
         if (!isOn()) return
         XpGame.newDay()
-        // the Player box, with the other devices' parts (kuma3 Skins, the tablet): without them the level counts this phone only
         activity.launchCatchingTask {
             withCol { XpGame.readNotes(this) }
             XpHome.resume()
@@ -86,12 +78,7 @@ object XpChrome {
 
     private var watching = false
 
-    /**
-     * The XP looks and the CRT on every window the app opens, not only activities: popup menus, bottom sheets and dialogs are windows
-     * of their own. Swaps WindowManagerGlobal's list of root views for one that sees each new window (what Square's
-     * curtains library does). False when the platform refuses, then only activities get them.
-     */
-    @SuppressLint("PrivateApi") // on purpose: the one way to see every window; falls back to activities if refused
+    @SuppressLint("PrivateApi")
     private fun watchWindows(): Boolean {
         if (watching) return true
         watching =
@@ -115,17 +102,11 @@ object XpChrome {
         return watching
     }
 
-    /**
-     * XP looks (title bars, buttons, lists) and the CRT on a window's root view. An activity gets the whole CRT; a
-     * menu or dialog sits over one, so it gets only scanlines, only on its first solid background (not on its shadow
-     * or the dimmed screen), in step with the screen's lines underneath.
-     */
     private val dressedWindows = WeakHashMap<View, Unit>()
 
     private fun dressWindow(root: View) {
-        if (dressedWindows.put(root, Unit) != null) return // from install and again from the window hook
+        if (dressedWindows.put(root, Unit) != null) return
         val dressed = WeakHashMap<View, Unit>()
-        // a window opened under Anki XP keeps the look only while the theme is still Anki XP
         root.viewTreeObserver.addOnGlobalLayoutListener { if (isOn()) walk(root, dressed) }
         var on: View? = null
         val crt = Crt(root.context)
@@ -143,7 +124,6 @@ object XpChrome {
         }
     }
 
-    /** the first view with a background that isn't see-through */
     private fun solid(v: View): View? {
         val bg = v.background
         if (bg != null && !(bg is ColorDrawable && bg.alpha == 0)) return v
@@ -151,12 +131,10 @@ object XpChrome {
         return null
     }
 
-    /** the Retro CRT setting changed: redraw the open screen */
     fun crtChanged(context: android.content.Context) {
         (context as? android.app.Activity)?.window?.decorView?.invalidate()
     }
 
-    /** an XP push button (the heatmap's < T > Month) */
     fun pushButton(v: TextView) {
         if (!isOn()) return
         v.background = ContextCompat.getDrawable(v.context, R.drawable.xp_button_ripple)
@@ -178,19 +156,16 @@ object XpChrome {
     private fun dress(v: View) {
         val ctx = v.context
         val parent = v.parent
-        // Material's letter spacing spreads Tahoma out; XP has none
         if (v is TextView) v.letterSpacing = 0f
         when {
             v is Toolbar -> {
                 v.background = ContextCompat.getDrawable(ctx, R.drawable.xp_titlebar)
-                // white on Luna blue, also on toolbars outside the app bar theme (congrats, other pages)
                 v.setTitleTextColor(Color.WHITE)
                 v.setSubtitleTextColor(Color.WHITE)
                 v.overflowIcon?.setTint(Color.WHITE)
                 (v as? MaterialToolbar)?.setNavigationIconTint(Color.WHITE)
             }
             parent is Toolbar && v is ImageButton -> v.setColorFilter(Color.WHITE)
-            // a text action ("Custom study"): white bold text, no caption box
             parent is ActionMenuView && v is TextView && v.text.isNotEmpty() -> {
                 v.setTextColor(Color.WHITE)
                 v.typeface = ResourcesCompat.getFont(ctx, R.font.xp_tahoma_bold)
@@ -202,14 +177,12 @@ object XpChrome {
                 if (v is TextView) TextViewCompat.setCompoundDrawableTintList(v, WHITE_ICONS)
                 if (v is ImageView) v.setColorFilter(Color.WHITE)
             }
-            // a title view of its own (Statistics deck name and its ▾): white like the toolbar title
             v is TextView && parent is Toolbar -> {
                 v.setTextColor(Color.WHITE)
                 TextViewCompat.setCompoundDrawableTintList(v, WHITE_ICONS)
                 v.typeface = ResourcesCompat.getFont(ctx, R.font.xp_tahoma_bold)
                 v.setShadowLayer(1f, 1.5f, 1.5f, Color.rgb(0x0f, 0x10, 0x89))
             }
-            // the side menu as the Start menu's white list
             v is NavigationView -> {
                 v.setBackgroundColor(Color.WHITE)
                 val colors =
@@ -244,7 +217,6 @@ object XpChrome {
         dp: Float,
     ) = (dp * context.resources.displayMetrics.density + 0.5f).toInt()
 
-    /** The skin's CRT look: a dark line every 3dp and a darker [rim]. Drawn over the window, never blurs text. */
     private class Crt(
         context: android.content.Context,
     ) : Drawable() {
@@ -258,7 +230,6 @@ object XpChrome {
             }
         private val edge = Paint()
 
-        /** [w]×[h] at [top] px from the screen's top: the lines stay on the same screen rows in every window */
         fun place(
             w: Int,
             h: Int,

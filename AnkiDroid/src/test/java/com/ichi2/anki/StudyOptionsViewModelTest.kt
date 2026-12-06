@@ -300,7 +300,6 @@ class StudyOptionsViewModelTest : RobolectricTest() {
             }
         }
 
-    /** Hold the production queue as a sync would; restore Robolectric's lock after all work finishes. */
     private suspend fun withBlockedCollectionQueue(block: suspend CoroutineScope.(releaseQueue: () -> Unit) -> Unit) {
         val previousQueue = CollectionManager.setTestDispatcher(Dispatchers.IO.limitedParallelism(1), useReentrantLock = false)
         val queueHeld = CountDownLatch(1)

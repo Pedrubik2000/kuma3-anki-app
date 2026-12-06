@@ -25,12 +25,6 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 
-/*
- * The board, drawn like the add-on's: a table below the decks (LeaderboardFooter.kt, a few rows)
- * and a scrolling list in the board dialog (LeaderboardDialogs.kt, the whole group, which can have
- * over a thousand members: only the rows on screen are drawn).
- */
-
 internal fun boardTitle(
     context: Context,
     board: Leaderboard.Board,
@@ -44,13 +38,6 @@ internal fun boardTitle(
     return board.group.ifEmpty { context.getString(R.string.kuma3_leaderboard) } + updated
 }
 
-/**
- * [rows] of a board of [total] members as a table, with as many of the add-on's columns as fit in
- * [maxWidth] pixels: all of them; then without "Past 31 days" and the country's name (its flag
- * stays); then also without retention and with short headers; then (phones) tighter, with the
- * streak as days only; then without the time. If even that is too wide, it scrolls sideways.
- * Every row is drawn: keep [rows] short.
- */
 internal fun boardTable(
     context: Context,
     rows: List<Leaderboard.Row>,
@@ -58,8 +45,6 @@ internal fun boardTable(
     maxWidth: Int,
 ): View {
     val (table, _) = fittingTable(context, rows, total, maxWidth)
-    // a scroller takes every tap for itself (the board below the decks opens the dialog on a
-    // tap): only use one when the table really is too wide
     if (maxWidth <= 0 || table.measuredWidth <= maxWidth) return table
     return HorizontalScrollView(context).apply {
         isHorizontalScrollBarEnabled = false
@@ -67,11 +52,6 @@ internal fun boardTable(
     }
 }
 
-/**
- * The whole [board] as a list that draws only the rows on screen, at most [maxHeight] pixels
- * high, opened at the user's row. The columns are sized from a sample (the top rows, the user and
- * the longest names); a longer name elsewhere is shortened with "…".
- */
 internal fun boardList(
     context: Context,
     board: Leaderboard.Board,
@@ -140,7 +120,6 @@ internal fun boardList(
     }
 }
 
-/** The table of [rows] with the most columns that fit in [maxWidth] (measured), and its level. */
 private fun fittingTable(
     context: Context,
     rows: List<Leaderboard.Row>,
@@ -177,7 +156,6 @@ private fun tableWithColumns(
     return table
 }
 
-/** Gold, silver and bronze for the first three active members, the user's colour, then stripes. */
 private fun rowColor(row: Leaderboard.Row): Int {
     val medal = row.active && row.rank <= 3
     return when {
@@ -190,7 +168,6 @@ private fun rowColor(row: Leaderboard.Row): Int {
     }
 }
 
-/** The cells of one row ([row] null: the header) at a column [level] (see [boardTable]). */
 private fun cells(
     context: Context,
     row: Leaderboard.Row?,
@@ -254,14 +231,12 @@ private fun cells(
     val (band, letter) = grade(row.rank, total)
     val shield =
         row.league?.let { league ->
-            // the league name comes from the server: it must not be part of a format string
             val number = String.format(Locale.US, "%02d", SHIELD_NUMBER.getValue(band))
             picture(context, "league_shields/${league.lowercase(Locale.US)}_$number.png", 22)
         }
     val country = Leaderboard.countries[row.country]
     val secondsPerCard = if (row.reviews > 0) (row.minutes * 60).toLong() / row.reviews else 0
     val minutes = row.minutes.toInt()
-    // "Country" is the add-on's value for "not set"
     val countryName = country?.name ?: row.country.takeUnless { it == "Country" } ?: ""
     return listOfNotNull(
         text("$letter  ${row.rank}", icon = shield),
@@ -279,19 +254,16 @@ private fun cells(
     )
 }
 
-/** Row colours of the add-on's boards: gold, silver, bronze, then alternating. */
 private const val GOLD = 0xFFFFD700.toInt()
 private const val SILVER = 0xFFC0C0C0.toInt()
 private const val BRONZE = 0xFFCD8C62.toInt()
 private const val ZEBRA = 0x14808080
 private const val MINE = 0x332196F3
 
-/** League shield picture number for each grade band (the add-on's `ranks_file_number`). */
 private val SHIELD_NUMBER = mapOf(10 to 12, 20 to 11, 30 to 10, 40 to 9, 50 to 8, 60 to 7, 70 to 6, 80 to 5, 90 to 2, 100 to 1)
 
 private val pictures = HashMap<String, Bitmap?>()
 
-/** A picture from assets/leaderboard (flags, league shields), sized for a text line. */
 private fun picture(
     context: Context,
     path: String,
@@ -310,11 +282,9 @@ private fun picture(
     return BitmapDrawable(context.resources, bitmap).apply { setBounds(0, 0, width, height) }
 }
 
-/** The streak as days only, for narrow screens: "🌳 40d". */
 private fun shortStreak(days: Int): String =
     if (days <= 0) "0" else (if (days >= 31) "🌳 " else "🌱 ") + String.format(Locale.US, "%,dd", days)
 
-/** "1y 8m 9d (617d)", as the add-on writes streaks. */
 private fun streakText(days: Int): String {
     if (days <= 0) return "0"
     val years = days / 365
@@ -339,10 +309,6 @@ private fun streakText(days: Int): String {
     return "$tree$parts(${total}d)$party"
 }
 
-/**
- * The add-on's grade for a position on a board (its `compute_user_rank`): the band
- * (10, 20, ... 100) and its letter.
- */
 internal fun grade(
     position: Int,
     total: Int,

@@ -22,12 +22,6 @@ import org.junit.runner.RunWith
 import java.time.Clock
 import java.time.LocalDateTime
 
-/**
- * ForestPayload.json(col, ...) on the real Rust backend's collection (Robolectric), with a synthetic history put in
- * by SQL (src/test/resources/forest/synthetic.json: cards, notes, review log, the add-on's own deck and note type)
- * against what the add-on's Python makes of the same rows (ref/make_synth.py): the Cursor adapter, the real schema,
- * `col.sched`, and the phone note's deck and cards left out of the study.
- */
 @RunWith(AndroidJUnit4::class)
 class ForestPayloadSyntheticTest : RobolectricTest() {
     @After
@@ -55,7 +49,6 @@ class ForestPayloadSyntheticTest : RobolectricTest() {
         }
         for (c in synthetic["cards"]!!.jsonArray.map { it.jsonArray }) {
             val v = c.map { it.jsonPrimitive.content }
-            // [cid, nid, did, odid, type, queue, ivl, data, due, odue]
             db.execute(
                 "insert into cards (id, nid, did, ord, mod, usn, type, queue, due, ivl, factor, reps, lapses, left, odue, odid, " +
                     "flags, data) " +
@@ -74,7 +67,6 @@ class ForestPayloadSyntheticTest : RobolectricTest() {
         }
         for (r in synthetic["revlog"]!!.jsonArray.map { it.jsonArray }) {
             val v = r.map { it.jsonPrimitive.content.toLong() }
-            // [id, cid, ease, type, ivl, lastIvl, time, factor]
             db.execute(
                 "insert into revlog (id, cid, usn, ease, ivl, lastIvl, factor, time, type) values (?, ?, 0, ?, ?, ?, ?, ?, ?)",
                 v[0],
@@ -114,10 +106,8 @@ class ForestPayloadSyntheticTest : RobolectricTest() {
         println("forest-synthetic: $diff")
         assertEquals(diff.toString(), 0, diff.different)
         assertTrue(diff.compared > 500)
-        // the second build reads only today: the same page
         val again = ForestPayload.json(col, ForestConfig(calendarWeekStart = "monday"), ForestTestSupport::locale, clock)
         assertEquals(0, ForestTestSupport.compare(ForestTestSupport.fixture("synthetic_ref"), Json.parseToJsonElement(again)).different)
-        // the phone note's deck and cards never count: 70 cards of the history, 66 of them are cards of the forest
         val stats = Json.parseToJsonElement(json).jsonObject["stats"]!!.jsonObject
         println("forest-synthetic: stats ${stats["trees"]} trees, ${stats["cards"]} cards, reviews ${stats["reviews"]}")
     }

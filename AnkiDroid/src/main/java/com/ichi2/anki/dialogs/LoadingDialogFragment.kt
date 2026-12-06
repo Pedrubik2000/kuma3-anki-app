@@ -28,7 +28,6 @@ class LoadingDialogFragment : DialogFragment() {
         val dialogView = layoutInflater.inflate(R.layout.fragment_loading, null)
         val canBeCancelled = arguments?.getBoolean(KEY_CANCELLABLE) ?: true
         isCancelable = canBeCancelled
-        // kuma3: an XP progress window with the Anki XP day theme
         if (XpChrome.isOn()) {
             val message = arguments?.getString(KEY_MESSAGE) ?: getString(CommonString.dialog_processing)
             return XpProgress.loadingDialog(requireContext(), message, canBeCancelled)
@@ -95,8 +94,7 @@ fun AnkiActivity.showLoadingDialog(
     if (isAlreadyShowing) {
         // if a dialog is already showing and it has the same input params then just update the
         // dialog with the new message, otherwise remove the instance
-        // kuma3: the dialog's own views (fragment.view is always null: the view is made in onCreateDialog)
-        val fragmentView = fragment.dialog?.window?.decorView // sanity check
+        val fragmentView = fragment.dialog?.window?.decorView
         if (fragmentView != null && cancellable == fragment.isCancelable) {
             fragmentView.findViewById<TextView>(R.id.text)?.text =
                 message ?: getString(CommonString.dialog_processing)

@@ -796,12 +796,10 @@ abstract class AbstractFlashcardViewer :
 
     open fun undo(): Job =
         launchCatchingTask {
-            // kuma3: choosing the deck happened before this review; undoing it here would silently switch decks
             if (withCol { undoStatus().undo } == TR.browsingSelectDeck()) {
                 showSnackbar(getString(R.string.kuma3_undo_nothing_left), Snackbar.LENGTH_LONG)
                 return@launchCatchingTask
             }
-            // kuma3: long enough to read what was undone (the reviewer's other messages stay short)
             undoAndShowSnackbar(duration = Snackbar.LENGTH_LONG)
         }
 
@@ -1167,10 +1165,7 @@ abstract class AbstractFlashcardViewer :
         }
         val after = Runnable { flipCardLayout!!.visibility = View.GONE }
 
-        // hide "Show Answer" button (it lies over the answer buttons, which are visible as it fades)
         if (animationDisabled() || !Kuma3Settings.answerFade) {
-            // a Show answer tapped while hideEaseButtons' fade-in still runs: its end action would hide the
-            // answer buttons just shown (with the fade, starting the fade-out cancels it)
             flipCardLayout!!.animate().cancel()
             flipCardLayout!!.alpha = 1f
             after.run()
@@ -1299,10 +1294,6 @@ abstract class AbstractFlashcardViewer :
         recreateWebView()
     }
 
-    /**
-     * kuma3: a text box of the card's own can't get the keyboard while "Type answer into the card" is off (the card
-     * can't take focus then). After a few taps on one, offer to turn the setting on; it applies at once.
-     */
     private var textBoxTaps = 0
 
     private fun cardTextBoxTapped() {
@@ -1599,7 +1590,6 @@ abstract class AbstractFlashcardViewer :
         }
     }
 
-    /** The page head (template, note type CSS, scripts) the card WebView has loaded, see [loadContentIntoCard]. */
     private var loadedHead: Pair<WebView, String>? = null
 
     private fun loadContentIntoCard(
@@ -1608,9 +1598,6 @@ abstract class AbstractFlashcardViewer :
     ) {
         if (card != null) {
             card.settings.mediaPlaybackRequiresUserGesture = cardMediaPlayer.config?.autoplay != true
-            // kuma3: same head as the page already loaded -> swap the body only (card.js kuma3Swap), as desktop
-            // Anki does. A full load parsed the note type's CSS and scripts again on every side of every card
-            // (~85 ms on a Tab S7+ with the Migaku pitch-accent script).
             val bodyAt = content.indexOf(BODY_OPEN)
             val classEnd = if (bodyAt < 0) -1 else content.indexOf('"', bodyAt + BODY_OPEN.length)
             val contentAt = if (classEnd < 0) -1 else content.indexOf(CONTENT_OPEN, classEnd)
@@ -2116,7 +2103,6 @@ abstract class AbstractFlashcardViewer :
                 scrollParent?.requestDisallowInterceptTouchEvent(true)
             }
             return super.onTouchEvent(event).also {
-                // kuma3: a tap on a text box in the card
                 if (event.action == MotionEvent.ACTION_UP && hitTestResult.type == HitTestResult.EDIT_TEXT_TYPE) cardTextBoxTapped()
             }
         }
@@ -2460,12 +2446,10 @@ abstract class AbstractFlashcardViewer :
         private var pageFinishedFired = true
         private val pageRenderStopwatch = Stopwatch.init("page render")
 
-        /** The last page load has finished (a body swap needs its card.js). */
         val isLoaded get() = pageFinishedFired
 
         fun swapStarted() = pageRenderStopwatch.reset()
 
-        /** A body swap is done: what a page load's end does ([onPageFinished]). */
         fun swapped(view: WebView) = finished(view, "swap")
 
         @Deprecated("Deprecated in Java") // still needed for API 23

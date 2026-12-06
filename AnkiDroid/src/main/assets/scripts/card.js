@@ -261,8 +261,6 @@ function userAction(number) {
     }
 }
 
-/* kuma3: every media element a card script plays, also ones never put in #content (the MvJ templates append
- * a new Audio() to the body): kuma3Swap stops them, as a full page load did. */
 var kuma3Played = new Set();
 (function () {
     var play = HTMLMediaElement.prototype.play;
@@ -272,10 +270,6 @@ var kuma3Played = new Set();
     };
 })();
 
-/* kuma3: show the next card side without reloading the page (AbstractFlashcardViewer.loadContentIntoCard; same
- * head = same template, note type CSS and scripts). Like desktop Anki's reviewer: the hooks are emptied, the
- * card's inline scripts run again. Answers "reload" (nothing changed) for external scripts, "error" if a card
- * script threw (the app then loads the page in full). */
 function kuma3Swap(bodyClass, html) {
     var box = document.getElementById("content");
     var fresh = document.createElement("template");
@@ -289,7 +283,6 @@ function kuma3Swap(bodyClass, html) {
     };
     window.addEventListener("error", onError);
     try {
-        /* the side being left stops talking: the new side's scripts start their own audio */
         kuma3Played.forEach(function (media) {
             media.pause();
         });
@@ -316,7 +309,6 @@ function kuma3Swap(bodyClass, html) {
     if (failed) {
         return "error";
     }
-    /* what window.onload does on a full load */
     window.scrollTo(0, 0);
     resizeDone = false;
     resizeImages();

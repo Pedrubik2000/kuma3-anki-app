@@ -62,7 +62,6 @@ class MediaCheckViewModelTest : RobolectricTest() {
 
             val result = assertNotNull(viewModel.mediaCheckResult.value)
             assertEquals(listOf("unused.png"), result.unusedList)
-            // the report's file line goes and its count follows, as the backend wrote them
             assertTrue("word.mp3" !in result.report, result.report)
             assertTrue("unused.png" in result.report, result.report)
             assertTrue(withoutUnicodeIsolation(TR.mediaCheckUnusedCount(1)) in withoutUnicodeIsolation(result.report), result.report)
@@ -89,7 +88,6 @@ class MediaCheckViewModelTest : RobolectricTest() {
             op().await()
             val active = assertIs<ViewModelProgress.Active<MediaCheckProgress>>(awaitItem())
             assertEquals(message, active.message)
-            // kuma3: deletes report done/total per batch, each a further Active state
             var next = awaitItem()
             while (next is ViewModelProgress.Active<*>) next = awaitItem()
             assertIs<ViewModelProgress.Idle>(next)

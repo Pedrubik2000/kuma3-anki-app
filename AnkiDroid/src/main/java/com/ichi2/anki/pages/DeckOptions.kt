@@ -453,10 +453,6 @@ class DeckOptions : PageFragment() {
     }
 }
 
-/**
- * kuma3: the desktop's "Model size" section of Deck Options > RWKV > Advanced shows kuma3's model
- * settings (on the desktop, its Python fills them from the profile).
- */
 fun Collection.getDeckConfigsForUpdateWithRwkvModel(input: ByteArray): ByteArray =
     DeckConfigsForUpdate
         .parseFrom(getDeckConfigsForUpdateRaw(input))
@@ -472,7 +468,6 @@ fun Collection.getDeckConfigsForUpdateWithRwkvModel(input: ByteArray): ByteArray
 
 suspend fun FragmentActivity.updateDeckConfigsRaw(input: ByteArray): ByteArray {
     val request = UpdateDeckConfigsRequest.parseFrom(input)
-    // kuma3: a model size or "Use one model" saved there goes to kuma3's settings
     if (request.hasRwkvProfileSettings()) {
         RwkvOffline.saveProfileSettings(applicationContext, request.rwkvProfileSettings)
     }
@@ -491,8 +486,6 @@ suspend fun FragmentActivity.updateDeckConfigsRaw(input: ByteArray): ByteArray {
             }
         }
     undoableOp { OpChanges.parseFrom(output) }
-    // kuma3: the model choice, or the presets' schedulers (which models run), may have changed;
-    // unchanged, this only brings the RWKV state up to date
     RwkvOffline.prepareAfterOpen(applicationContext, now = true)
     withContext(Dispatchers.Main) {
         if (request.mode == UpdateDeckConfigsMode.UPDATE_DECK_CONFIGS_MODE_COMPUTE_ALL_PARAMS) {

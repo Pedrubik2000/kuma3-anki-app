@@ -36,8 +36,6 @@ class BrowserMultiColumnAdapterRowsTest : RobolectricTest() {
             val originalRows = cards.toList()
             assertThat(originalRows.size, equalTo(2))
 
-            // A search clears the ViewModel before the fragment collects its update flow.
-            // RecyclerView can lay out the previous results during that interval.
             cards.reset()
 
             assertThat(adapter.itemCount, equalTo(originalRows.size))

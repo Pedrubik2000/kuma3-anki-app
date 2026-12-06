@@ -34,7 +34,6 @@ class Statistics : PageFragment(R.layout.page_statistics) {
     // After killing the app, printManager.printJobs can still list active jobs
     private var pendingPrintJob: PrintJob? = null
 
-    // kuma3: the deck is applied once, when both the page and the deck name are ready
     private var pageLoaded = false
 
     override fun onViewCreated(
@@ -98,12 +97,9 @@ class Statistics : PageFragment(R.layout.page_statistics) {
             )
     }
 
-    // kuma3: once the page has loaded, apply the deck (unless it is still being read) and draw Anki XP's
-    // "At a glance" and Player boxes (xp/XpGlance.kt, from changeDeck)
     override fun onCreateWebViewClient(savedInstanceState: Bundle?) =
         super.onCreateWebViewClient(savedInstanceState).apply {
             onPageFinishedCallbacks.add { webView ->
-                // kuma3: Search Stats Extended first, so it sees the deck's graphs request
                 requireActivity().launchCatchingTask {
                     SearchStatsExtended.inject(webView)
                     pageLoaded = true
@@ -135,7 +131,6 @@ class Statistics : PageFragment(R.layout.page_statistics) {
      **/
     private fun changeDeck(selectedDeckName: String) {
         binding.deckName.text = selectedDeckName
-        // kuma3: escape the name for the search (\ " * _) and quote it for JavaScript
         val search = JSONObject.quote("deck:\"" + selectedDeckName.replace(Regex("([\\\\\"*_])"), "\\\\$1") + "\"")
         val javascriptCode =
             """
@@ -149,7 +144,7 @@ class Statistics : PageFragment(R.layout.page_statistics) {
             })(0);
             """.trimIndent()
         webViewLayout.evaluateJavascript(javascriptCode, null)
-        XpGlance.show(this, selectedDeckName) // kuma3
+        XpGlance.show(this, selectedDeckName)
     }
 
     companion object {

@@ -13,14 +13,6 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import timber.log.Timber
 
-/**
- * Keeps the app running while the backend rebuilds the RWKV state ([RwkvOffline]): without a
- * foreground service Android freezes the app seconds after it leaves the screen, and the rebuild
- * stops until the user comes back (seen on a Pixel 8a: stuck at 32% for 13 min). Its notification is
- * the "Preparing RWKV" progress one. Does no work itself. It also keeps the CPU awake: with the
- * screen off the device sleeps and the rebuild with it (a Tab S7+ stopped mid-replay for as long as
- * its screen was off).
- */
 class RwkvRebuildService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
 
@@ -48,7 +40,6 @@ class RwkvRebuildService : Service() {
         super.onDestroy()
     }
 
-    /** Android 15's daily dataSync limit: the rebuild goes on as before, frozen when off screen. */
     override fun onTimeout(
         startId: Int,
         fgsType: Int,
@@ -57,10 +48,8 @@ class RwkvRebuildService : Service() {
     }
 
     companion object {
-        /** The wake lock's limit, past any rebuild (3.5M reviews on a Tab S7+: under 1 h). */
         private const val MAX_REBUILD_MS = 60 * 60 * 1000L
 
-        /** False when Android doesn't allow it (the app isn't in front); the rebuild runs anyway. */
         fun start(context: Context): Boolean =
             try {
                 ContextCompat.startForegroundService(context, Intent(context, RwkvRebuildService::class.java))

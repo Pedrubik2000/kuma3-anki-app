@@ -29,7 +29,6 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage"/>
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- kuma3: in-app updates (com.ichi2.anki.kuma3.Kuma3Update) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -40,7 +39,6 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <!-- kuma3 Lofi: music in the background -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Disabled on Play Store -->
@@ -129,7 +127,6 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
-                <!-- kuma3: listed on Android/Google TV too -->
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
             <!-- *.apkg matcher. NOTE: when pathPattern is used, host and scheme must also be specified -->
@@ -302,8 +299,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <!-- kuma3: open one of its screens for another app (kuma3 Skins), see kuma3/Kuma3Screens.kt. Only apps
-             with the database permission (Skins has it); IntentHandler takes the action only through this alias. -->
         <activity-alias
             android:name="com.ichi2.anki.kuma3.Kuma3ScreenEntry"
             android:targetActivity="com.ichi2.anki.IntentHandler"
@@ -535,13 +530,11 @@
                 android:name="autoStoreLocales"
                 android:value="true" />
         </service>
-        <!-- kuma3 Lofi: background music with a media notification -->
         <service
             android:name="com.ichi2.anki.kuma3.lofi.LofiService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback"
             tools:ignore="ExportedService">
-            <!-- exported for Bluetooth and the system media controls (Media3); it only plays music -->
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaSessionService" />
             </intent-filter>

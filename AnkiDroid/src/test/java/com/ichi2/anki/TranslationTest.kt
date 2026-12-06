@@ -175,11 +175,10 @@ class TranslationTest : RobolectricTest() {
                 // "General",                    // R.string.deck_conf_general, R.string.pref_cat_general
                 //                               // TR.preferencesGeneral()
                 //                               // TR.schedulingGeneral()
-                // the fork's build 118 pages (deck options) brought these four
-                "Ascending", // R.string.sort_pill_a11y_ascending | TR.deckConfigStudyAscending()
-                "Descending", // R.string.sort_pill_a11y_descending | TR.deckConfigStudyDescending()
-                "Not used", // R.string.custom_sync_server_summary_none_of_the_two_servers_used | TR.deckConfigRwkvModelNotUsed()
-                "Unavailable", // R.string.card_browser_order_section_unavailable | TR.deckConfigRwkvComparisonAgreementUnavailable()
+                "Ascending",
+                "Descending",
+                "Not used",
+                "Unavailable",
                 "Add", // R.string.import_message_add, R.string.menu_add
                 // TR.actionsAdd()
                 "Add tag", // R.string.add_tag | TR.editingTagsAdd()
@@ -301,7 +300,7 @@ class TranslationTest : RobolectricTest() {
                 // TR.actionsSelect()
                 // TR.customStudySelect()
                 // TR.editingImageOcclusionSelectTool()
-                "Settings", // R.string.settings | TR.deckConfigCopySettings() (the FSRS-7 fork's build 107)
+                "Settings",
                 "Show remaining card count", // R.string.show_progress_summ | TR.preferencesShowRemainingCardCount()
                 "Study", // R.string.studyoptions_start | TR.decksStudy()
                 "Sync", // R.string.button_sync, R.string.pref_cat_sync
@@ -333,7 +332,7 @@ class TranslationTest : RobolectricTest() {
          */
         private val BASELINE_CASE_INSENSITIVE_DUPLICATES =
             setOf(
-                "small", // R.string.html_size_code_small | TR.deckConfigRwkvModelSmall() (fork build 118)
+                "small",
                 // example usages:
                 // "Add field",          // R.string.model_field_editor_add | TR.fieldsAddField()
                 // "Check media",        // R.string.check_media

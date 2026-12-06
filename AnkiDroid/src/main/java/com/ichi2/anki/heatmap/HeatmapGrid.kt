@@ -17,18 +17,12 @@ import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-/** Review Heatmap's greens for past days. */
 internal val GREENS = intArrayOf(0xFFD6E685.toInt(), 0xFF8CC665.toInt(), 0xFF44A340.toInt(), 0xFF1E6823.toInt())
 
-/** Greys for cards due on future days. */
 private val GREYS = intArrayOf(0xFFD4D4D4.toInt(), 0xFFB4B4B4.toInt(), 0xFF8C8C8C.toInt(), 0xFF666666.toInt())
 internal const val EMPTY = 0x22808080
 private const val OUTLINE = 0xFF333333.toInt()
 
-/**
- * A run of days (a calendar year, or one month) as a grid: a column per week (Monday on top), a
- * square per day. A month uses the same layout with larger squares.
- */
 @SuppressLint("ViewConstructor")
 internal class HeatmapGrid(
     context: Context,
@@ -39,7 +33,6 @@ internal class HeatmapGrid(
     private var dayCount = firstDay.lengthOfYear()
     private var selected: LocalDate? = null
 
-    /** Show [days] days starting at [first]. */
     fun show(
         first: LocalDate,
         days: Int,
@@ -53,7 +46,6 @@ internal class HeatmapGrid(
 
     private val density = resources.displayMetrics.density
 
-    /** A month: few columns, so the squares can be large. */
     private val zoomed get() = weeks <= 6
     private val gap get() = (if (zoomed) 4 else 2) * density
     private var cell = 14 * density
@@ -66,7 +58,6 @@ internal class HeatmapGrid(
             color = OUTLINE
         }
 
-    /** Days before the first day in its week, so weeks start on Monday. */
     private val lead get() = (firstDay.dayOfWeek.value - DayOfWeek.MONDAY.value + 7) % 7
     private val weeks get() = (lead + dayCount + 6) / 7
 
@@ -77,10 +68,8 @@ internal class HeatmapGrid(
         val width = MeasureSpec.getSize(widthSpec)
         cell =
             if (zoomed) {
-                // a month: squares of up to 34dp
                 ((width - gap * (weeks - 1)) / weeks).coerceIn(4 * density, 34 * density)
             } else {
-                // a year: squares of up to 14dp that fit 54 weeks in the available width
                 ((width - gap * 53) / 54f).coerceIn(4 * density, 14 * density)
             }
         setMeasuredDimension(width, (cell * 7 + gap * 6).toInt())
@@ -106,7 +95,6 @@ internal class HeatmapGrid(
         }
     }
 
-    /** Four shades relative to the average day; null for an empty day. */
     private fun level(
         count: Int,
         average: Double,
@@ -119,7 +107,7 @@ internal class HeatmapGrid(
             else -> 3
         }
 
-    @SuppressLint("ClickableViewAccessibility") // the squares are described by the caption they set
+    @SuppressLint("ClickableViewAccessibility")
     private fun thousands(n: Int) = NumberFormat.getIntegerInstance().format(n)
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

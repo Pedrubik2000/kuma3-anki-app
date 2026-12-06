@@ -58,7 +58,6 @@ class ReviewerViewModelTest : RobolectricTest() {
     fun `restored answer can be graded after process death`() =
         runTest {
             val card = addBasicNote().firstCard()
-            // kuma3: the answer side is restored only for the card it was shown for
             val savedStateHandle = SavedStateHandle(mapOf("showingAnswer" to true, "kuma3_shown_card_id" to card.id))
             val viewModel = ReviewerViewModel(savedStateHandle).also { viewModelStore.put("reviewer", it) }
 
@@ -76,7 +75,6 @@ class ReviewerViewModelTest : RobolectricTest() {
         runTest {
             val card = addBasicNote().firstCard()
             col.cardStateCustomizer = "await new Promise(resolve => setTimeout(resolve, 5000));"
-            // kuma3: the answer side is restored only for the card it was shown for
             val savedStateHandle = SavedStateHandle(mapOf("showingAnswer" to true, "kuma3_shown_card_id" to card.id))
             val viewModel = ReviewerViewModel(savedStateHandle).also { viewModelStore.put("reviewer", it) }
 

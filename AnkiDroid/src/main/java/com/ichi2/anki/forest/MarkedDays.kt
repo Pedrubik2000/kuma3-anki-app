@@ -46,22 +46,15 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** A marked day as the forest row and the dialog show it. */
 class Mark(
     val day: LocalDate,
     val icon: String,
     val name: String,
 ) {
-    /** "Sat 12 Dec 2026 · JLPT N2", or the date alone. */
     fun line(): String = MarkedDays.full(day) + if (name.isEmpty()) "" else " · $name"
 }
 
-/**
- * The marked days under the Memory Forest heatmap: a chip per mark and the one dialog that marks, moves or removes a
- * day. Under Anki XP, [XpChrome] dresses the chips and the theme the dialog; the icon tiles are painted here.
- */
 object MarkedDays {
-    /** The vector for each of [Marks.ICONS], in that order. */
     private val DRAWABLES =
         listOf(
             R.drawable.kuma3_mark_pin,
@@ -74,38 +67,29 @@ object MarkedDays {
             R.drawable.kuma3_mark_sick,
         )
 
-    // mockup A4 "Theme accent, toned" (Plain and Light themes)
     private val INK = Color.rgb(0x1b, 0x1b, 0x1b)
-    private val QUIET = Color.rgb(0x45, 0x5a, 0x64) // Cancel, Remove mark
+    private val QUIET = Color.rgb(0x45, 0x5a, 0x64)
     private val TILE_EDGE = Color.rgb(0xcf, 0xd8, 0xdc)
     private val SEL = Color.rgb(0xe1, 0xf5, 0xfe)
     private val SEL_EDGE = Color.rgb(0x02, 0x88, 0xd1)
-    private val SEL_INK = Color.rgb(0x01, 0x57, 0x9b) // the chosen tile's icon and name, Save
+    private val SEL_INK = Color.rgb(0x01, 0x57, 0x9b)
     private val CHIP_EDGE = Color.rgb(0x90, 0xa4, 0xae)
 
-    // Anki XP: the selection colour of its lists
     private val XP_SEL = Color.rgb(0x31, 0x6a, 0xc5)
     private val XP_SEL_EDGE = Color.rgb(0x0f, 0x2c, 0x6b)
 
-    /** "Sat 12 Dec 2026", in the device's language. */
     fun full(day: LocalDate): String = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.getDefault()).format(day)
 
-    /** The marks a config value holds, as [Marks.parse] reads them. */
     fun fromJson(json: String?): List<Mark> =
         Marks.parse(json).map { Mark(LocalDate.parse(it["day"] as String), it["icon"] as String, it["name"] as String) }
 
-    /** The marks of a forest payload (calendar.marks). */
     fun fromPayload(payload: String): List<Mark> =
         fromJson(JSONObject(payload).optJSONObject("calendar")?.optJSONArray("marks")?.toString())
 
-    /** The marks as the config value holds them now, null when there are none; read fresh, a sync may have changed them. */
     suspend fun read(): String? = withCol { config.get<JsonElement>(Marks.KEY)?.toString() }
 
-    // Config.set -> the backend's set_config_json: the row's mtime and usn change, so the collection syncs it (undoable is off:
-    // the Undo of "Mark removed" is ours, the Anki undo stack has no use for it).
     suspend fun write(json: String) = withCol { config.set<JsonElement>(Marks.KEY, Json.parseToJsonElement(json)) }
 
-    /** From [today] on, soonest first, then the past ones, newest first. */
     private fun order(
         marks: List<Mark>,
         today: LocalDate,
@@ -130,10 +114,8 @@ object MarkedDays {
         }
     }
 
-    /** Plain and Light: the picked colours (mockup A4): a white dialog, the theme's cyan, deepened, on the chosen tile and Save only. */
     private fun toned() = Themes.currentTheme == DayTheme.LIGHT || Themes.currentTheme == DayTheme.PLAIN
 
-    /** The "+ Mark a day" link's colour in the forest page (CSS): 7.3:1 on white, the night one 9:1 on the dark page. */
     fun linkColor() =
         when {
             XpChrome.isOn() -> "#1D4FA8"
@@ -147,7 +129,6 @@ object MarkedDays {
         attr: Int,
     ) = MaterialColors.getColor(context, attr, Color.GRAY)
 
-    /** A mark as a chip: 40dp to look at, 48dp to tap (the insets); XpChrome gives it the XP look. */
     private fun chip(
         context: Context,
         label: String,
@@ -174,10 +155,6 @@ object MarkedDays {
         setOnClickListener { click() }
     }
 
-    /**
-     * The marks under the heatmap, one chip each, wrapping; null when there are none ("+ Mark a day" is a link in the
-     * forest page, on the heatmap's key line: ForestFooter).
-     */
     fun row(
         context: Context,
         marks: List<Mark>,
@@ -201,7 +178,6 @@ object MarkedDays {
         }
     }
 
-    /** An icon tile of the dialog: the icon over its name. [paint] colours it. */
     private fun tile(
         context: Context,
         icon: Int,
@@ -212,10 +188,8 @@ object MarkedDays {
         isClickable = true
         isFocusable = true
         contentDescription = name
-        // pressed and focused feedback over whatever paint() puts behind
         val ripple = TypedValue().also { context.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true) }
         foreground = ContextCompat.getDrawable(context, ripple.resourceId)
-        // one of eight, one chosen: TalkBack reads it as a radio button (isSelected holds the state)
         ViewCompat.setAccessibilityDelegate(
             this,
             object : AccessibilityDelegateCompat() {
@@ -245,7 +219,6 @@ object MarkedDays {
         )
     }
 
-    /** The tile as chosen ([on]) or not: A4's colours on Plain and Light, XP's push button and selection, else the theme's own. */
     private fun paint(
         tile: LinearLayout,
         on: Boolean,
@@ -287,7 +260,6 @@ object MarkedDays {
                     setStroke(px(context, 1f), edge)
                     cornerRadius = px(context, if (xp) 3f else 12f).toFloat()
                 }
-            // (XP: as large as the push buttons beside it, which sit 3dp inside their view)
             tile.background = if (xp) InsetDrawable(shape, px(context, 3f)) else shape
         }
         tile.isSelected = on
@@ -295,11 +267,6 @@ object MarkedDays {
         (tile.getChildAt(1) as TextView).setTextColor(ink)
     }
 
-    /**
-     * The dialog: a new mark ([old] null) or [old]. [save] gets the mark being looked at and the mark as it now is (its day may
-     * have moved); [remove] only for an old one. A day that [marks] already marks (other than the one looked at) turns the
-     * dialog into that day's mark, so a save only ever replaces the mark on screen.
-     */
     fun dialog(
         activity: Activity,
         marks: List<Mark>,
@@ -308,8 +275,8 @@ object MarkedDays {
         remove: (Mark) -> Unit,
     ): AlertDialog {
         var day = old?.day ?: LocalDate.now()
-        var current = old // the mark on screen: null for a new one
-        var chosen: () -> Unit = {} // set below, once the fields and the dialog exist
+        var current = old
+        var chosen: () -> Unit = {}
         val pad = px(activity, 20f)
         val box = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         box.setPadding(pad, pad / 2, pad, 0)
@@ -318,7 +285,7 @@ object MarkedDays {
             TextInputEditText(activity).apply {
                 setText(full(day))
                 contentDescription = activity.getString(R.string.kuma3_marks_dialog_title) + " " + full(day)
-                isFocusable = false // a tap opens the date picker, nothing is typed here
+                isFocusable = false
                 setOnClickListener {
                     DatePickerDialog(
                         activity,
@@ -340,13 +307,11 @@ object MarkedDays {
                 endIconMode = TextInputLayout.END_ICON_CUSTOM
                 setEndIconDrawable(R.drawable.calendar_single_day)
                 setEndIconOnClickListener { date.performClick() }
-                // the field itself is the button TalkBack reads
                 findViewById<View>(com.google.android.material.R.id.text_input_end_icon)?.importantForAccessibility =
                     View.IMPORTANT_FOR_ACCESSIBILITY_NO
             },
         )
 
-        // the icons: two rows of four tiles, one chosen
         val names = activity.resources.getStringArray(R.array.kuma3_marks_icon_names)
         val tiles = Marks.ICONS.indices.map { tile(activity, DRAWABLES[it], names[it]) }
         var picked = 0
@@ -373,8 +338,6 @@ object MarkedDays {
                 filters = arrayOf(InputFilter.LengthFilter(Marks.NAME_MAX))
             }
 
-        // a kept name goes in whole: the filter counts UTF-16 units, the add-on characters (40 emoji are 80 units), and a
-        // name cut on show would be stored cut by a save that only changed the icon
         fun showName(text: String) {
             val limit = name.filters
             name.filters = arrayOf()
@@ -408,7 +371,6 @@ object MarkedDays {
                 .show()
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).visibility = if (current == null) View.GONE else View.VISIBLE
         if (toned()) {
-            // white: the window's background again, with the theme's own insets (a tint on the theme's drawable does nothing)
             dialog.window?.let { window ->
                 val inset = Rect().also { window.decorView.background?.getPadding(it) }
                 val sheet =
@@ -434,8 +396,6 @@ object MarkedDays {
                 dialog.setTitle(other.line())
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).visibility = View.VISIBLE
             } else if (current !== old && marks.none { it.day == day }) {
-                // a free day again: the mark that was only being looked at stays where it is; back to the one this
-                // dialog was opened for (none for "+ Mark a day")
                 current = old
                 pick(Marks.ICONS.indexOf(old?.icon ?: Marks.ICONS[0]))
                 showName(old?.name.orEmpty())
@@ -443,7 +403,7 @@ object MarkedDays {
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).visibility = if (old == null) View.GONE else View.VISIBLE
             }
         }
-        chosen() // "+ Mark a day" opens on today, which may be marked already
+        chosen()
         return dialog
     }
 }

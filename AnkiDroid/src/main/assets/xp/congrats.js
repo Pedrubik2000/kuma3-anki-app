@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// kuma3 XP theme, congrats page Easter egg: tap the window's red close box 5 times for a blue screen
-// (ANKI_TOO_GOOD_EXCEPTION, a memory dump that counts up), then a "kuma3 XP" boot screen, then back to the page.
-// A tap skips ahead. Injected with congrats.css by PageWebViewClient.
 (function () {
     if (window.__xpEgg) return;
     window.__xpEgg = true;

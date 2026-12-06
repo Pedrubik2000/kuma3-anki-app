@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- kuma3: the Anki XP look (Windows XP Luna) on every native screen. Colours from the kuma3 Skins "Anki XP" skin. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="DuplicateCrowdInStrings">
     <color name="xp_face">#ECE9D8</color>
     <color name="xp_luna">#0054E3</color>
@@ -16,7 +15,6 @@
     <color name="xp_new">#0000FF</color>
     <color name="xp_learn">#C00000</color>
     <color name="xp_due">#008000</color>
-    <!-- answer button labels: the count colours, dark enough for 4.5:1 on the button's darkest gradient stop -->
     <color name="xp_again_text">#8B0000</color>
     <color name="xp_good_text">#004A00</color>
     <color name="xp_easy_text">#0000B0</color>
@@ -55,7 +53,6 @@
         <item name="learnCountColor">@color/xp_learn</item>
         <item name="reviewCountColor">@color/xp_due</item>
 
-        <!-- XP push buttons: one look for all four, the text colour tells them apart -->
         <item name="againButtonRef">@drawable/xp_button</item>
         <item name="hardButtonRef">@drawable/xp_button</item>
         <item name="goodButtonRef">@drawable/xp_button</item>
@@ -108,7 +105,6 @@
         <item name="toolbarStyle">@style/Xp.Toolbar</item>
     </style>
 
-    <!-- Luna title bar text: bold Tahoma with the dark blue XP shadow -->
     <style name="Xp.Toolbar" parent="Widget.AppCompat.Toolbar">
         <item name="titleTextAppearance">@style/Xp.Toolbar.Title</item>
         <item name="subtitleTextAppearance">@style/Xp.Toolbar.Subtitle</item>
@@ -132,11 +128,9 @@
         <item name="android:shadowRadius">1</item>
     </style>
 
-    <!-- XP window: Luna blue frame, rounded top corners -->
     <style name="ThemeOverlay.AnkiDroid.AlertDialog.Xp" parent="ThemeOverlay.AnkiDroid.AlertDialog">
         <item name="android:windowBackground">@drawable/xp_dialog</item>
         <item name="colorPrimary">@color/xp_luna</item>
-        <!-- the classic XP message box layout (title bar, icon, centered push buttons) -->
         <item name="alertDialogStyle">@style/Xp.AlertDialog</item>
         <item name="android:textColorPrimary">@color/black</item>
     </style>
@@ -145,7 +139,6 @@
         <item name="android:layout">@layout/xp_alert_dialog</item>
     </style>
 
-    <!-- an XP push button in a message box -->
     <style name="Xp.DialogButton" parent="Widget.AppCompat.Button">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -163,7 +156,6 @@
         <item name="android:stateListAnimator">@null</item>
     </style>
 
-    <!-- XP balloon tip -->
     <style name="SnackbarStyle.Xp" parent="Widget.Material3.Snackbar">
         <item name="android:background">@drawable/xp_tooltip</item>
         <item name="android:backgroundTint">@null</item>

@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- kuma3 XP theme: every AlertDialog as a classic XP message box (Luna title with the red close box, an icon by
-     kind beside the message, centered XP push buttons). Same view ids as appcompat's abc_alert_dialog_material, so
-     AlertController fills it as usual; set as android:layout of the Anki XP alertDialogStyle (theme_xp.xml). -->
 <androidx.appcompat.widget.AlertDialogLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@id/parentPanel"
@@ -11,7 +8,6 @@
     android:gravity="start|top"
     android:orientation="vertical">
 
-    <!-- topPanel and title_template are both looked up by AlertController (it hides topPanel without a title) -->
     <LinearLayout
         android:id="@id/topPanel"
         tools:ignore="UselessParent"

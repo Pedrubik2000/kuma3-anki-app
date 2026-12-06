@@ -1,17 +1,3 @@
-# kuma3: builds the kuma3 Anki APK from the three kuma3-anki repositories and publishes it.
-#
-# - a push to rwkv (or "Run workflow"): the rolling pre-release "kuma3-dev", always the newest build
-# - a tag v<n>: release <n>, with the notes in kuma3/release-notes/kuma3-<n>.md (v tags, because
-#   GitHub's release list sorts kuma3-9 above kuma3-10; v9, v10 sort as numbers)
-# - every hour: a new kuma3-dev when kuma3-anki-backend (and so the core) changed since the last one
-#
-# kuma3-anki-arm64.apk: the kuma3 Anki app (release build, io.github.pedrubik2000.kuma3), signed
-# with the release key (secrets KUMA3_KEYSTORE_BASE64, KUMA3_KEYSTORE_PASSWORD). The older debug app
-# (com.ichi2.anki.debug) is no longer published since 2026-10-09: it was debuggable.
-#
-# Two jobs, so the code that builds (crate build scripts, Gradle plugins, actions) never holds a token
-# that can write: "build" has a read-only token and uploads the APKs and the notes; "publish" runs no
-# third-party code and only creates the release. Actions are pinned to commits (tags can move).
 name: kuma3 build
 
 on:
@@ -78,13 +64,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      # restored here, saved right after the backend build (below), so a later failure keeps it
       - name: Rust cache
         id: rust-cache
         if: env.SKIP != '1'
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
-          # the installed tools with cargo's list of them (the backend build checks that list)
           path: |
             ~/.cargo/bin
             ~/.cargo/.crates.toml
@@ -103,7 +87,6 @@ jobs:
         run: |
           rustup toolchain install 1.97.1 --profile minimal --target aarch64-linux-android
           rustup default 1.97.1
-          # with the Rust cache, both are there already
           command -v cargo-ndk >/dev/null || cargo install cargo-ndk@4.1.2
           command -v n2 >/dev/null || cargo install --git https://github.com/evmar/n2.git --rev 53ec691df749277104d1d4201a344fe4243d6d0a
 
@@ -123,10 +106,7 @@ jobs:
         if: env.SKIP != '1'
         working-directory: Anki-Android-Backend
         env:
-          # keep the runner's paths out of the native library
           ANDROID_RUSTFLAGS: --remap-path-prefix=/home/runner=/build
-        # stop its Gradle daemon: left running, it held memory while the app's Gradle (another
-        # daemon, other settings) ran R8, and the APK build hung after packaging
         run: |
           RELEASE=1 cargo run -p build_rust
           ./gradlew --stop
@@ -153,8 +133,6 @@ jobs:
 
       - name: APKs
         if: env.SKIP != '1'
-        # Gradle sometimes hangs after packageFullRelease (3 times by 2026-10-08; normally ~11 min
-        # in all): stop it after 20 min and build again, the second run only finishes up (~1 min)
         timeout-minutes: 40
         working-directory: Anki-Android
         env:
@@ -173,11 +151,9 @@ jobs:
           apk=out/kuma3-anki-arm64.apk
           cp Anki-Android/AnkiDroid/build/outputs/apk/full/release/AnkiDroid-full-arm64-v8a-release.apk $apk
           signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-          # no build machine paths in the library
           paths=$(unzip -p "$apk" lib/arm64-v8a/librsdroid.so | strings -a | grep -c '/home/' || true)
           echo "$apk: $paths home paths"
           [ "$paths" = 0 ] || { echo "::error::$apk contains /home/ paths"; exit 1; }
-          # signed with the kuma3 key
           "$signer" verify --print-certs "$apk" | grep -E 'DN|SHA-256'
           "$signer" verify --print-certs "$apk" | grep -q 'fb899450de9dfae6350d5147a07bd67f663a673040eb3aca1301ca4d054a0154'
           (cd out && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
@@ -205,7 +181,6 @@ jobs:
             notes=Anki-Android/kuma3/release-notes/kuma3-${tag#v}.md
             [ -f "$notes" ] || { echo "::error::missing $notes"; exit 1; }
             template=Anki-Android/kuma3/release-template.md
-            # both files hold English, a "<!-- es -->" line, then Spanish: all English first
             part() { awk -v es="$2" '/^<!-- es -->$/ { seen = 1; next } seen == es' "$1"; }
             { part "$notes" 0; echo; part "$template" 0; echo; echo "---"; echo
               part "$notes" 1; echo; part "$template" 1; echo; source_lines; } > notes.md
@@ -228,7 +203,6 @@ jobs:
             notes.md
           retention-days: 3
 
-  # the only job that can write: it runs gh and nothing else
   publish:
     needs: build
     if: needs.build.outputs.skip != '1'

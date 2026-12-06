@@ -89,7 +89,6 @@ class DeckPickerInsetsTest : RobolectricTest() {
             deckPicker.viewModel.flowOfStudiedTodayStats.value = "Studied 3 cards in 3 minutes today"
             deckPicker.layoutForTest()
 
-            // kuma3: the summary line is hidden (the deck list shows it), so nothing raises the FAB
             val fabColumnPadding = 12.dp.toPx(targetContext)
             val fabMargin = 16.dp.toPx(targetContext)
             assertThat(
@@ -178,7 +177,6 @@ class DeckPickerInsetsTest : RobolectricTest() {
     fun `the FAB rests at the same place before and after the initial state`() =
         withDeckPicker(deckCount = 2) { deckPicker ->
             deckPicker.layoutForTest()
-            // kuma3: 0, the summary line is hidden
             val raisedMargin = deckPicker.fabBottomMargin
 
             // delete every deck: the deck picker enters the initial state

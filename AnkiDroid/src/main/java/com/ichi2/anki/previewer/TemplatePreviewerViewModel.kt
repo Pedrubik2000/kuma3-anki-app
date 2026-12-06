@@ -256,8 +256,6 @@ class TemplatePreviewerViewModel(
         }
 
     companion object {
-        // kuma3: only the anchor. Anki 26.11 moved the manual (templates/errors.html -> manual/templates/errors),
-        // and with the whole old link the empty-front badge was never shown.
         private const val EMPTY_FRONT_LINK = "#front-of-card-is-blank'>"
     }
 }

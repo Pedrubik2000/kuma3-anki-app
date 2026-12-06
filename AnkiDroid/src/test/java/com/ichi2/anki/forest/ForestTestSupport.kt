@@ -15,7 +15,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.time.ZoneId
 
-/** A row held in an array, for databases that hand over whole lists. */
 class ArrayRow(
     private val v: Array<Any?>,
 ) : ForestRow {
@@ -32,7 +31,6 @@ class ArrayRow(
     override fun any(i: Int) = v[i]
 }
 
-/** A [ForestDb] over something that runs a statement with its numbers written into the SQL (all the add-on's arguments are numbers). */
 abstract class ListDb : ForestDb {
     abstract fun rows(sql: String): List<Array<Any?>>
 
@@ -47,9 +45,7 @@ abstract class ListDb : ForestDb {
     }
 }
 
-/** What the forest tests share: the add-on's reference vectors (src/test/resources/forest/) and a JSON diff. */
 object ForestTestSupport {
-    /** The zone the reference was made in (make_ref.py). */
     val ZONE: ZoneId = ZoneId.of("America/New_York")
 
     private fun text(path: String): String =
@@ -60,7 +56,6 @@ object ForestTestSupport {
 
     fun fixture(name: String): JsonElement = Json.parseToJsonElement(text("$name.json"))
 
-    /** `locales/<name>.json` of the add-on, as the caller of ForestPayload hands it over. */
     fun locale(name: String): String? =
         try {
             text("locales/$name.json")
@@ -68,7 +63,6 @@ object ForestTestSupport {
             null
         }
 
-    /** What a comparison counted: leaf fields compared, and the ones that differ (the first few, by path). */
     class Diff {
         var compared = 0
         var different = 0
@@ -82,7 +76,6 @@ object ForestTestSupport {
         override fun toString() = "compared=$compared different=$different ${first.joinToString("; ")}"
     }
 
-    /** Compares [expected] (the add-on's) with [actual] (ours): numbers by value, `ignore` paths skipped. */
     fun compare(
         expected: JsonElement?,
         actual: JsonElement?,
@@ -96,7 +89,7 @@ object ForestTestSupport {
                 for (k in expected.keys + actual.keys) compare(expected[k], actual[k], diff, "$path.$k", ignore)
             }
             expected is JsonArray && actual is JsonArray -> {
-                diff.compared++ // (its length)
+                diff.compared++
                 if (expected.size != actual.size) diff.note("$path: size ${expected.size} != ${actual.size}")
                 for (i in 0 until minOf(expected.size, actual.size)) compare(expected[i], actual[i], diff, "$path[$i]", ignore)
             }

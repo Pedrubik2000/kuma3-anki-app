@@ -57,7 +57,6 @@ class BrowserMultiColumnAdapter(
     val fontSizeScalePercent =
         sharedPrefs().getInt("relativeCardBrowserFontSize", DEFAULT_FONT_SIZE_RATIO)
 
-    // Search updates must not change the adapter's rows before RecyclerView is notified.
     private var rows: List<CardOrNoteId> = viewModel.cards.toList()
 
     @MainThread

@@ -355,7 +355,6 @@ class IntentHandler : AbstractIntentHandler() {
         /** `anki://x-callback-url/browser` deep link */
         OPEN_BROWSER,
 
-        /** kuma3: one of its screens for another app ([Kuma3Screens]) */
         KUMA3_SCREEN,
         COPY_DEBUG_INFO,
     }

@@ -118,13 +118,10 @@ val collectionMethods =
         "getIgnoredBeforeCount" to { bytes -> getIgnoredBeforeCountRaw(bytes) },
         "getRetentionWorkload" to { bytes -> getRetentionWorkloadRaw(bytes) },
         "simulateFsrsWorkload" to { bytes -> simulateFsrsWorkloadRaw(bytes) },
-        // JSchoreels FSRS-7 fork additions used by the deck options page
         "evaluateParams" to { bytes -> evaluateParamsRaw(bytes) },
         "rwkvOfflineInstantPassStep" to { bytes -> backend.rwkvOfflineInstantPassStepRaw(input = bytes) },
         "rwkvOfflineForecast" to { bytes -> backend.rwkvOfflineForecastRaw(input = bytes) },
         "rwkvOfflineCurveReschedule" to { bytes -> backend.rwkvOfflineCurveRescheduleRaw(input = bytes) },
-        // kuma3: Deck Options' RWKV workload simulation / "Compare RWKV with FSRS"
-        // (the desktop runs these in its Python; here the backend's offline layer)
         "rwkvWorkloadAvailable" to { bytes -> backend.rwkvOfflineWorkloadAvailableRaw(input = bytes) },
         "startRwkvWorkload" to { bytes -> backend.rwkvOfflineWorkloadStartRaw(input = bytes) },
         "cancelRwkvWorkload" to { bytes -> backend.rwkvOfflineWorkloadCancelRaw(input = bytes) },
@@ -141,16 +138,11 @@ val collectionMethods =
         // https://github.com/ankitects/anki/pull/4326 -> saveCustomColours should be no-op in mobile clients
         "saveCustomColours" to { bytes -> backendIdentity(bytes) },
         "getCustomColours" to { bytes -> getCustomColoursRaw(bytes) },
-        // kuma3: the fork's build 118 Deck Options (Session Preview; "Classic view" is a desktop profile setting)
         "previewStudySession" to { bytes -> backend.previewStudySessionRaw(input = bytes) },
         "getProfileConfigJson" to { bytes -> getProfileConfigJson(bytes) },
         "setProfileConfigJson" to { bytes -> setProfileConfigJson(bytes) },
-    ).apply { putAll(SearchStatsExtended.methods) } // kuma3: the statistics page's Search Stats Extended
+    ).apply { putAll(SearchStatsExtended.methods) }
 
-/**
- * kuma3: the desktop keeps these in its profile (per device, not synced); here they are app
- * preferences. A key never set answers JSON null, as the desktop's `profile.get`.
- */
 private const val PROFILE_CONFIG_PREFIX = "kuma3ProfileConfig_"
 
 private fun getProfileConfigJson(bytes: ByteArray): ByteArray {

@@ -18,14 +18,12 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
-/** The file the past days are kept in: written whole, read back the same, and refused when it is not that file. */
 class PastStoreTest {
     @get:Rule
     val folder = TemporaryFolder()
 
     private val cutoff = 1_792_648_800L
 
-    /** The file's own day: every day in it is counted from here. */
     private val base = (cutoff / 86_400).toInt()
 
     private fun key() =
@@ -139,7 +137,7 @@ class PastStoreTest {
         val f = file()
         PastStore.write(f, sample())
         val bytes = f.readBytes()
-        val other = bytes.copyOf().also { it[7] = 99 } // the format number, after the 4 bytes of magic
+        val other = bytes.copyOf().also { it[7] = 99 }
         f.writeBytes(other)
         assertNull(PastStore.read(f))
         f.writeBytes(ByteArray(300) { (it * 7).toByte() })
@@ -207,7 +205,7 @@ class PastStoreTest {
     fun aFailedWriteLeavesNoTemporaryFile() {
         val dir = File(folder.root, "ro").also { it.mkdirs() }
         val f = File(dir, "forest-1.bin")
-        f.mkdirs() // a directory where the file should go: the move fails
+        f.mkdirs()
         PastStore.write(f, sample())
         assertFalse(File(f.path + ".tmp").exists())
     }

@@ -7,11 +7,6 @@ import com.ichi2.anki.forest.data.Marks
 import kotlinx.coroutines.CancellationException
 import timber.log.Timber
 
-/**
- * Keeps the deck list footers' results (forecast, time per deck, heatmap) until what they read
- * changes, so tapping between decks doesn't recompute them. The collection's own modified time
- * can't be the key: selecting a deck saves the current deck and bumps it.
- */
 object Kuma3Cache {
     private class Entry(
         val key: List<Long>,
@@ -21,10 +16,6 @@ object Kuma3Cache {
 
     private val entries = HashMap<String, Entry>()
 
-    /**
-     * Newest review, newest card change (reviews, sync, edits), newest options change, when the forest's marked days
-     * were last written (only that config row: the rest of the config changes on every deck selection), and the day.
-     */
     private suspend fun fingerprint(): List<Long> =
         withCol {
             db
@@ -38,12 +29,10 @@ object Kuma3Cache {
                 }
         }
 
-    /** Drops the results whose name starts with [prefix]: the mtime above counts whole seconds, two writes may share one. */
     fun forget(prefix: String) {
         synchronized(entries) { entries.keys.removeAll { it.startsWith(prefix) } }
     }
 
-    /** [load]'s last result while the fingerprint is the same and it is younger than [maxAgeMs]. */
     @Suppress("UNCHECKED_CAST")
     suspend fun <T> get(
         name: String,
@@ -61,7 +50,6 @@ object Kuma3Cache {
     }
 }
 
-/** Runs one of the deck list's extras; a failure is logged and gives null, so the list still shows. */
 suspend fun <T> quietly(
     what: String,
     block: suspend () -> T,

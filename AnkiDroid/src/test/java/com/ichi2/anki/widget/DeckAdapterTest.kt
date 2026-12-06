@@ -115,7 +115,6 @@ class DeckAdapterTest : RobolectricTest() {
 
     private fun DeckPicker.deckHolder(deckId: DeckId): DeckAdapter.ViewHolder {
         val decks = deckPickerBinding.decks
-        // kuma3: the list is a ConcatAdapter (Player box, decks, extras)
         val concat = decks.adapter as ConcatAdapter
         val adapter = concat.adapters.filterIsInstance<DeckAdapter>().single()
         val offset = concat.adapters.takeWhile { it !== adapter }.sumOf { it.itemCount }

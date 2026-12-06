@@ -75,7 +75,6 @@ open class PageWebViewClient : SafeWebViewClient() {
         if (path == "/favicon.png") {
             return WebResourceResponse("image/x-icon", null, ByteArrayInputStream(byteArrayOf()))
         }
-        // kuma3: the Anki XP theme's Tahoma for pages.css
         if (path == "/_xp/tahoma.ttf" || path == "/_xp/tahomabd.ttf") {
             val font = if (path.endsWith("bd.ttf")) R.font.xp_tahoma_bold else R.font.xp_tahoma
             return WebResourceResponse("font/ttf", null, view.context.resources.openRawResource(font))
@@ -116,11 +115,8 @@ open class PageWebViewClient : SafeWebViewClient() {
                 """document.body.style.setProperty("background-color", "$bgColor", "important");
                     console.log("Background color set");""",
             )
-            // kuma3: the Anki XP day theme restyles the backend pages (assets/xp/pages.css); the other themes
-            // get small fixes to the fork's Deck Options page (assets/kuma3/pages.css)
             val xp = Themes.currentTheme == DayTheme.XP
             run {
-                // the congrats page also gets the XP desktop and window (assets/xp/congrats.css)
                 val sheets =
                     when {
                         !xp -> listOf("kuma3/pages.css")
@@ -137,7 +133,6 @@ open class PageWebViewClient : SafeWebViewClient() {
                 webView.evaluateAfterDOMContentLoaded(
                     "var s = document.createElement('style'); s.textContent = ${JSONObject.quote(css)}; document.head.appendChild(s);",
                 )
-                // and its Easter egg (assets/xp/congrats.js)
                 if (xp && url.orEmpty().contains("/congrats")) {
                     webView.evaluateAfterDOMContentLoaded(
                         webView.context.assets

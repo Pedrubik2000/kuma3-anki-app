@@ -30,15 +30,6 @@ import timber.log.Timber
 import java.io.File
 import java.net.URLDecoder
 
-/**
- * The desktop "Lofi" add-on (anki-lofi) for kuma3: lofi music while you study, from the Chillhop
- * and Lofi Girl tracklists of lowfi (streamed), from tracks downloaded once for offline use, or
- * from a folder on the phone. It keeps playing in the background ([LofiService] shows the media
- * notification), and fades down while anything else plays (a card's [sound:] audio, its own
- * <audio>/<video>, TTS), like the add-on's ducking.
- *
- * The button is [LofiButton] (deck list and reviewer, Settings > kuma3 > Lofi button).
- */
 object Lofi {
     enum class Source(
         @StringRes val label: Int,
@@ -49,9 +40,8 @@ object Lofi {
         FOLDER(R.string.kuma3_lofi_source_folder),
     }
 
-    /** One playlist at a time: this many random tracks, then a new random set. */
     private const val PLAYLIST_SIZE = 50
-    private const val DUCK = 0.2f // the add-on's duck_percent
+    private const val DUCK = 0.2f
     private const val DUCK_FADE_MS = 250L
     private const val UNDUCK_FADE_MS = 800L
     private const val UNDUCK_DELAY_MS = 500L
@@ -69,7 +59,6 @@ object Lofi {
             reload()
         }
 
-    /** 0–100, the player's own volume (under the phone's media volume). */
     var volume: Int
         get() = prefs.getInt("volume", 70)
         set(value) {
@@ -83,7 +72,6 @@ object Lofi {
             prefs.edit { putString("folder", value?.toString()) }
         }
 
-    /** Listeners for the buttons (playing state, track). Called on the main thread. */
     val listeners = mutableListOf<() -> Unit>()
 
     private var playerOrNull: ExoPlayer? = null
@@ -115,7 +103,6 @@ object Lofi {
         if (player.hasNextMediaItem()) player.seekToNextMediaItem() else reload(playAfter = true)
     }
 
-    /** A new random playlist from the current source. */
     private fun reload(playAfter: Boolean = isPlaying) {
         val items = tracks(source).shuffled().take(PLAYLIST_SIZE)
         player.setMediaItems(items)
@@ -124,7 +111,6 @@ object Lofi {
         notifyListeners()
     }
 
-    /** All tracks of [source] (may be empty: nothing downloaded, no folder chosen). */
     fun tracks(source: Source): List<MediaItem> =
         when (source) {
             Source.CHILLHOP -> tracklist("chillhop", "Chillhop")
@@ -139,10 +125,6 @@ object Lofi {
             Source.FOLDER -> folderTracks()
         }
 
-    /**
-     * lowfi's tracklist format (assets/lofi/<name>.txt, from the add-on): the first line is the
-     * base URL, then one track per line, `path` or `path!Title`.
-     */
     private fun tracklist(
         name: String,
         artist: String,
@@ -182,11 +164,8 @@ object Lofi {
                 .build(),
         ).build()
 
-    // ------------------------------------------------------------------ player
-
     private fun createPlayer(): ExoPlayer =
         ExoPlayer.Builder(context).build().apply {
-            // no audio focus: card audio must not pause the music, it ducks it (see [Ducking])
             setAudioAttributes(
                 AudioAttributes
                     .Builder()
@@ -195,7 +174,7 @@ object Lofi {
                     .build(),
                 false,
             )
-            setHandleAudioBecomingNoisy(true) // headphones out: pause
+            setHandleAudioBecomingNoisy(true)
             repeatMode = Player.REPEAT_MODE_ALL
             addListener(
                 object : Player.Listener {
@@ -213,7 +192,6 @@ object Lofi {
 
                     override fun onPlayerError(error: PlaybackException) {
                         Timber.w(error, "lofi: track failed")
-                        // a dead link or no internet: try a few more, then stop
                         if (++errors <= SKIPS_ON_ERROR && hasNextMediaItem()) {
                             seekToNextMediaItem()
                             prepare()
@@ -233,10 +211,9 @@ object Lofi {
 
     private fun notifyListeners() = listeners.toList().forEach { it() }
 
-    /** Fades the music under any other audio playing on the phone (this app's or another's). */
     private object Ducking {
         private var animator: ValueAnimator? = null
-        private var callback: Any? = null // AudioManager.AudioPlaybackCallback (API 26+)
+        private var callback: Any? = null
         private val unduck = Runnable { fade(1f, UNDUCK_FADE_MS) }
 
         fun watch(playing: Boolean) {
@@ -258,7 +235,6 @@ object Lofi {
             }
         }
 
-        /** [active] counts every playing stream, the music's own included. */
         private fun onChanged(active: Int) {
             main.removeCallbacks(unduck)
             if (active > 1) {
@@ -285,17 +261,10 @@ object Lofi {
         }
     }
 
-    // ------------------------------------------------------------------ offline downloads
-
-    /** App-specific storage: no permission needed, removed with the app. */
     private fun downloadDir() = File(context.getExternalFilesDir(Environment.DIRECTORY_MUSIC), "lofi").apply { mkdirs() }
 
     fun downloadedCount() = downloadDir().walkTopDown().count { it.isFile && it.extension == "mp3" }
 
-    /**
-     * Queues [count] random tracks of [from] (not downloaded yet) in Android's download manager,
-     * which shows its own progress notification and carries on in the background.
-     */
     fun download(
         from: Source,
         count: Int,
@@ -335,9 +304,6 @@ object Lofi {
         if (source == Source.DOWNLOADED) reload()
     }
 
-    // ------------------------------------------------------------------ own folder
-
-    /** Audio files in the chosen folder and its subfolders (Storage Access Framework). */
     private fun folderTracks(): List<MediaItem> {
         val tree = folder ?: return emptyList()
         val out = mutableListOf<MediaItem>()
@@ -377,14 +343,12 @@ object Lofi {
         return out
     }
 
-    /** After choosing a folder: keep access across restarts, and play from it. */
     fun useFolder(tree: Uri) {
         context.contentResolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         folder = tree
         source = Source.FOLDER
     }
 
-    /** The service is gone (swiped away while paused): free the player. */
     fun release() {
         Ducking.watch(false)
         playerOrNull?.release()

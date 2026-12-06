@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- kuma3's own texts. Spanish: values-es/kuma3_strings.xml (keep both in step). Keys and fixed values: kuma3.xml -->
-<!-- not on Crowdin: DuplicateCrowdInStrings is for AnkiDroid's own files -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="DuplicateCrowdInStrings">
-    <!-- Statistics: Search Stats Extended's calibration graphs (pages/SearchStatsExtended.kt) -->
     <string name="kuma3_cal_fsrs">FSRS is being tested on reviews it was not trained on (once per test fold, as on the desktop). Time left: %s.</string>
     <string name="kuma3_cal_rwkv">RWKV is going through your whole history once (%1$d%%). Time left: %2$s. Until it is done, decks with RWKV-Instant order show no reviews; you can leave the statistics.</string>
     <string name="kuma3_cal_rwkv_wait">Waiting for RWKV to finish loading (%d%%).</string>
@@ -11,7 +8,6 @@
     <string name="kuma3_cal_start" maxLength="41">Start</string>
     <string name="kuma3_cal_minutes">about %d min</string>
     <string name="kuma3_cal_under_minute">less than a minute</string>
-    <!-- Settings > kuma3 (preferences_kuma3.xml, Kuma3SettingsFragment) -->
     <string name="kuma3_settings_summary">Heatmap • Time per deck • Leaderboard • RWKV • Updates</string>
     <string name="kuma3_pref_deck_list" maxLength="41">Deck list</string>
     <string name="kuma3_pref_heatmap" maxLength="41">Review heatmap</string>
@@ -43,7 +39,6 @@
     <string name="kuma3_nature_tumbleweeds" maxLength="41">Tumbleweeds</string>
     <string name="kuma3_nature_tumbleweeds_hint">When your overdue reviews reach twice what you usually do in a day.</string>
     <string name="kuma3_nature_restart">Start again from %1$s</string>
-    <!-- a changed row: its value, and what the level has -->
     <string name="kuma3_nature_changed">%1$s · %2$s: %3$d</string>
     <plurals name="kuma3_nature_days_without_reviews">
         <item quantity="one">%d day without reviews</item>
@@ -141,7 +136,6 @@
     <string name="kuma3_leaderboard" maxLength="28">Leaderboard</string>
     <string name="kuma3_custom_study" maxLength="28">Custom study</string>
 
-    <!-- in-app updates (Kuma3Update) -->
     <string name="kuma3_pref_updates" maxLength="41">Updates</string>
     <string name="kuma3_pref_update_check" maxLength="41">Check for updates</string>
     <string name="kuma3_pref_update_check_summary">Once a day, asks GitHub for a newer kuma3 Anki release and offers to install it</string>
@@ -158,7 +152,6 @@
     <string name="kuma3_update_download_failed">Download failed: %s</string>
     <string name="kuma3_update_damaged">the download is damaged</string>
 
-    <!-- Anki XP (com.ichi2.anki.xp) -->
     <string name="kuma3_xp_quest_reps">Do %d reps</string>
     <string name="kuma3_xp_quest_combo">Reach a %d-rep combo</string>
     <string name="kuma3_xp_quest_fast">%d speed bonuses</string>
@@ -306,7 +299,6 @@
         <item quantity="other">%d Minutes Remaining</item>
     </plurals>
 
-    <!-- leaderboard (com.ichi2.anki.leaderboard) -->
     <string name="kuma3_lb_rank">Rank</string>
     <string name="kuma3_lb_username">Username</string>
     <string name="kuma3_lb_reviews_today">Reviews today</string>
@@ -337,7 +329,6 @@
     <string name="kuma3_lb_users_home_title">Users on the home screen</string>
     <string name="kuma3_lb_users_home_message">How many rows the board below the decks shows (1 to %d).</string>
 
-    <!-- deck list boxes, heatmap, RWKV forecast, lofi, reviewer -->
     <string name="kuma3_box_activity">Activity</string>
     <string name="kuma3_box_forest">Memory Forest</string>
     <string name="kuma3_box_rwkv_recall">RWKV recall</string>
@@ -402,7 +393,6 @@
         <item quantity="one">%1$s card due on %2$s</item>
         <item quantity="other">%1$s cards due on %2$s</item>
     </plurals>
-    <!-- Local crash log (kuma3/CrashLog.kt) -->
     <string name="kuma3_crash_title">kuma3 closed unexpectedly</string>
     <string name="kuma3_crash_message">A crash log was saved. You can copy it or share it so it can be fixed.</string>
     <string name="kuma3_crash_copy" maxLength="41">Copy</string>

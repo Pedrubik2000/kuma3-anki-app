@@ -19,18 +19,12 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.lang.ref.WeakReference
 
-/**
- * One row below the decks (DeckPicker puts it in a ConcatAdapter after the deck list): the group
- * board, at most [Leaderboard.maxUsers] rows ([Leaderboard.homeRows]). Empty until signed in and a
- * board was received. Tapping it opens the board dialog.
- */
 class LeaderboardFooter(
     private val deckPicker: DeckPicker,
 ) : FrameAdapter() {
     companion object {
         private var current = WeakReference<LeaderboardFooter>(null)
 
-        /** Redraw the board below the decks from the last server reply. */
         fun refresh() {
             current.get()?.reload()
         }
@@ -40,20 +34,17 @@ class LeaderboardFooter(
     private var list: RecyclerView? = null
     private var listWidth = 0
 
-    /** Redraw when the deck list's width changes (rotation, the divider between the panes). */
     private val onListLayout =
         View.OnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
             if (view.width != listWidth) {
                 listWidth = view.width
-                @Suppress("NotifyDataSetChanged") // a single row
+                @Suppress("NotifyDataSetChanged")
                 view.post { notifyDataSetChanged() }
             }
         }
 
     init {
         current = WeakReference(this)
-        // also whenever the deck list reloads (on resume, e.g. back from Settings > kuma3; after a
-        // sync): the board is cached, so this is cheap
         with(deckPicker) { viewModel.flowOfDecksReloaded.launchCollectionInLifecycleScope { readBoard() } }
     }
 
@@ -68,10 +59,6 @@ class LeaderboardFooter(
         list = null
     }
 
-    /**
-     * Read the board in the background (the saved reply is large), then redraw, even when the
-     * board is the same: an option (rows, medals, focus) changed.
-     */
     private fun reload() {
         deckPicker.lifecycleScope.launch { readBoard(redraw = true) }
     }
@@ -79,12 +66,11 @@ class LeaderboardFooter(
     private suspend fun readBoard(redraw: Boolean = false) {
         val fresh =
             quietly("leaderboard") {
-                // Settings > kuma3 > Leaderboard
                 if (Leaderboard.isSignedIn && Kuma3Settings.leaderboard) Leaderboard.board() else null
             }
         if (fresh == board && !redraw) return
         board = fresh
-        @Suppress("NotifyDataSetChanged") // a single row
+        @Suppress("NotifyDataSetChanged")
         notifyDataSetChanged()
     }
 
@@ -99,8 +85,6 @@ class LeaderboardFooter(
         val density = context.resources.displayMetrics.density
         val margin = (12 * density).toInt()
         holder.frame.removeAllViews()
-        // The board is built from a saved server reply. If it cannot be drawn, leave the row
-        // empty: an exception here would crash the deck list on every start.
         val table =
             try {
                 boardTable(context, Leaderboard.homeRows(board), board.rows.size, maxWidth = (list?.width ?: 0) - margin * 2)
@@ -109,8 +93,6 @@ class LeaderboardFooter(
                 return
             }
         holder.frame.addView(
-            // centred in the deck list, like the "Studied N cards" line; the caption starts at
-            // the table's left edge
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL

@@ -1,5 +1,4 @@
 <!doctype html>
-<!-- kuma3's page for Memory Forest (ForestFooter.kt fills the three __MARKERS__): the add-on's phone card, as AnkiDroid shows it -->
 <html class="__THEME__"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="forest.css">
@@ -7,10 +6,8 @@
 <style>
 html, body { margin: 0; background: transparent; overflow: hidden; }
 #wrap { display: flow-root; }
-/* phone.js stretches its stage to the screen's height and offers full screen, which this row has neither room nor use for; and no "synced" line */
 .af-phone-stage { min-height: 0 !important; }
 .af-phone-note, .af-turn.af-expand { display: none !important; }
-/* kuma3's "+ Mark a day": a quiet link at the start of the heatmap's key line (a 46px tap area around its 13px words) */
 .kuma-mark { order: 0; flex: none; position: relative; margin: 0 12px 0 0; padding: 8px 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; line-height: 1.1; color: __LINK__; -webkit-tap-highlight-color: transparent; }
 .kuma-mark::after { content: ''; position: absolute; left: -8px; right: -8px; top: -8px; bottom: -8px; }
 .kuma-mark:active { opacity: 0.6; }
@@ -22,18 +19,15 @@ html, body { margin: 0; background: transparent; overflow: hidden; }
 (function () {
   var el = document.getElementById('memory-forest-phone-data'), d = {};
   try { d = JSON.parse(el.textContent); } catch (e) {}
-  // (d.parts, the payload's own: each scenery and tile-style file of the days' scenes, by its path under this folder, where phone.js finds it)
   d.script = 'forest.bundle.js';
   d.animations = __ANIMATE__;
   el.textContent = JSON.stringify(d).replace(/</g, '\\u003c');
-  // phone.js sizes the forest to the screen's height too: this page is as tall as its content, so it is told a roomy screen
   Object.defineProperty(window, 'innerHeight', { get: function () { return 1200; } });
 })();
 </script>
 <script src="forest.bundle.js"></script>
 <script src="phone.js" data-root="memory-forest-phone"></script>
 <script>
-// the row's height for the app (KumaForest, ForestFooter.kt): the page's own height, or 0 while there is no forest to show
 (function () {
   var wrap = document.getElementById('wrap'), root = document.getElementById('memory-forest-phone'), last = -1;
   function report() {
@@ -43,7 +37,6 @@ html, body { margin: 0; background: transparent; overflow: hidden; }
     last = h;
     if (window.KumaForest) window.KumaForest.height(h);
   }
-  // "+ Mark a day" (the app's dialog: KumaForest.mark), put back whenever the calendar builds its footer again
   function link() {
     var foot = root.querySelector('.af-cal-foot');
     if (!foot || foot.querySelector('.kuma-mark') || !window.KumaForest) return;

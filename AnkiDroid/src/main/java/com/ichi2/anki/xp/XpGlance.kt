@@ -13,12 +13,6 @@ import org.json.JSONObject
 import timber.log.Timber
 import kotlin.math.roundToInt
 
-/**
- * Anki XP on the Statistics page: an "At a glance" group box above Today with the four numbers a quick check
- * needs (due today, due tomorrow, studied today, retention against the deck's target), for the deck the page
- * shows, then a Player box with the reward (level, today's XP, streak, goal: the Home Player box's numbers). Read here in Kotlin and injected into the backend page, so pages.css draws it like every other
- * section. Only with the Anki XP day theme.
- */
 object XpGlance {
     private class Glance(
         val due: Int,
@@ -78,7 +72,6 @@ object XpGlance {
                     ms = it.getLong(1)
                 }
             }
-        // Anki's own retention: each card's first review of the day with an interval of a day or more
         var passed = 0
         var reviewed = 0
         col.db
@@ -171,7 +164,6 @@ object XpGlance {
             )}
             </div>
             <p class="xp-glance-deck">${esc(c.getString(R.string.kuma3_xp_glance_all_decks))}</p>"""
-        // The graphs render after the page loads, so wait for the first section; keep the two boxes and refresh them.
         return """(function () {
             var boxes = [["xp-glance", ${JSONObject.quote(html)}], ["xp-player", ${JSONObject.quote(player)}]], tries = 0;
             (function place() { boxes.forEach(function (b) {

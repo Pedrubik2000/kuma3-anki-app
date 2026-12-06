@@ -7,7 +7,6 @@ import java.security.MessageDigest
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/** One tree: the cards first studied on one Anki day. Optional fields are only sent when set. */
 class Tree(
     val day: Int,
     val ago: Int,
@@ -21,10 +20,8 @@ class Tree(
     val remembered: Double,
     val strength: Double,
     val struggling: Int,
-    /** False when "% remembered" is a guess, not a forgetting curve. */
     val measured: Boolean,
 ) {
-    /** Cards remembered three weeks and more (the animals' milestones add it up; the page never reads it). */
     var mature = 0
     var suspended: Int? = null
     var leeches: Int? = null
@@ -34,7 +31,6 @@ class Tree(
     var big: Int? = null
     var cured: Int? = null
 
-    /** Wild's fire: 1 while the tree blazes, less each day studied; [smoke] 1 on the day before. */
     var burn: Double? = null
     var smoke: Int? = null
 
@@ -52,7 +48,6 @@ class Tree(
             it.smoke = smoke
         }
 
-    /** The tree as the add-on holds it (`forPage` false) or as the page is sent it (`day` and `mature` left out). */
     fun toMap(forPage: Boolean = true): Map<String, Any?> {
         val m = LinkedHashMap<String, Any?>()
         if (!forPage) m["day"] = day
@@ -82,7 +77,6 @@ class Tree(
     }
 }
 
-/** The numbers the page shows. */
 data class Stats(
     val trees: Int,
     val cards: Int,
@@ -127,7 +121,6 @@ data class Stats(
         )
 }
 
-/** The oldest trees folded into one summary: the deep forest at the back. */
 class Merged(
     val count: Int,
     val cards: Int,
@@ -151,7 +144,6 @@ class Merged(
         )
 }
 
-/** The forest built from the rows: trees (oldest first), the numbers, the animals, and the days it was read from. */
 class Forest(
     val trees: List<Tree>,
     val stats: Stats,
@@ -168,7 +160,6 @@ class Forest(
     ) = Forest(trees, stats, visitors, forestSeed, reviewDays, dayReviews, dayTime, merged)
 }
 
-/** Turns a collection's cards and review log into forest trees. */
 object ForestData {
     const val MATURE_DAYS = 21
     const val OLD_DAYS = 180
@@ -180,28 +171,20 @@ object ForestData {
     const val OLD = 4
     const val ANCIENT = 5
 
-    /** A day whose cards are mostly still in their first learning steps stays a sapling. */
     const val SAPLING_LEARNING_SHARE = 0.5
 
-    /** Cards a day needs for a medium, then a large crown. */
     val CROWN_SIZE_CARDS = intArrayOf(15, 40)
 
-    /** About a third of the trees are conifers, picked by each day's seed. */
     const val PINE_PERCENT = 34
 
-    /** Share of struggling cards that makes health 1, 2, 3. */
     val HEALTH_THRESHOLDS = doubleArrayOf(0.12, 0.25, 0.45)
 
-    /** Forgetting is part of learning new cards, so trees only yellow once they have matured. */
     const val HEALTH_MIN_STAGE = MATURE
 
-    /** A break has to be this long to be worth marking: a week away is a pond, a long weekend is not. */
     const val BREAK_DAYS = 7
 
-    /** A break makes a pond only while the forest has this many trees for each of its ponds (one at least). */
     const val TREES_PER_POND = 20
 
-    /** Trees drawn one by one; older ones become the deep forest at the back. */
     const val MAX_INDIVIDUAL_TREES = 730
 
     private fun seed(day: Int): Int {
@@ -210,7 +193,6 @@ object ForestData {
         return v and 0x7FFFFFFF
     }
 
-    /** One tree, however the numbers were arrived at. */
     fun makeTree(
         day: Int,
         ago: Int,
@@ -278,7 +260,6 @@ object ForestData {
         return Forest(trees, stats, Milestones.visitors(stats), trees.firstOrNull()?.seed ?: 0, emptySet(), emptyMap(), emptyMap())
     }
 
-    /** [forest] with only [trees] standing (after an asteroid): its stats and animals counted again from them, its streak from [reviewDays], its reviews [reviews]. */
     fun rebuild(
         forest: Forest,
         trees: List<Tree>,
@@ -317,10 +298,6 @@ object ForestData {
 
     private fun health(strugglingShare: Double): Int = HEALTH_THRESHOLDS.count { strugglingShare >= it }
 
-    /**
-     * (current streak, longest streak), in days studied. A streak survives until today ends, and over [free]
-     * days (no review, nothing due), which it passes without growing.
-     */
     fun streaks(
         reviewDays: Set<Int>,
         free: Set<Int> = emptySet(),
@@ -328,7 +305,7 @@ object ForestData {
         if (reviewDays.isEmpty()) return 0 to 0
         var current = 0
         var d = 0
-        while (d in reviewDays || d in free || d == 0) { // (today may not be studied yet)
+        while (d in reviewDays || d in free || d == 0) {
             if (d in reviewDays) current++
             d++
         }
@@ -346,12 +323,6 @@ object ForestData {
         return current to longest
     }
 
-    /**
-     * The missed days (as `ago`) a streak of 6 or 5 days a week passes over as it does a day with nothing due: in
-     * each week (starting on [weekStart], as the page counts days: Sunday 0), the first [perWeek] days with cards
-     * due and no review, from the day this was chosen ([since], days ago), or the first review if later, to
-     * yesterday. Today is never one.
-     */
     fun daysOff(
         reviewDays: Set<Int>,
         free: Set<Int>,
@@ -363,10 +334,10 @@ object ForestData {
         if (perWeek == 0 || since == null || reviewDays.isEmpty()) return emptySet()
         val used = HashMap<Long, Int>()
         val out = LinkedHashSet<Int>()
-        for (d in minOf(since, reviewDays.max()) downTo 1) { // oldest first: a week's first misses are its days off
+        for (d in minOf(since, reviewDays.max()) downTo 1) {
             if (d in reviewDays || d in free) continue
             val day = today.minusDays(d.toLong())
-            val weekday = day.dayOfWeek.value - 1 // Monday 0, as Python's
+            val weekday = day.dayOfWeek.value - 1
             val week = day.minusDays(Math.floorMod((weekday + 1) % 7 - weekStart, 7).toLong()).toEpochDay()
             if ((used[week] ?: 0) < perWeek) {
                 used[week] = (used[week] ?: 0) + 1
@@ -376,11 +347,6 @@ object ForestData {
         return out
     }
 
-    /**
-     * (days_ago of the day that ended the break, length) for each stretch of at least BREAK_DAYS days without
-     * reviews, oldest first. A break still in progress is ignored. With [countsFrom] (days ago) only the days from
-     * then on count.
-     */
     fun breaks(
         reviewDays: Set<Int>,
         oldest: Int,
@@ -400,16 +366,11 @@ object ForestData {
         return out
     }
 
-    /**
-     * Mark each break on the first tree planted after it: its `gap` (days away) and the dates it ran. Breaks with
-     * no tree between them, or only one, were one spell away: they make one pond, as long as all the days away.
-     */
     private fun ponds(
         trees: List<Tree>,
         breaks: List<Pair<Int, Int>>,
         dateOf: (Int) -> String,
     ) {
-        // [index of the tree after it, days away, days_ago it began, days_ago it ended]
         val ponds = ArrayList<IntArray>()
         for ((resumed, length) in breaks) {
             val i = trees.indexOfFirst { it.ago <= resumed }.let { if (it < 0) trees.size else it }
@@ -420,7 +381,6 @@ object ForestData {
                 ponds.add(intArrayOf(i, length, resumed + length, resumed + 1))
             }
         }
-        // Oldest first, each by the trees planted before it, so that what comes later never changes it.
         var kept = 0
         for ((i, days, began, ended) in ponds) {
             if (kept >= maxOf(1, i / TREES_PER_POND)) continue
@@ -432,7 +392,6 @@ object ForestData {
         }
     }
 
-    /** Copies of [trees] with their ponds marked afresh from [reviewDays] (a deck's own forest has the main forest's breaks). */
     fun withPonds(
         trees: List<Tree>,
         reviewDays: Set<Int>,
@@ -460,12 +419,6 @@ object ForestData {
         var suspended = 0
     }
 
-    /**
-     * Group cards into daily trees and compute everything the renderer shows. [today] is the scheduler's day
-     * number; trees are keyed by absolute day number so their seed and position never change. [nowTs] is the
-     * clock (epoch seconds) the forgetting curves run to. With [countsFrom] (days ago) the ponds are only the
-     * breaks from then on.
-     */
     fun buildForest(
         rows: Rows,
         days: AnkiDays,
@@ -482,12 +435,11 @@ object ForestData {
             val c = cohorts.getOrPut(d) { Cohort() }
             c.n++
             val stab = card.stability
-            if (card.type == 1) { // still in initial learning
+            if (card.type == 1) {
                 c.learning++
             } else {
                 c.strengths.add(stab ?: maxOf(card.ivl, 0).toDouble())
             }
-            // a suspended card keeps its place in the tree as it stood when it was suspended: it can neither struggle nor slip
             if (card.queue == -1) {
                 c.suspended++
                 continue
@@ -498,22 +450,20 @@ object ForestData {
                 c.r.add(Memory.retrievability(stab, elapsed, card.decay))
             }
         }
-        // which day's tree each leech belongs to (a suspended leech is not among the cards above, so go by its first review)
         val leeches = HashMap<Int, Int>()
         for (cid in rows.leeches) {
             val d = days.ago((rows.firstLast[cid]?.first ?: cid) / 1000.0)
             if (d >= 0) leeches[d] = (leeches[d] ?: 0) + 1
         }
         val trees = ArrayList<Tree>()
-        for (d in cohorts.keys.sortedDescending()) { // oldest first
+        for (d in cohorts.keys.sortedDescending()) {
             val c = cohorts.getValue(d)
             val n = c.n
-            // health and recall are about the cards still being studied; suspended ones only hold the tree's size and stage
             val active = n - c.suspended
             val stage = stage(c.strengths, c.learning.toDouble() / n, d == 0)
             val health = if (active != 0 && stage >= HEALTH_MIN_STAGE) health(c.struggling.toDouble() / active) else 0
             val strength = if (c.strengths.isNotEmpty()) pyRound(median(c.strengths), 1) else 0.0
-            val measured = active != 0 && c.r.size >= active / 2.0 // most of the day's cards have a forgetting curve
+            val measured = active != 0 && c.r.size >= active / 2.0
             val remembered =
                 if (c.r.isNotEmpty()) {
                     pySum(c.r) / c.r.size
@@ -534,10 +484,6 @@ object ForestData {
         return Forest(made.trees, made.stats, made.visitors, made.forestSeed, rows.reviewDays, rows.dayReviews, rows.dayTime)
     }
 
-    /**
-     * Fold everything older than the newest [limit] trees into one summary: the deep forest at the back, so a
-     * ten-year forest costs the same to draw as a one-year one. The stats line still counts every tree.
-     */
     fun mergeOld(
         forest: Forest,
         limit: Int = MAX_INDIVIDUAL_TREES,
@@ -568,7 +514,6 @@ object ForestData {
         )
     }
 
-    /** Days between two dates, as Python's `(a - b).days`. */
     internal fun daysBetween(
         from: LocalDate,
         to: LocalDate,

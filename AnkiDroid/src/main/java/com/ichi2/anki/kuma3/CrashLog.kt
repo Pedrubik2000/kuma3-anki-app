@@ -30,11 +30,6 @@ import java.lang.ref.WeakReference
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-/**
- * Local crash log (ACRA stays off, nothing is sent): `filesDir/crash/last_crash.txt` and `prev_crash.txt`.
- * Java crashes are written by [install]'s handler; native crashes and ANRs of the last run are read from
- * the system's exit reasons on start. The dialog ([showIfUnseen], [show]) lets the user copy or share it.
- */
 object CrashLog {
     private const val PREFS = "kuma3_crash"
     private const val PREF_EXIT_SEEN = "kuma3_last_exit_seen"
@@ -43,13 +38,10 @@ object CrashLog {
     private const val MAX_TRACE = 200_000
     private const val MAX_COPY = 100_000
 
-    /** Marks an RWKV log (RWKV gave up loading) in place of a crash: its own dialog title. */
     private const val RWKV_KIND = "Kind: RWKV could not load\n"
 
-    /** The same RWKV failure is saved (and shown) at most once in this long. */
     private const val RWKV_REPEAT_MS = 24 * 60 * 60 * 1000L
 
-    /** The DeckPicker that last asked [showIfUnseen]: told when the exit-reason scan writes a file. */
     @Volatile private var deckPicker: WeakReference<Activity>? = null
 
     private fun dir(context: Context) = File(context.filesDir, "crash")
@@ -70,7 +62,6 @@ object CrashLog {
             "Device: ${Build.MANUFACTURER} ${Build.MODEL}, SDK ${Build.VERSION.SDK_INT}\n"
     }
 
-    /** Keeps the previous file as prev_crash.txt (at most two files). */
     @Synchronized
     private fun write(
         context: Context,
@@ -83,7 +74,6 @@ object CrashLog {
         last.writeText(text)
     }
 
-    /** The app's own last 400 logcat lines; gives up after about 1.5 s. */
     private fun logcat(): String =
         try {
             val p = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-v", "time", "-t", "400", "--pid", Process.myPid().toString()))
@@ -103,7 +93,6 @@ object CrashLog {
             ""
         }
 
-    /** Call as early as possible in Application.onCreate (not in the ACRA process). */
     fun install(context: Context) {
         val app = context.applicationContext ?: context
         val previous = Thread.getDefaultUncaughtExceptionHandler()
@@ -123,11 +112,6 @@ object CrashLog {
         RwkvOffline.onLoadFailed = ::rwkvLoadFailed
     }
 
-    /**
-     * RWKV gave up loading: an RWKV log (reason, settings, memory, the app's logcat) in the crash
-     * file's place, shown on the deck list. Not again for the same first reason line within a day
-     * (a phone whose RWKV always fails would get the dialog at every start).
-     */
     private fun rwkvLoadFailed(
         context: Context,
         reason: String,
@@ -143,7 +127,6 @@ object CrashLog {
         showOnDeckPicker()
     }
 
-    /** A new file was written while the app runs: the deck list shows it if it is in front. */
     private fun showOnDeckPicker() {
         Handler(Looper.getMainLooper()).post {
             val a = deckPicker?.get() ?: return@post
@@ -165,7 +148,6 @@ object CrashLog {
         return out.toString("UTF-8")
     }
 
-    /** Native crashes and ANRs newer than the last one looked at; the first run only sets the mark. */
     @RequiresApi(30)
     private fun readExitReasons(context: Context) {
         try {
@@ -203,7 +185,6 @@ object CrashLog {
         }
     }
 
-    /** DeckPicker: one dialog for a crash file the user has not seen. */
     fun showIfUnseen(activity: Activity) {
         deckPicker = WeakReference(activity)
         val ctx = activity.applicationContext
@@ -212,7 +193,6 @@ object CrashLog {
         show(activity)
     }
 
-    /** Settings > About: the same dialog, or a toast when nothing was saved. */
     fun show(activity: Activity) {
         if (activity.isFinishing || activity.isDestroyed) return
         val ctx = activity.applicationContext

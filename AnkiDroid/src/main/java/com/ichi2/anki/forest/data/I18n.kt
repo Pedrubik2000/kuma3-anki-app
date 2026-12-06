@@ -11,14 +11,6 @@ import kotlinx.serialization.json.boolean
 import java.time.LocalDate
 import kotlin.math.floor
 
-/**
- * The words in the reader's language, from the add-on's `locales/<lang>.json`: [locale] gives the text of one of
- * those files by its name ("en", "catalog", or a language tag such as "es"), or null when it is not there. Every
- * wording has an id; a wording a language lacks shows in English (en.json), as in the add-on.
- *
- * ponytail: plural rules for one/other, zero/one/other and other languages only (English, Spanish, French,
- * Portuguese, Japanese, Chinese); add the Slavic, Arabic ... rules of i18n.py with the first language that needs them.
- */
 class I18n(
     val lang: String,
     private val locale: (String) -> String?,
@@ -30,7 +22,6 @@ class I18n(
             JsonObject(emptyMap())
         }
 
-    /** A wording: its text, or its plural forms. */
     private fun word(e: JsonElement): Any? =
         when (e) {
             is JsonPrimitive -> if (e.isString) e.content else null
@@ -40,23 +31,20 @@ class I18n(
 
     private val scenery: JsonObject = read("scenery")
 
-    /** The add-on's scenery catalogue (`scenery.json`, handed over as the locale "scenery"): fails where there is none. */
     val presets: Presets by lazy { Presets(scenery) }
 
-    /** id -> English: the scenery files' own words (i18n_extra.py: `env.<key>`, `preset.<key>` ...), over them en.json. */
     private val english: Map<String, Any> =
         ((scenery["english"] as? JsonObject)?.mapValues { (it.value as JsonPrimitive).content } ?: emptyMap<String, Any>()) +
             read("en").mapNotNull { (k, v) -> word(v)?.let { k to it } }.toMap()
 
     private fun base(tag: String) = tag.substringBefore('-').lowercase()
 
-    /** id -> the translation, a language's own over its base language's ("pt-BR" over "pt"). */
     private val translations: Map<String, Any> by lazy {
         val parts = lang.split("-")
         val out = HashMap<String, Any>()
         for (i in 1..parts.size) {
             val name = parts.take(i).joinToString("-")
-            if (name == "en") continue // (English is en.json)
+            if (name == "en") continue
             for ((k, v) in read(name)) {
                 val text = (v as? JsonObject)?.get("text") ?: continue
                 word(text)?.let { out[k] = it }
@@ -65,10 +53,8 @@ class I18n(
         out
     }
 
-    /** Whether the add-on has words in this language (English counts): dates and numbers follow it only then. */
     private val translated: Boolean by lazy { base(lang) == "en" || translations.isNotEmpty() }
 
-    /** id -> the words the language shows: its translations over the English. */
     private val table: Map<String, Any> by lazy { english + translations }
 
     private val formatLang: String get() = if (lang == "en" || !translated) "en-US" else lang
@@ -86,7 +72,6 @@ class I18n(
         values: Map<String, Any>,
     ): String = if (values.isEmpty()) text else PLACEHOLDER.replace(text) { m -> values[m.groupValues[1]]?.toString() ?: m.value }
 
-    /** The wording [key] in the reader's language, its {placeholders} filled (the id itself, where there is no such wording). */
     @Suppress("UNCHECKED_CAST")
     fun t(
         key: String,
@@ -96,13 +81,11 @@ class I18n(
         return fill(if (found is String) found else (found as Map<String, String>)["other"] ?: key, values)
     }
 
-    /** A number as the language writes it: 3,581 or 3.581. */
     fun num(n: Long): String {
         val sep = GROUPING[base(formatLang)] ?: ","
         return String.format(java.util.Locale.ROOT, "%,d", n).replace(",", sep)
     }
 
-    /** The plural [key], in the form the language gives [n]; {n} is filled with the number as the language writes it. */
     fun tn(
         key: String,
         n: Int,
@@ -111,7 +94,6 @@ class I18n(
         val all = values + ("n" to num(n.toLong()))
         var found: Any = table[key] ?: key
         if (found is Map<*, *>) {
-            // (a wording the language lacks is English, and takes English's forms: never "21 tree")
             val own = key in translations
             val rule = if (own) pluralRule else "one_other"
             val count = Math.abs(floor(n + 0.5).toInt())
@@ -131,28 +113,23 @@ class I18n(
         short: Boolean,
     ): String = t(if (short) "month_short.${MONTHS[m - 1].take(3)}" else "month.${MONTHS[m - 1]}")
 
-    /** "17 October 2026", or "17 Oct 2026", in the reader's language. */
     fun dayMonthYear(
         d: LocalDate,
         short: Boolean = false,
     ): String = t("date.day_month_year", mapOf("day" to d.dayOfMonth, "month" to month(d.monthValue, short), "year" to d.year))
 
-    /** "17 October", or "17 Oct", in the reader's language. */
     fun dayMonth(
         d: LocalDate,
         short: Boolean = false,
     ): String = t("date.day_month", mapOf("day" to d.dayOfMonth, "month" to month(d.monthValue, short)))
 
-    /** The word of a thing with a dotted id: scenery("env", "natural"). */
     fun scenery(
         kind: String,
         key: String,
     ): String = t("$kind.$key")
 
-    /** What the page is sent: the language, how its dates and plurals go, and the words its scripts use that differ from English. */
     fun pageStrings(): Map<String, Any?> {
         val catalog = read("catalog")
-        // ponytail: without catalog.json (which ids the page's scripts use) every translated wording is sent: a superset, bigger
         val web =
             if (catalog.isEmpty()) {
                 null

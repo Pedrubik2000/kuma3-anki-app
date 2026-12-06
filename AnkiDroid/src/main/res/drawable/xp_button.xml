@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- kuma3 XP theme: a Windows XP push button (white-to-beige gradient, dark blue rounded border) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
 <item android:id="@+id/shape_background" android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp">
     <selector>

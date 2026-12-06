@@ -33,11 +33,6 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-/**
- * The pure functions of the Kotlin port against the add-on's Python (reference vectors made by
- * C:\dojo\work\tmp\teresa_forest\ref\make_ref.py, in src/test/resources/forest/). Every test counts the fields it
- * compared; the totals go to stdout.
- */
 class ForestDataTest {
     private val zone = ForestTestSupport.ZONE
 

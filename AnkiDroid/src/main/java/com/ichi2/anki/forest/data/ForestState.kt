@@ -12,25 +12,17 @@ import kotlinx.serialization.json.JsonPrimitive
 import timber.log.Timber
 import java.io.File
 
-/**
- * What the add-on remembers per profile (its user_files/state.json): a strike seen, the days a fire or a doom was shown, the
- * animals that have come, the last day of review hell, the last backlog cleared. Keys as the add-on's (strike_seen,
- * strike_seen_day, strike_rule, shown, animals, hell_day, hell_level, backlog_cleared). One small file on this device, never
- * synced; with no [file] (tests) it is kept in memory only.
- */
 class ForestState(
     private val file: File? = null,
 ) {
     private var held: Map<String, Any?>? = null
 
-    /** The state, or an empty one where there is none or it cannot be read. */
     fun load(): MutableMap<String, Any?> {
         val json = held ?: file?.takeIf { it.isFile }?.let { read(it) } ?: emptyMap()
         held = json
         return LinkedHashMap(json)
     }
 
-    /** Keeps [state] (a failed write is logged, never thrown: the state is only a memory). */
     fun save(state: Map<String, Any?>) {
         held = state
         try {
@@ -55,7 +47,6 @@ class ForestState(
         }
 
     companion object {
-        /** [text] as plain Kotlin values (maps, lists, strings, booleans, Int, Long, Double, null), or null where it is no JSON. */
         fun parse(text: String): Any? =
             try {
                 plain(Json.parseToJsonElement(text))

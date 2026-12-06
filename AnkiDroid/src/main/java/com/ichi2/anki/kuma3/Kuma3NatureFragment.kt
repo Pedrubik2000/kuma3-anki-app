@@ -14,11 +14,6 @@ import com.ichi2.anki.preferences.SettingsFragment
 import com.ichi2.anki.preferences.requirePreference
 import com.ichi2.preferences.IncrementerNumberRangePreferenceCompat
 
-/**
- * Settings > kuma3 > Nature > Customize (the add-on's NaturePage): the level's marks and numbers, changed. The rows keep nothing of
- * their own: every change rewrites the one string `kuma3_forest_nature_custom` through [Events.customValues] (only what differs from
- * the level's own), so a row put back to the level's own value leaves it.
- */
 class Kuma3NatureFragment : SettingsFragment() {
     override val preferenceResource: Int
         get() = R.xml.preferences_kuma3_nature
@@ -27,7 +22,6 @@ class Kuma3NatureFragment : SettingsFragment() {
 
     private val level get() = Events.natureLevel(Kuma3Settings.forestNature)
 
-    /** The level as it is now: its own marks and numbers with the changes on top. */
     private fun rules() = Events.rules(level, ForestState.parse(Kuma3Settings.forestNatureCustom))
 
     private fun number(key: Int) = requirePreference<IncrementerNumberRangePreferenceCompat>(key)
@@ -53,7 +47,6 @@ class Kuma3NatureFragment : SettingsFragment() {
             R.string.kuma3_nature_strike_after_key to "strike_after",
             R.string.kuma3_nature_grass_after_key to "grass_after",
         )) {
-            // (the dialog clamps what is typed to the range; a number put back to the level's own is no change)
             number(key).setOnPreferenceChangeListener { _, v ->
                 save(name, v as Int)
                 true
@@ -77,7 +70,6 @@ class Kuma3NatureFragment : SettingsFragment() {
         refresh()
     }
 
-    /** The title, the note, the rows the level shows, their values and summaries, for the values as they are. */
     private fun refresh() {
         val values = resources.getStringArray(R.array.kuma3_forest_nature_values)
         val name = resources.getStringArray(R.array.kuma3_forest_nature_labels)[values.indexOf(level).coerceAtLeast(0)]
@@ -85,7 +77,6 @@ class Kuma3NatureFragment : SettingsFragment() {
         val now = rules()
         val mix = Events.customValues(level, ForestState.parse(Kuma3Settings.forestNatureCustom)).isNotEmpty()
         preferenceScreen.title = getString(if (mix) R.string.kuma3_nature_title_mix else R.string.kuma3_nature_title, name)
-        // (the toolbar was titled when the view was made: again now)
         if (view != null) binding.toolbar.title = preferenceScreen.title
         requirePreference<Preference>(R.string.kuma3_nature_note_key).summary =
             getString(if (mix) R.string.kuma3_nature_note_mix else R.string.kuma3_nature_note_own)
@@ -132,7 +123,6 @@ class Kuma3NatureFragment : SettingsFragment() {
         }
     }
 
-    /** A number row: its value (and the level's own beside it while it differs), then its hint. */
     private fun showNumber(
         key: Int,
         name: String,

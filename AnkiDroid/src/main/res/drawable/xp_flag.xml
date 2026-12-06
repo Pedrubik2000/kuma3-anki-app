@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- kuma3 XP theme: the four-colour flag on the Start button -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="20dp" android:height="20dp" android:viewportWidth="20" android:viewportHeight="20">
     <path android:fillColor="#F35325" android:pathData="M1,3 L9,2 L9,9.5 L1,10 Z" />

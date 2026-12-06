@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- kuma3: keys and fixed values. The texts to translate are in kuma3_strings.xml -->
 <resources>
     <string name="kuma3_screen_key" translatable="false">kuma3Screen</string>
-    <!-- Settings > kuma3 (com.ichi2.anki.kuma3.Kuma3Settings) -->
     <string name="kuma3_heatmap_key" translatable="false">kuma3_heatmap</string>
     <string name="kuma3_forest_key" translatable="false">kuma3_forest</string>
     <string name="kuma3_forest_from_key" translatable="false">kuma3_forest_from</string>
@@ -15,7 +13,6 @@
     <string name="kuma3_forest_nature_key" translatable="false">kuma3_forest_nature</string>
     <string name="kuma3_forest_nature_custom_key" translatable="false">kuma3_forest_nature_custom</string>
     <string name="kuma3_forest_nature_custom_link_key" translatable="false">kuma3_forest_nature_custom_link</string>
-    <!-- Settings > kuma3 > Nature > Customize (Kuma3NatureFragment) -->
     <string name="kuma3_nature_screen_key" translatable="false">kuma3NatureScreen</string>
     <string name="kuma3_nature_note_key" translatable="false">kuma3_nature_note</string>
     <string name="kuma3_nature_cost_key" translatable="false">kuma3_nature_cost</string>
@@ -44,7 +41,6 @@
     <string name="kuma3_lofi_key" translatable="false">kuma3_lofi</string>
     <item name="action_kuma3_lofi" type="id" />
     <string name="kuma3_rwkv_forecast_graph_key" translatable="false">kuma3_rwkv_forecast_graph</string>
-    <!-- also read by anki-common's RwkvOffline, which uses the literal value -->
     <string name="kuma3_rwkv_toast_key" translatable="false">kuma3_rwkv_toast</string>
     <string name="kuma3_rwkv_precision_key" translatable="false">kuma3_rwkv_precision</string>
     <string name="kuma3_rwkv_model_key" translatable="false">kuma3_rwkv_model</string>

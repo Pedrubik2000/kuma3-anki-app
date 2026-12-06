@@ -19,20 +19,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 import timber.log.Timber
 
-/**
- * kuma3: the desktop "Search Stats Extended" add-on (JSchoreels' fork, with the Calibration, UM+ and RWKV
- * comparison graphs) on the statistics page. Its page code is bundled as is in `assets/sse/` (built by
- * kuma3-build/sse_build.sh); this file is its Python half: the values it is started with and the endpoints it
- * posts to (`/_anki/<name>`, JSON in and out), answered from the collection. FSRS's predictions per review come
- * from the core's FSRS cache (`FsrsCalibrationFinalFit`, the test folds of `RebuildFsrsReviewRetrievabilityCache`),
- * RWKV's from the backend's replay (`RwkvOfflineCalibration`).
- */
 object SearchStatsExtended {
     private const val PREFS_KEY = "kuma3_sse_config"
     private const val LANG = "en_GB"
     private const val DAY_SECONDS = 86_400L
 
-    /** Starts the add-on on the loaded page; it then wraps the page's next graphs request. */
     suspend fun inject(webView: WebView) {
         val assets = webView.context.assets
         val script =
@@ -42,7 +33,6 @@ object SearchStatsExtended {
                 val saved = AnkiDroidApp.sharedPrefs().getString(PREFS_KEY, null)?.let(::JSONObject)
                 saved?.keys()?.forEach { config.put(it, saved.get(it)) }
                 val other = withCol { other(this, asset("$LANG.ftl")) }
-                // once per page: the page can report "finished" twice
                 "if (!window.kuma3Sse) { window.kuma3Sse = true;" +
                     "window.bridgeCommand = window.bridgeCommand || function () {};" +
                     "const css = ${JSONObject.quote(asset("stats.min.css"))};" +
@@ -84,11 +74,8 @@ object SearchStatsExtended {
             "fsrsPresetData" to { bytes -> fsrsPresetData(longs(JSONArray(bytes.decodeToString()))) },
             "revlogs" to { bytes -> revlogs(JSONObject(bytes.decodeToString())) },
             "fsrsReviewRetrievability" to { bytes -> fsrsReviewRetrievability(JSONObject(bytes.decodeToString())) },
-            // the page's own FSRS replay (ts-fsrs, only the period shown): not kept
             "cacheFsrsReviewRetrievability" to { _ -> """{"stored":0}""".toByteArray() },
             "rwkvReviewRetrievability" to { bytes -> rwkvReviewRetrievability(JSONObject(bytes.decodeToString())) },
-            // ponytail: RWKV Memorised over time is the desktop's per-day replay of every card; the page
-            // then shows FSRS only
             "startRwkvMemorisedHistory" to { _ -> MEMORISED_UNAVAILABLE },
             "rwkvMemorisedHistoryProgress" to { _ -> MEMORISED_UNAVAILABLE },
             "cancelRwkvMemorisedHistory" to { _ -> """{"cancelled":false,"checkpointed":false}""".toByteArray() },
@@ -140,10 +127,6 @@ object SearchStatsExtended {
         }
     }
 
-    /**
-     * `{"columns": [...], "data": [[...], ...]}` for the rows [sql] gives for [ids] (asked in chunks: one
-     * statement with every id of a big collection is too long for SQLite), text in the last column.
-     */
     private fun Collection.rows(
         columns: List<String>,
         ids: List<Long>,
@@ -170,7 +153,6 @@ object SearchStatsExtended {
         }.toByteArray()
     }
 
-    /** The add-on's `_revlog_lower_limit`: reviews newer than [dayRange] days, all for 0. */
     private fun Collection.revlogLowerLimit(dayRange: Int): Long {
         if (dayRange <= 0) return 0
         val rollover = getPreferences().scheduling.rollover
@@ -180,7 +162,6 @@ object SearchStatsExtended {
 
     private fun Collection.fsrsPresetData(cids: List<Long>): ByteArray {
         val out = JSONObject()
-        // one preset lookup per preset, not per card
         for (cards in backend.getFsrsPresetIdsForCards(cids).groupBy({ it.presetId }, { it.cardId }).values) {
             val p = backend.getFsrsPresetForCard(cards.first())
             val preset =
@@ -205,7 +186,6 @@ object SearchStatsExtended {
         return out.toString().toByteArray()
     }
 
-    /** The page's asked-for reviews: its ids, or every review of its cards in its period. */
     private fun Collection.askedReviews(request: JSONObject): List<Long> =
         longs(request.optJSONArray("revlog_ids") ?: JSONArray()).ifEmpty {
             val lower = revlogLowerLimit(request.optInt("day_range"))
@@ -222,27 +202,17 @@ object SearchStatsExtended {
         return """{"column":${if (rows.isEmpty()) "null" else "\"$column\""},"data":[$data]}""".toByteArray()
     }
 
-    // The core's FSRS predictions per review (the fork's cache, a file next to the collection attached to
-    // it). Rows: validation_fold = FSRS trained only on the reviews before that fold (the test folds, as the
-    // desktop's calibration graph); final_fit = each preset's parameters over the whole history (written with
-    // the folds; a newer one means new parameters); post_optimization = made when the card was answered.
     private const val FSRS_TABLE = "search_stats_fsrs_review_retrievability"
     private const val FSRS_CACHE = "retrievability_cache.$FSRS_TABLE"
 
-    /** The FSRS settings ([fsrsSettings]) the test folds were last made with. */
     internal const val FOLDS_KEY = "kuma3_sse_fsrs_folds"
 
-    /** Asked before RWKV's whole-history replay when it would take longer (it changes the review order). */
     private const val CONFIRM_MS = 5 * 60_000L
 
-    // ponytail: per-review times measured on a Tab S7+ (3.5M reviews: FSRS folds 1.5 min, RWKV recording
-    // 47 min big / 7 min small), only for the first estimate; the progress then gives the real rate
     private const val FSRS_MS_PER_REVIEW = 0.026
     private const val RWKV_BIG_MS_PER_REVIEW = 0.80
     private const val RWKV_SMALL_MS_PER_REVIEW = 0.12
 
-    // The calibration job ([calibrationStatus]): FSRS test folds, then RWKV over the whole history. One at a
-    // time; `version` goes up when either has new predictions (the page then reloads its graphs).
     @Volatile private var fsrsSince = 0L
 
     @Volatile private var rwkvSince = 0L
@@ -269,14 +239,8 @@ object SearchStatsExtended {
             }.hashCode()
             .toLong()
 
-    /** The test folds were made with the current FSRS settings (and RWKV can be scored on their reviews). */
     private fun Collection.foldsFresh() = AnkiDroidApp.sharedPrefs().getLong(FOLDS_KEY, 0) == fsrsSettings()
 
-    /**
-     * FSRS's prediction before each of [ids], the newest row per review (the add-on's
-     * `_read_fsrs_calibration_retrievability_cache`): a test-fold or answer prediction, unless a newer final
-     * fit (new parameters) replaced it.
-     */
     private fun Collection.fsrsRows(ids: List<Long>): Map<Long, Double> {
         val out = HashMap<Long, Double>()
         for (chunk in ids.chunked(10_000)) {
@@ -297,11 +261,6 @@ object SearchStatsExtended {
         return out
     }
 
-    /**
-     * FSRS's prediction before each asked-for review: only its test folds (honest, as the desktop), none
-     * while they are being made ([calibrationStatus] shows the progress). The page's own FSRS replay of the
-     * period shown is not used (it put long-known cards back to new: the flat line nyawo saw).
-     */
     private fun Collection.fsrsReviewRetrievability(request: JSONObject): ByteArray {
         val ids = askedReviews(request)
         val rows = if (foldsFresh()) fsrsRows(ids) else emptyMap()
@@ -309,11 +268,6 @@ object SearchStatsExtended {
         return predictions(FSRS_TABLE, rows)
     }
 
-    /**
-     * RWKV's prediction before each asked-for review that FSRS has a test-fold prediction for, so both lines
-     * are on the same reviews (the desktop's test_fold role). Recorded by the calibration job's replay of the
-     * whole history; never started from here.
-     */
     private fun Collection.rwkvReviewRetrievability(request: JSONObject): ByteArray {
         val ids = askedReviews(request)
         if (!foldsFresh()) return predictions("rwkv_offline", emptyMap())
@@ -328,15 +282,8 @@ object SearchStatsExtended {
         return predictions("rwkv_offline", rows)
     }
 
-    /**
-     * The reviews the calibration graphs compare, `[review id, card id, recalled]`: those of the page's cards
-     * in its period that come a day or more after the card's previous review (the add-on's rule; cram and
-     * manual entries are skipped). The page's FSRS replay of every review picked them before, which takes
-     * minutes for millions of reviews; this is one query.
-     */
     private fun Collection.calibrationSamples(request: JSONObject): ByteArray {
         val lower = revlogLowerLimit(request.optInt("day_range"))
-        // day numbers from the rollover, kept positive for the integer division
         val day = { column: String -> "(($column / 1000 - ${sched.dayCutoff}) + 864000000) / 86400" }
         val out = StringBuilder("""{"data":[""")
         var count = 0
@@ -377,7 +324,6 @@ object SearchStatsExtended {
         }
     }
 
-    /** Time left from the rate so far, or [estimate] before there is any. */
     private fun left(
         since: Long,
         done: Long,
@@ -416,15 +362,8 @@ object SearchStatsExtended {
     private fun Collection.rwkvRecorded() =
         backend.rwkvOfflineCalibration(reviewIds = emptyList(), allReviews = true, checkOnly = true).available
 
-    /**
-     * The calibration graphs' progress bar (Kuma3CalibrationProgress.svelte in the page, polled each second),
-     * which also runs the job: the FSRS test folds when missing or made with other FSRS settings (minutes;
-     * the statistics stay usable), then RWKV's replay of the whole history (only once per model: it is saved
-     * with the RWKV state and kept up to date by answers), asked for first when it would take long.
-     */
     private fun Collection.calibrationStatus(): ByteArray {
         val context = AnkiDroidApp.instance
-        // asked each second: counted once per job (only for the estimates)
         val reviews = reviewCount.takeIf { it > 0 } ?: db.queryLongScalar("select count() from revlog").also { reviewCount = it }
         val rwkvEstimate = if (rwkvOff) 0.0 else reviews * rwkvMsPerReview()
         if (fsrsSince != 0L || !foldsFresh()) {
@@ -455,7 +394,6 @@ object SearchStatsExtended {
                     val rwkvLeft = left(rwkvSince, rwkv.replayDone, rwkv.replayTotal, rwkvEstimate)
                     context.getString(R.string.kuma3_cal_rwkv, percent, minutes(rwkvLeft))
                 } else {
-                    // another rebuild (start, model change): the job's replay follows it
                     context.getString(R.string.kuma3_cal_rwkv_wait, percent)
                 }
             return status("rwkv", rwkv.replayDone, rwkv.replayTotal, text)
@@ -468,7 +406,6 @@ object SearchStatsExtended {
         return status("rwkv", 0, reviews, context.getString(R.string.kuma3_cal_rwkv, 0, minutes(rwkvEstimate)))
     }
 
-    /** The page's "Start" for a long RWKV replay. */
     private fun Collection.calibrationStart(): ByteArray {
         rwkvConfirmed = true
         return calibrationStatus()
@@ -478,7 +415,6 @@ object SearchStatsExtended {
         fsrsSince = SystemClock.elapsedRealtime()
         applicationScope.launch(Dispatchers.IO) {
             try {
-                // beside the app's collection queue: the backend holds the collection only briefly
                 val rows = CollectionManager.getBackend().rebuildFsrsReviewRetrievabilityCache()
                 Timber.i("FSRS calibration: test folds made, %d rows", rows)
                 AnkiDroidApp
@@ -495,14 +431,13 @@ object SearchStatsExtended {
         }
     }
 
-    /** RWKV's replay of the whole history, on the backend's build thread with the rebuild notification. */
     private fun Collection.startRwkv() {
         val out = backend.rwkvOfflineCalibration(reviewIds = emptyList(), allReviews = true, checkOnly = false)
         if (out.started) {
             rwkvSince = SystemClock.elapsedRealtime()
             RwkvOffline.watchRebuild(AnkiDroidApp.instance, out.replayTotal)
         } else if (!out.computing && !out.available) {
-            rwkvOff = true // RWKV not loaded: FSRS only
+            rwkvOff = true
         }
     }
 

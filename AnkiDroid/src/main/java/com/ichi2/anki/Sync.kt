@@ -339,15 +339,12 @@ suspend fun monitorMediaSync(deckPicker: DeckPicker) {
                 }.setNegativeButton(TR.syncAbortButton()) { _, _ ->
                     isAborted = true
                     cancelMediaSync(backend)
-                }.apply { XpProgress.dress(this, deckPicker.getString(R.string.kuma3_syncing_media)) } // kuma3: XP progress window
+                }.apply { XpProgress.dress(this, deckPicker.getString(R.string.kuma3_syncing_media)) }
                 .show()
         }
 
-    // kuma3: the loop below runs on IO, so views are touched on the main thread (on Android 17 the first
-    // setMessage threw, which showed "Media sync failed." while the media sync carried on)
     suspend fun showMessage(msg: String) = withContext(Dispatchers.Main) { deckPicker.showSnackbar(msg, Snackbar.LENGTH_SHORT) }
 
-    // stop monitoring when the activity is destroyed: the loop below holds the activity
     withContext(Dispatchers.Main) {
         deckPicker.lifecycle.addObserver(
             object : androidx.lifecycle.DefaultLifecycleObserver {

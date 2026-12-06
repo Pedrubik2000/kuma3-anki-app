@@ -9,13 +9,11 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-/** The sceneries (presets.py) and the sky that follows the clock (scene.choose_mood): vectors made by the add-on's own Python. */
 class ScenerySceneTest {
     private val presets = I18n("en", ForestTestSupport::locale).presets
 
     @Test
     fun surpriseMeDailyTakesTurnsAndShiftsWhereASeasonalSceneryComesOrGoes() {
-        // 2026-10-24..31 is the pumpkin patch's week and 2026-12-18..25 the frozen market's
         val expected =
             mapOf(
                 "2026-10-01" to "lanterns",
@@ -46,7 +44,6 @@ class ScenerySceneTest {
             assertEquals(hm, time, mood["time"])
             assertEquals(true, mood["clock"])
         }
-        // (without the sky setting, the preset's own hour, whatever the clock says)
         val own = presets.look("", false, LocalDate.of(2026, 10, 22))
         val mood = Scene.chooseMood(presets, own, LocalDateTime.parse("2026-10-22T23:50:00"), ForestTestSupport.ZONE)
         assertEquals("golden_hour", mood["time"])

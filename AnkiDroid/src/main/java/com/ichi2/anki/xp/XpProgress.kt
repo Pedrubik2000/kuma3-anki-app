@@ -20,15 +20,10 @@ import com.ichi2.anki.R
 import com.ichi2.utils.dp
 import com.ichi2.utils.setPaddingRelative
 
-/**
- * kuma3: AnkiDroid's progress dialog ("Processing...") as an XP progress window: Luna title bar, the XP frame, the
- * message beside the flag and a sunken bar with green blocks running through it. One call from
- * withProgressDialog in place of `dialog.show()`.
- */
 object XpProgress {
     private val AMOUNT = Regex("""(\d+)/(\d+)\s*$""")
 
-    @Suppress("DEPRECATION") // ProgressDialog, like its caller
+    @Suppress("DEPRECATION")
     fun show(dialog: android.app.ProgressDialog) {
         if (!XpChrome.isOn()) return dialog.show()
         dialog.setCustomTitle(XpWindows.titleBar(dialog.context, dialog.context.getString(R.string.kuma3_xp_please_wait)))
@@ -43,7 +38,6 @@ object XpProgress {
         row.addBlocks(14)
     }
 
-    /** An AlertDialog builder (the media sync window) as an XP progress window: Luna title and the green blocks */
     fun dress(
         builder: androidx.appcompat.app.AlertDialog.Builder,
         title: String,
@@ -59,7 +53,6 @@ object XpProgress {
         )
     }
 
-    /** LoadingDialogFragment's dialog (Check media, …) as the same XP window; the message keeps the id R.id.text */
     fun loadingDialog(
         context: Context,
         message: String,
@@ -93,7 +86,6 @@ object XpProgress {
                     8.dp.toPx(context)
             },
         )
-        // A message ending in "done/total" (ProgressManager amounts): fill the bar and estimate the time left
         var firstAt = 0L
         var firstDone = 0L
         body.findViewById<TextView>(R.id.text).doAfterTextChanged { text ->
@@ -127,14 +119,12 @@ object XpProgress {
             .apply { setCanceledOnTouchOutside(cancellable) }
     }
 
-    /** a progress message in black beside the XP flag */
     private fun TextView.flagged() {
         setTextColor(Color.BLACK)
         setCompoundDrawablesRelativeWithIntrinsicBounds(ContextCompat.getDrawable(context, R.drawable.xp_flag), null, null, null)
         compoundDrawablePadding = 10.dp.toPx(context)
     }
 
-    /** the blocks bar, full width and 20 dp high, [top] dp below the view above it */
     private fun LinearLayout.addBlocks(top: Int) =
         Blocks(context).also {
             addView(
@@ -146,7 +136,6 @@ object XpProgress {
             )
         }
 
-    /** XP's "working" bar: a white sunken box with a run of green blocks sliding through it */
     private class Blocks(
         context: Context,
     ) : View(context) {
@@ -154,14 +143,13 @@ object XpProgress {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val start = SystemClock.uptimeMillis()
 
-        /** < 0: unknown, the run of blocks slides; else the bar fills with blocks like XP's copy dialog */
         var fraction = -1f
             set(v) {
                 field = v.coerceIn(0f, 1f)
                 invalidate()
             }
 
-        @SuppressLint("DrawAllocation") // ponytail: small per-frame allocations; preallocate the Paints/RectFs if a profile shows GC jank
+        @SuppressLint("DrawAllocation")
         override fun onDraw(canvas: Canvas) {
             val w = width.toFloat()
             val h = height.toFloat()
@@ -173,7 +161,6 @@ object XpProgress {
             val block = 8 * d
             val gap = 2 * d
             val run = 8 * (block + gap)
-            // the run enters on the left, crosses, leaves on the right, every 2 s
             val x = -run + ((SystemClock.uptimeMillis() - start) % 2000) / 2000f * (w + run)
             paint.shader =
                 LinearGradient(

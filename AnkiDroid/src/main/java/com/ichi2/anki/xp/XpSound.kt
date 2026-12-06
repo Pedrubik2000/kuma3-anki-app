@@ -13,21 +13,14 @@ import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.math.sin
 
-/**
- * kuma3: the Anki XP skin's sounds, synthesized like its Web Audio ones (no sound files): 8-bit blips per button
- * (a semitone higher per combo hit), arpeggio chimes for wins, the falling saw when a combo breaks, the startup
- * chord. And its vibration patterns.
- */
 object XpSound {
     private const val RATE = 22050
     private val player = Executors.newSingleThreadExecutor()
 
     enum class Wave { SQUARE, TRIANGLE, SINE, SAW }
 
-    /** 8-bit blips per button: Again a low bonk, Hard one note, Good two up, Easy a quick run */
     private val BLIPS = mapOf(1 to listOf(196.0, 131.0), 2 to listOf(440.0), 3 to listOf(523.0, 784.0), 4 to listOf(659.0, 880.0, 1319.0))
 
-    /** on, off, on… ms: a tap for each button, heavier for Again; a double knock for a break */
     private val BUZZ =
         mapOf(
             "1" to longArrayOf(45),
@@ -51,7 +44,6 @@ object XpSound {
         }
     }
 
-    /** notes starting [step] s apart, each [len] s with an exponential fade (like the skin's gain ramps) */
     private fun notes(
         freqs: List<Double>,
         w: Wave,
@@ -75,7 +67,6 @@ object XpSound {
     }
 
     private fun play(mix: DoubleArray) {
-        // silent or vibrate means silent: game sounds follow the ringer, not only the media volume
         val audio =
             com.ichi2.anki.AnkiDroidApp.instance
                 .getSystemService(android.media.AudioManager::class.java)
@@ -126,7 +117,6 @@ object XpSound {
         vol: Double = 0.35,
     ) = notes(freqs, w, vol, 0.09, 0.3)
 
-    /** the combo-break fall */
     fun slide() {
         if (!XpGame.sound) return
         val secs = 0.4
@@ -141,7 +131,6 @@ object XpSound {
         )
     }
 
-    /** opening kuma3: a soft rising chord */
     fun startup() = notes(listOf(311.1, 466.2, 622.3, 932.3, 1244.5), Wave.TRIANGLE, 0.22, 0.12, 1.4)
 
     fun buzz(

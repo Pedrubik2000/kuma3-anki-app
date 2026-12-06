@@ -5,7 +5,6 @@ package com.ichi2.anki.forest.data
 
 import java.time.LocalDate
 
-/** The milestone animals that move into the forest, and the trees whose planting day comes round again. */
 object Milestones {
     const val RABBIT_TREES = 50
     const val DEER_STREAK = 30
@@ -16,7 +15,6 @@ object Milestones {
     const val SQUIRREL_MATURE = 10_000
     const val EAGLE_MATURE = 25_000
 
-    /** key, and the test that brings it */
     val VISITORS: List<Pair<String, (Stats) -> Boolean>> =
         listOf(
             "rabbit" to { s -> s.trees >= RABBIT_TREES },
@@ -31,7 +29,6 @@ object Milestones {
             "eagle" to { s -> s.matureCards >= EAGLE_MATURE },
         )
 
-    /** The journal's line on the day each one comes (word ids). */
     val ARRIVED =
         mapOf(
             "rabbit" to "visitor.a_rabbit_wandered_in_your_forest",
@@ -46,7 +43,6 @@ object Milestones {
             "eagle" to "visitor.an_eagle_wandered_in_you_knew",
         )
 
-    /** What the page calls each, over its tooltip. */
     private val NAMES =
         mapOf(
             "rabbit" to "visitor.a_rabbit",
@@ -61,7 +57,6 @@ object Milestones {
             "eagle" to "visitor.an_eagle",
         )
 
-    /** Its tooltip's line: why it is there. */
     private val STAYED =
         mapOf(
             "rabbit" to "visitor.moved_in_when_your_forest_reached",
@@ -76,7 +71,6 @@ object Milestones {
             "eagle" to "visitor.moved_in_when_you_knew_25",
         )
 
-    /** The heatmap's line on the day it came. */
     private val CAME =
         mapOf(
             "rabbit" to "visitor.a_rabbit_came_your_forest_reached",
@@ -91,10 +85,6 @@ object Milestones {
             "eagle" to "visitor.an_eagle_came_you_knew_25",
         )
 
-    /**
-     * Milestone animals that have moved in. Once an animal has come it stays: [arrived] holds every one that has
-     * (each new on the day it came, [today]). Without [arrived] the animals are those today's numbers bring.
-     */
     fun visitors(
         stats: Stats,
         arrived: Map<String, Int?>? = null,
@@ -113,7 +103,6 @@ object Milestones {
         return out
     }
 
-    /** Visitors (or animal_days) as the page shows them: their name, and why they came, in the reader's language. */
     fun forPage(
         animals: List<Map<String, Any?>>,
         words: I18n,
@@ -131,7 +120,6 @@ object Milestones {
             }
         }
 
-    /** [known], every animal that has come and the day, with those today's numbers bring added as coming on [today]. */
     fun arrivals(
         stats: Stats,
         known: Map<String, Int?>,
@@ -156,7 +144,6 @@ object Milestones {
             else -> false
         }
 
-    /** Indexes of trees planted on this calendar day in an earlier year; a 29 Feb tree has its day on 28 Feb in a year without one. */
     fun anniversaries(
         dates: List<String>,
         on: LocalDate,
@@ -171,16 +158,9 @@ object Milestones {
         return out
     }
 
-    /** The test forest's made-up day for an animal; only [animalDays]'s `madeUp`. */
     const val MADE_UP_AGO = 9
     const val MADE_UP_APART = 13
 
-    /**
-     * When each animal in the forest came, as days ago: worked out from the history where its milestone can be (the
-     * day a streak reached its length, the 50th tree, the 10,000th review, the first pond, the forest's first
-     * birthday); otherwise the day the forest saw it come, if it did. [treeAgos] oldest first; [gapAgos] the `ago`
-     * of the first tree with a pond.
-     */
     fun animalDays(
         visitors: List<Map<String, Any?>>,
         treeAgos: List<Int>,
@@ -189,7 +169,7 @@ object Milestones {
         today: Int,
         madeUp: Boolean = false,
     ): List<Map<String, Any?>> {
-        val studied = dayReviews.filterValues { it != 0L }.keys.sortedDescending() // oldest first
+        val studied = dayReviews.filterValues { it != 0L }.keys.sortedDescending()
         val streakAt = HashMap<Int, Int>()
         var run = 0
         var last: Int? = null

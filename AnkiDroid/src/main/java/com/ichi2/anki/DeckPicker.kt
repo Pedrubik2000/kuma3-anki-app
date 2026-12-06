@@ -324,7 +324,6 @@ open class DeckPicker :
 
     private var syncMediaProgressJob: Job? = null
 
-    /** When the media sync bar was first shown for the running sync (0: none running). */
     private var mediaSyncBarSince = 0L
 
     // flag keeping track of when the app has been paused
@@ -555,7 +554,7 @@ open class DeckPicker :
         }
         setupBottomNavigation()
         setupEdgeToEdge()
-        title = "kuma3" // kuma3: not the build's app name (AnkiDroid in debug builds)
+        title = "kuma3"
 
         deckPickerBinding.deckPickerContent.visibility = View.GONE
         deckPickerBinding.noDecksPlaceholder.visibility = View.GONE
@@ -583,7 +582,6 @@ open class DeckPicker :
             .attach(this, deckListAdapter)
         com.ichi2.anki.forecast.RwkvForecast
             .attach(this)
-        // kuma3: with Anki XP the list is XP group boxes (Player, Decks, Activity, RWKV recall)
         deckPickerBinding.decks.adapter =
             com.ichi2.anki.xp.XpHome.adapter(
                 this,
@@ -683,7 +681,6 @@ open class DeckPicker :
 
     /** Raises the FAB by half the 'Studied X cards' line, so it clears the line's text */
     private fun raiseFabAboveSummary(summaryHeight: Int) {
-        // kuma3: the line is hidden (shown in the deck list instead): nothing to clear
         val fabBottomMargin = if (deckPickerBinding.reviewSummaryTextView.isVisible) summaryHeight / 2 else 0
         val layoutParams = floatingActionButtonBinding.fabLinearLayout.layoutParams as MarginLayoutParams
         if (layoutParams.bottomMargin != fabBottomMargin) {
@@ -904,21 +901,18 @@ open class DeckPicker :
 
         fun onDeckListChanged(deckList: FlattenedDeckList) {
             // Filtering must not recreate the study options fragment: its menu invalidation closes search.
-            // kuma3: Anki XP folds the decks with nothing due
             com.ichi2.anki.xp.XpHome
                 .submit(deckListAdapter, deckList.data, deckList.hasSubDecks)
         }
 
         fun onFocusedDeckChanged(deckId: DeckId?) {
             if (deckId != null) tryShowStudyOptionsPanel()
-            // kuma3: no scroll to the focused deck: the list's positions differ from the view model's (folded decks,
-            // Anki XP's Player box), and the list is short
         }
 
         fun onDecksReloaded(param: Unit) {
             hideProgressBar()
             tryShowStudyOptionsPanel()
-            XpWindows.summary(this) // kuma3: the Anki XP session report, after the deck list's "Processing..."
+            XpWindows.summary(this)
         }
 
         fun onStartupResponse(response: StartupResponse) {
@@ -981,9 +975,6 @@ open class DeckPicker :
         viewModel.flowOfFocusedDeck.launchCollectionInLifecycleScope(::onFocusedDeckChanged)
         viewModel.flowOfResizingDividerVisible.launchCollectionInLifecycleScope(::onResizingDividerVisibilityChanged)
         viewModel.flowOfDecksReloaded.launchCollectionInLifecycleScope(::onDecksReloaded)
-        // kuma3: counts drawn before the RWKV state was ready (paused: onResume redraws anyway).
-        // No "Processing..." dialog: the list is already drawn, and this first RWKV scoring of a
-        // big deck takes a moment (10,870 cards: 0.6 s on a Tab S7+)
         RwkvOffline.ready.launchCollectionInLifecycleScope(Lifecycle.State.RESUMED) { viewModel.updateDeckList() }
         viewModel.flowOfStartupResponse.filterNotNull().launchCollectionInLifecycleScope(::onStartupResponse)
         viewModel.flowOfShowContextMenu.launchCollectionInLifecycleScope(::showDeckPickerContextMenu)
@@ -1238,7 +1229,6 @@ open class DeckPicker :
         menu.findItem(R.id.action_empty_cards)?.title = TR.sentenceCase.emptyCards
         menu.findItem(R.id.action_deck_rename)?.title = TR.sentenceCase.renameDeck
         menu.findItem(R.id.action_deck_delete)?.title = TR.sentenceCase.deleteDeck
-        // Settings > kuma3 > Leaderboard
         menu.findItem(R.id.action_leaderboard)?.isVisible = com.ichi2.anki.kuma3.Kuma3Settings.leaderboard
         setupMediaSyncMenuItem(menu)
         // redraw menu synchronously to avoid flicker
@@ -1274,8 +1264,6 @@ open class DeckPicker :
             lifecycleScope.launch {
                 flow.flowWithLifecycle(lifecycle).collectLatest {
                     val running = it.lastOrNull()?.state == WorkInfo.State.RUNNING
-                    // kuma3: the bar redraws every frame; a media sync that never ends kept a phone left on
-                    // the deck list busy all night. After a minute only the notification shows progress.
                     val now = SystemClock.elapsedRealtime()
                     if (!running) {
                         mediaSyncBarSince = 0
@@ -1288,7 +1276,6 @@ open class DeckPicker :
                         Timber.i("DeckPicker: %s media sync progress indicator", if (show) "Showing" else "Hiding")
                         progressIndicator.isVisible = show
                     }
-                    // cancelled by the next emission (collectLatest)
                     if (show) {
                         delay(left)
                         Timber.i("DeckPicker: Hiding media sync progress indicator after a minute")
@@ -1332,7 +1319,7 @@ open class DeckPicker :
 
                     override fun onQueryTextChange(newText: String): Boolean {
                         viewModel.updateDeckFilter(newText)
-                        com.ichi2.anki.xp.XpHome.searching = newText.isNotEmpty() // kuma3
+                        com.ichi2.anki.xp.XpHome.searching = newText.isNotEmpty()
                         return true
                     }
                 },
@@ -1541,7 +1528,6 @@ open class DeckPicker :
     }
 
     private fun processReviewResults(resultCode: Int) {
-        // the reviewer was left: upload the leaderboard numbers (an option of the leaderboard)
         com.ichi2.anki.leaderboard.Leaderboard
             .uploadAfterReviews(this)
         if (resultCode == AbstractFlashcardViewer.RESULT_NO_MORE_CARDS) {
@@ -1557,9 +1543,9 @@ open class DeckPicker :
         // As `loadDeckCounts` is cancelled in `migrate()`
         val message = dialogHandler.popMessage()
         super.onResume()
-        XpChrome.resume(this) // kuma3: Anki XP Player box
+        XpChrome.resume(this)
         com.ichi2.anki.kuma3.CrashLog
-            .showIfUnseen(this) // kuma3: local crash log
+            .showIfUnseen(this)
         if (navDrawerIsReady() && hasCollectionStoragePermissions()) {
             refreshState()
         }
@@ -1659,7 +1645,7 @@ open class DeckPicker :
                     val auth = syncAuth() ?: return false
                     SyncMediaWorker.start(this, auth)
                 }
-                com.ichi2.anki.forest.ForestPayload.syncedThisSession = true // nothing to sync: the review log is all here
+                com.ichi2.anki.forest.ForestPayload.syncedThisSession = true
                 setLastSyncTimeToNow()
             }
             else -> {
@@ -1951,7 +1937,7 @@ open class DeckPicker :
     private fun undo() {
         launchCatchingTask {
             undoAndShowSnackbar()
-            XpChrome.resume(this@DeckPicker) // kuma3: the Player box's streak and goal follow the undo
+            XpChrome.resume(this@DeckPicker)
         }
     }
 
@@ -2103,9 +2089,7 @@ open class DeckPicker :
      */
     private fun tryShowStudyOptionsPanel(): Boolean {
         val containerId = binding.studyoptionsFragment?.id ?: return false
-        // kuma3: a shown dialog is on the back stack too: popping it would close the dialog
         if (supportFragmentManager.findFragmentByTag(com.ichi2.anki.utils.ext.DIALOG_FRAGMENT_TAG) == null) {
-            // Close other panels before looking for restored study options.
             supportFragmentManager.popBackStackImmediate(
                 null,
                 FragmentManager.POP_BACK_STACK_INCLUSIVE,
@@ -2475,7 +2459,6 @@ open class DeckPicker :
          */
         private const val BOTTOM_NAV_HEIGHT_DP = 80
 
-        /** kuma3: how long the media sync bar animates; the notification shows the rest. */
         private const val MEDIA_SYNC_BAR_MS = 60_000L
 
         /**

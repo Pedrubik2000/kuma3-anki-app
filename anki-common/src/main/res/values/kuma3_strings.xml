@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- kuma3's RWKV messages (RwkvOffline). Spanish: values-es -->
-<!-- not on Crowdin: DuplicateCrowdInStrings is for AnkiDroid's own files -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="DuplicateCrowdInStrings">
     <string name="kuma3_rwkv_rebuilding">Rebuilding RWKV (%d reviews): decks with RWKV-Instant order show no reviews until it is done</string>
     <string name="kuma3_rwkv_unavailable">RWKV unavailable: decks with RWKV-Instant order show no reviews</string>

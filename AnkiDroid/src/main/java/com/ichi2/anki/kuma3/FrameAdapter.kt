@@ -5,7 +5,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 
-/** A deck list adapter whose rows are each a full-width FrameLayout, filled by onBindViewHolder. */
 abstract class FrameAdapter : RecyclerView.Adapter<FrameAdapter.Holder>() {
     class Holder(
         val frame: FrameLayout,

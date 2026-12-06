@@ -16,18 +16,11 @@ import java.io.File
 import java.time.Clock
 import java.time.LocalDateTime
 
-/**
- * The whole payload for a copy of a real collection (friendcol, ~220k reviews) against the one the add-on's Python
- * makes for it at the same fixed "now" (ref/make_ref.py). The collection file is opened with Android's SQLite (the
- * one the app runs the same SQL on), not the Rust backend; the day cutoff and today are given by the reference.
- * Skipped (and says so) where /tmp/forest/friendcol.anki2 or the reference files are missing.
- */
 @RunWith(AndroidJUnit4::class)
 class ForestPayloadFriendcolTest {
     private val ref = File(System.getenv("FOREST_REF_DIR") ?: "/mnt/c/dojo/work/tmp/teresa_forest/ref")
     private val collection = File(System.getenv("FOREST_COLLECTION") ?: "/tmp/forest/friendcol.anki2")
 
-    /** SQLiteDatabase.rawQuery binds text only: the numbers go into the SQL as they are (all the add-on's arguments are numbers). */
     private class AndroidDb(
         private val db: SQLiteDatabase,
     ) : ListDb() {
@@ -93,13 +86,12 @@ class ForestPayloadFriendcolTest {
                 Triple("friendcol_ref_nosusp.json", "nosusp", "en"),
             )
         for ((file, variant, language) in runs) {
-            ForestCache.clear() // the first build of the day: everything is read
+            ForestCache.clear()
             val started = System.nanoTime()
             val json = ForestPayload.json(db, cutoff, today, config(variant, language), ForestTestSupport::locale, clock)
             val took = (System.nanoTime() - started) / 1_000_000
             val diff = ForestTestSupport.compare(Json.parseToJsonElement(File(ref, file).readText()), Json.parseToJsonElement(json))
             println("forest-friendcol $file: $took ms, ${json.length} chars, $diff")
-            // and again: only today is read now, the days before it come from the cache
             val again = System.nanoTime()
             val warm = ForestPayload.json(db, cutoff, today, config(variant, language), ForestTestSupport::locale, clock)
             val warmDiff = ForestTestSupport.compare(Json.parseToJsonElement(File(ref, file).readText()), Json.parseToJsonElement(warm))

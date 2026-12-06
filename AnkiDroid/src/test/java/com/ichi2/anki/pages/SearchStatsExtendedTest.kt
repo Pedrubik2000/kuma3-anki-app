@@ -54,7 +54,6 @@ class SearchStatsExtendedTest : RobolectricTest() {
     @Test
     fun `FSRS predictions come from the core's test folds made with the current settings`() {
         val table = "retrievability_cache.search_stats_fsrs_review_retrievability"
-        // the core's schema (storage/revlog/mod.rs); it makes the table when the collection opens
         col.db.execute(
             """create table if not exists $table (revlog_id integer not null, prediction real not null, source text not null,
                updated_at integer not null, sample_role text not null default 'final_fit',
@@ -69,7 +68,6 @@ class SearchStatsExtendedTest : RobolectricTest() {
         ) = col.db.execute("insert into $table values (?, ?, 'test', ?, ?, 0)", id, prediction, updatedAt, role)
         row(1, 0.5, 1, "final_fit")
         row(1, 0.7, 2, "validation_fold")
-        // a final fit after the folds: new parameters, its fold prediction no longer counts
         row(2, 0.8, 1, "validation_fold")
         row(2, 0.6, 2, "final_fit")
         row(3, 0.9, 3, "post_optimization")
@@ -79,7 +77,6 @@ class SearchStatsExtendedTest : RobolectricTest() {
             val data = out.getJSONArray("data")
             return (0 until data.length()).associate { data.getJSONArray(it).let { r -> r.getLong(0) to r.getDouble(1) } }
         }
-        // folds made with other FSRS settings: none (the calibration job makes them again)
         assertEquals(emptyMap(), predictions())
         AnkiDroidApp
             .sharedPrefs()

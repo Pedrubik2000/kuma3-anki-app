@@ -51,7 +51,6 @@ object LeakCanaryConfiguration {
         if (!isInstalled) {
             manualInstall(application)
         }
-        // kuma3: no 'Leaks' app tile (it was the only kuma3 entry on Google TV); leaks still show as notifications
         showLeakDisplayActivityLauncherIcon(false)
     }
 }

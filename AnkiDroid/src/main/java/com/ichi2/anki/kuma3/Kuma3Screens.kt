@@ -17,20 +17,9 @@ import com.ichi2.anki.common.destinations.navigate
 import com.ichi2.anki.common.ui.TransitionDirection
 import timber.log.Timber
 
-/**
- * Opens one of kuma3's own screens for another app (kuma3 Skins' side menu), so those screens aren't rebuilt there:
- * `Intent("com.ichi2.anki.kuma3.OPEN_SCREEN").setPackage(<kuma3>).putExtra("screen", …)`, handled by [com.ichi2.anki.IntentHandler].
- *
- * screen = `stats` | `browser` (optional `search`, `deck_id`) | `add` (optional `deck_id`) | `edit` (`note_id` and the
- * card's template `ord`: the note editor on that card) | `preview` (`note_id`: its cards in the previewer, as kumapie
- * shows a card it just mined) | `deck_options` (optional
- * `deck_id`, else the current deck) | `settings`. It only opens a screen: nothing
- * goes back to the caller, and Back returns to it.
- */
 object Kuma3Screens {
     const val ACTION = "com.ichi2.anki.kuma3.OPEN_SCREEN"
 
-    /** The manifest's permission-guarded alias: an explicit intent straight to IntentHandler is ignored. */
     const val ENTRY = "com.ichi2.anki.kuma3.Kuma3ScreenEntry"
 
     fun open(

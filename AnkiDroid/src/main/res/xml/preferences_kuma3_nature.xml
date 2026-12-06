@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Settings > kuma3 > Nature > Customize (com.ichi2.anki.kuma3.Kuma3NatureFragment): none of these persists by itself, every change
-     rewrites the one string kuma3_forest_nature_custom. Titles, summaries, visibility and values are set in the fragment. -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:search="http://schemas.android.com/apk/com.bytehamster.lib.preferencesearch"
@@ -12,7 +10,6 @@
         android:selectable="false"
         android:persistent="false"
         search:ignore="true" />
-    <!-- Fire (Wild), Asteroid (Merciless) or Ponds (Peaceful): the title and the rows shown follow the level -->
     <PreferenceCategory
         android:key="@string/kuma3_nature_cost_key">
         <Preference
@@ -42,7 +39,6 @@
             app:min="1"
             app:max="14" />
     </PreferenceCategory>
-    <!-- the three bad habits' marks (the add-on names no group for them) -->
     <PreferenceCategory>
         <CheckBoxPreference
             android:key="@string/kuma3_nature_crows_key"
