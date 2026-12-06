@@ -22,7 +22,7 @@
             android:title="@string/kuma3_nature_breaks_out_after"
             android:persistent="false"
             android:defaultValue="3"
-            app:min="2"
+            app:min="1"
             app:max="14" />
         <com.ichi2.preferences.IncrementerNumberRangePreferenceCompat
             android:key="@string/kuma3_nature_fire_heal_key"

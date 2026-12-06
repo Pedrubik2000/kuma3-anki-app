@@ -230,7 +230,11 @@ object Nature {
         @Suppress("UNCHECKED_CAST")
         val fire = extras["fire"] as? Map<String, Any?>
         if (fire != null) {
-            if (fire["smoke"] != 0) return words.tn("events.smoke_is_rising_from_your_forest_n", (fire["from"] as Int) - 1)
+            if (fire["smoke"] != 0) {
+                val missed = (fire["from"] as Int) - 1
+                if (missed == 0) return words.t("events.smoke_is_rising_from_your_forest_study")
+                return words.tn("events.smoke_is_rising_from_your_forest_n", missed)
+            }
             if (fire["out"] == true) return words.t("events.the_last_of_the_fire_is")
             if (fire["news"] == true) {
                 val n = fire["trees"] as Int

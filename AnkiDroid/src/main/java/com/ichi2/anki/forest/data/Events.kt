@@ -64,7 +64,7 @@ object Events {
     val NUMBERS =
         mapOf(
             "strike_after" to NumberRule("merciless", 1, 14),
-            "fire_from" to NumberRule("wild", 2, 14),
+            "fire_from" to NumberRule("wild", 1, 14),
             "fire_heal" to NumberRule("wild", 1, 30),
             "grass_after" to NumberRule(null, 3, 60),
         )

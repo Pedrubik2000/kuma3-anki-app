@@ -1,0 +1,42 @@
+<!doctype html>
+<html class="__THEME__"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="forest.css">
+<link rel="stylesheet" href="phone.css">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+#wrap { visibility: hidden; }
+.af-recap { visibility: visible; }
+.af-recap-scrim { background: none !important; }
+</style></head>
+<body class="card __THEME__">
+<div id="wrap"><div id="memory-forest-phone" class="af-panel"></div></div>
+<script type="application/json" id="memory-forest-phone-data">__DATA__</script>
+<script>
+(function () {
+  var el = document.getElementById('memory-forest-phone-data'), d = {};
+  try { d = JSON.parse(el.textContent); } catch (e) {}
+  d.script = 'forest.bundle.js';
+  d.animations = __ANIMATE__;
+  d.inAnki = true;
+  d.channel = 'kuma';
+  if (!d.recap) { window.KumaRecap.closed(); return; }
+  d.recap.entry = 'card';
+  el.textContent = JSON.stringify(d).replace(/</g, '\\u003c');
+  window.pycmd = function (m) { window.KumaRecap.message(String(m)); };
+  var tries = 0, opened = false;
+  var timer = setInterval(function () {
+    var open = document.querySelector('[data-recap="open"]');
+    if (open) { opened = true; clearInterval(timer); open.click(); watch(); }
+    else if (++tries > 100) { clearInterval(timer); window.KumaRecap.closed(); }
+  }, 100);
+  function watch() {
+    new MutationObserver(function () {
+      if (opened && !document.querySelector('.af-recap')) { opened = false; window.KumaRecap.closed(); }
+    }).observe(document.body, { childList: true });
+  }
+})();
+</script>
+<script src="forest.bundle.js"></script>
+<script src="phone.js" data-root="memory-forest-phone"></script>
+</body></html>

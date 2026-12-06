@@ -96,7 +96,7 @@ class Kuma3NatureFragment : SettingsFragment() {
             R.string.kuma3_nature_fire_from_key,
             "fire_from",
             R.plurals.kuma3_nature_days_without_reviews,
-            R.string.kuma3_nature_smoke_hint,
+            if (now["fire_from"] == 1) null else R.string.kuma3_nature_smoke_hint,
             now,
             own,
         )

@@ -9,6 +9,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import timber.log.Timber
 import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -51,6 +52,7 @@ object Payload {
         words: I18n,
         cacheDir: File? = null,
         settled: Boolean = true,
+        yearLog: YearLogStore? = null,
     ): Map<String, Any?> {
         val days = AnkiDays(dayCutoff, zone)
         val ankiToday = days.date(0)
@@ -64,6 +66,7 @@ object Payload {
         val reader = StudyReader(db, days, excluded, skip, begin?.let { it * 1000 } ?: 0L, config.keepSuspended, cacheDir, keep)
         val rows = reader.loadRows()
         val built = ForestData.buildForest(rows, days, today, nowTs, countsFrom)
+        val planted = built.trees.map { it.date to it.n }
         val firstWeek = built.trees.isNotEmpty() && built.trees[0].ago < NEW_TREE_GLOW_DAYS
         val first = begin?.let { days.ago(it.toDouble()) }
         val natureDays = if (first == null) built.reviewDays else built.reviewDays.filter { it <= first }.toSet()
@@ -96,6 +99,11 @@ object Payload {
         val mood = Scene.chooseMood(presets, look, now, zone)
         val heatmap = presets.heatmapLook(mood["special"] as String, now.toLocalDate())
         val evs = Scene.events(forest.stats, ankiToday)
+        if (yearLog != null &&
+            forest.stats.todayReviews != 0L
+        ) {
+            runCatching { YearLog.record(yearLog, presets, look, ankiToday, now.toLocalDate()) }
+        }
 
         val freeRuns = reader.freeDays()
         val free = freeRuns.flatMap { (older, newer) -> newer..older }.toSet()
@@ -112,6 +120,7 @@ object Payload {
             return if (ago >= 0) ForestData.daysOff(reviewDays, freeDays, perWeek, ago, ankiToday, weekStart) else emptySet()
         }
 
+        val size = linkedMapOf("width" to "forest", "fill" to "more")
         val own = forest.dayReviews
         var dayReviews = own
         var dayTime: Map<Int, Long>? = forest.dayTime
@@ -169,7 +178,7 @@ object Payload {
                     ).sorted(),
                 "browse" to false,
                 "look" to heatmap,
-                "size" to linkedMapOf("width" to "forest", "fill" to "more"),
+                "size" to size,
             )
 
         val fromStart = begin != null && config.streakFromStart
@@ -182,6 +191,28 @@ object Payload {
             }
         val (streak, longest) = ForestData.streaks(streakDays, free + daysOff(streakDays, free))
         val streakWeek = if (config.streakWeek in listOf(7, 6, 5)) config.streakWeek else 7
+        val recap =
+            runCatching {
+                Recap.forPage(
+                    forest.visitors,
+                    allTrees.map { it.ago },
+                    allTrees.firstOrNull { it.gap != null }?.ago,
+                    planted,
+                    own,
+                    dayReviews,
+                    seconds,
+                    ankiToday,
+                    today,
+                    days::date,
+                    free,
+                    daysOff(own.keys, free),
+                    weekStart,
+                    { cal -> cal + mapOf("look" to heatmap, "size" to size) },
+                    { year -> DeckFirsts.finished(db, days, year, excluded) },
+                    state,
+                    words,
+                )
+            }.onFailure { Timber.w(it, "Memory Forest: could not work out the year's recap") }.getOrNull()
         val stats = LinkedHashMap(forest.stats.withStreaks(streak, longest).toMap()).apply { put("streak_week", streakWeek) }
 
         val journal =
@@ -225,6 +256,7 @@ object Payload {
             "inAnki" to false,
             "showForest" to true,
             "calendar" to calendar,
+            "recap" to recap,
             "v" to VERSION,
             "script" to "",
             "parts" to parts,

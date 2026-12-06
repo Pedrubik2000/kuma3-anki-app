@@ -8,8 +8,10 @@ import com.ichi2.anki.AnkiDroidApp
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.forest.data.ForestDb
 import com.ichi2.anki.forest.data.ForestRow
+import com.ichi2.anki.forest.data.ForestState
 import com.ichi2.anki.forest.data.I18n
 import com.ichi2.anki.forest.data.Payload
+import com.ichi2.anki.forest.data.RecapState
 import com.ichi2.anki.isLoggedIn
 import com.ichi2.anki.libanki.Collection
 import kotlinx.coroutines.Dispatchers
@@ -92,7 +94,20 @@ object ForestPayload {
     ): String {
         val now = LocalDateTime.now(clock)
         val words = I18n(config.language.ifEmpty { "en" }, locale)
-        return Payload.toJson(Payload.build(db, dayCutoff, today, now, clock.zone, config, words, cacheDir, settled)).toString()
+        val built = Payload.build(db, dayCutoff, today, now, clock.zone, config, words, cacheDir, settled)
+        val year = (built["recap"] as? Map<*, *>)?.get("year")
+        val titled = if (year == null) built else built + ("kumaRecapTitle" to words.t("recap.card_title", mapOf("year" to year)))
+        return Payload.toJson(titled).toString()
+    }
+
+    suspend fun answerRecap(
+        year: Int,
+        how: String,
+        early: Boolean,
+    ) = gate.withLock {
+        withContext(Dispatchers.IO) {
+            RecapState.answer(ForestState(File(File(AnkiDroidApp.instance.noBackupFilesDir, "forest"), "state.json")), year, how, early)
+        }
     }
 
     fun sceneryOptions(

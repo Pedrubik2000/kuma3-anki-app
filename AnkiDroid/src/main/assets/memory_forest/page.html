@@ -9,6 +9,7 @@ html, body { margin: 0; background: transparent; overflow: hidden; }
 .af-phone-stage { min-height: 0 !important; }
 .af-phone-note, .af-turn.af-expand { display: none !important; }
 .kuma-mark { order: 0; flex: none; position: relative; margin: 0 12px 0 0; padding: 8px 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; line-height: 1.1; color: __LINK__; -webkit-tap-highlight-color: transparent; }
+.kuma-recap { margin-right: 0; }
 .kuma-mark::after { content: ''; position: absolute; left: -8px; right: -8px; top: -8px; bottom: -8px; }
 .kuma-mark:active { opacity: 0.6; }
 </style></head>
@@ -46,6 +47,14 @@ html, body { margin: 0; background: transparent; overflow: hidden; }
     b.textContent = __MARK__;
     b.onclick = function () { window.KumaForest.mark(); };
     foot.insertBefore(b, foot.firstChild);
+    var title = __RECAP__;
+    if (!title) return;
+    var r = document.createElement('button');
+    r.type = 'button';
+    r.className = 'kuma-mark kuma-recap';
+    r.textContent = title;
+    r.onclick = function () { window.KumaForest.recap(); };
+    foot.insertBefore(r, b.nextSibling);
   }
   new MutationObserver(link).observe(root, { childList: true, subtree: true });
   link();

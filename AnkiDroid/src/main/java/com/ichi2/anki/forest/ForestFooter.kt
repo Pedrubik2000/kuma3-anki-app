@@ -3,6 +3,7 @@
 package com.ichi2.anki.forest
 
 import android.annotation.SuppressLint
+import android.app.Dialog
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
@@ -61,7 +62,10 @@ class ForestFooter(
                         val moves = Kuma3Settings.forestSkyClock || Kuma3Settings.forestScenery == "daily"
                         if (moves && loaded != null && slot() != loadedSlot) webView?.let { load(it) }
                     }
-                    Lifecycle.Event.ON_DESTROY -> webView?.destroy()
+                    Lifecycle.Event.ON_DESTROY -> {
+                        recap?.dismiss()
+                        webView?.destroy()
+                    }
                     else -> {}
                 }
             },
@@ -142,24 +146,42 @@ class ForestFooter(
             reload()
         }
 
+    private var recap: Dialog? = null
+
+    private fun openRecap() {
+        val json = payload ?: return
+        if (recap?.isShowing == true || deckPicker.isFinishing || deckPicker.isDestroyed) return
+        recap =
+            ForestRecap.open(deckPicker, page("recap.html", json)) { year, how, early ->
+                deckPicker.launchCatchingTask { ForestPayload.answerRecap(year, how, early) }
+            }
+    }
+
     private fun load(view: WebView) {
         val json = payload ?: return
+        view.loadDataWithBaseURL("file:///android_asset/memory_forest/", page("page.html", json), "text/html", "utf-8", null)
+        loaded = json
+        loadedSlot = slot()
+    }
+
+    private fun page(
+        asset: String,
+        json: String,
+    ): String {
         val night = Themes.currentTheme !is DayTheme
         val still = Settings.Global.getFloat(deckPicker.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         val data = json.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-        val html =
-            deckPicker.assets
-                .open("memory_forest/page.html")
-                .bufferedReader()
-                .use { it.readText() }
-                .replace("__THEME__", if (night) "night_mode" else "")
-                .replace("__ANIMATE__", (!still).toString())
-                .replace("__LINK__", MarkedDays.linkColor())
-                .replace("__MARK__", JSONObject.quote(deckPicker.getString(R.string.kuma3_marks_add)).replace("<", "\\u003c"))
-                .replace("__DATA__", data)
-        view.loadDataWithBaseURL("file:///android_asset/memory_forest/", html, "text/html", "utf-8", null)
-        loaded = json
-        loadedSlot = slot()
+        val title = JSONObject(json).optString("kumaRecapTitle")
+        return deckPicker.assets
+            .open("memory_forest/$asset")
+            .bufferedReader()
+            .use { it.readText() }
+            .replace("__THEME__", if (night) "night_mode" else "")
+            .replace("__ANIMATE__", (!still).toString())
+            .replace("__LINK__", MarkedDays.linkColor())
+            .replace("__MARK__", JSONObject.quote(deckPicker.getString(R.string.kuma3_marks_add)).replace("<", "\\u003c"))
+            .replace("__RECAP__", if (title.isEmpty()) "null" else JSONObject.quote(title).replace("<", "\\u003c"))
+            .replace("__DATA__", data)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -193,6 +215,11 @@ class ForestFooter(
                     @JavascriptInterface
                     fun mark() {
                         this@apply.post { edit(null) }
+                    }
+
+                    @JavascriptInterface
+                    fun recap() {
+                        this@apply.post { openRecap() }
                     }
                 },
                 "KumaForest",
