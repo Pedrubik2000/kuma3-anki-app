@@ -465,6 +465,8 @@ class NoteEditorTest : RobolectricTest() {
     fun insertIntoFocusedFieldStartsAtSelection() {
         val editor = getNoteEditorAddingNote(DECK_LIST)
         val field: EditText = editor.getFieldForTest(0)
+        field.visibility = View.VISIBLE
+        field.requestFocus()
         editor.insertStringInField(field, "Hello")
         field.setSelection(3)
         editor.insertStringInField(field, "World")
@@ -475,6 +477,8 @@ class NoteEditorTest : RobolectricTest() {
     fun insertIntoFocusedFieldReplacesSelection() {
         val editor = getNoteEditorAddingNote(DECK_LIST)
         val field: EditText = editor.getFieldForTest(0)
+        field.visibility = View.VISIBLE
+        field.requestFocus()
         editor.insertStringInField(field, "12345")
         field.setSelection(2, 3) // select "3"
         editor.insertStringInField(field, "World")
@@ -486,6 +490,8 @@ class NoteEditorTest : RobolectricTest() {
         // selections can be backwards if the user uses keyboards
         val editor = getNoteEditorAddingNote(DECK_LIST)
         val field: EditText = editor.getFieldForTest(0)
+        field.visibility = View.VISIBLE
+        field.requestFocus()
         editor.insertStringInField(field, "12345")
         field.setSelection(3, 2) // select "3" (right to left)
         editor.insertStringInField(field, "World")

@@ -12,12 +12,21 @@
         android:layout_height="wrap_content"
         android:freezesText="true"
         android:layout_alignParentStart="true"
-        app:layout_constraintBottom_toTopOf="@+id/edit_text"
-        app:layout_constraintEnd_toStartOf="@+id/toggle_sticky"
+        app:layout_constraintBottom_toTopOf="@+id/rich_view"
+        app:layout_constraintEnd_toStartOf="@+id/html_button"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         android:layout_marginEnd="16dp"
         tools:text="Front\nNewline" />
+
+    <ImageButton
+        android:id="@+id/html_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/ic_code"
+        android:layout_marginEnd="16dp"
+        app:layout_constraintEnd_toStartOf="@id/toggle_sticky"
+        app:layout_constraintTop_toTopOf="parent"/>
 
     <ImageButton
         android:id="@+id/toggle_sticky"
@@ -45,7 +54,7 @@
 
     <ImageButton
         android:id="@+id/expand_button"
-        android:nextFocusForward="@id/edit_text"
+        android:nextFocusForward="@id/rich_view"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="end|center_vertical"
@@ -58,15 +67,24 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:barrierDirection="bottom"
-        app:constraint_referenced_ids="label, media_button, expand_button" />
+        app:constraint_referenced_ids="label, html_button, media_button, expand_button" />
+
+    <com.ichi2.anki.noteeditor.RichFieldView
+        android:id="@+id/rich_view"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/multimedia_barrier" />
 
     <com.ichi2.anki.FieldEditText
         android:id="@+id/edit_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/multimedia_barrier"
+        app:layout_constraintTop_toBottomOf="@id/rich_view"
         tools:text="This is a lot of target content to test how multiline values are displayed" />
 
 

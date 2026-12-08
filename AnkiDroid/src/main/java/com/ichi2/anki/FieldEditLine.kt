@@ -3,6 +3,7 @@
 package com.ichi2.anki
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Parcelable
@@ -14,7 +15,9 @@ import android.view.View
 import android.widget.FrameLayout
 import androidx.annotation.DrawableRes
 import androidx.constraintlayout.widget.ConstraintSet
+import androidx.core.view.isVisible
 import androidx.vectordrawable.graphics.drawable.VectorDrawableCompat
+import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.common.utils.android.getDensityAdjustedValue
 import com.ichi2.anki.common.utils.annotation.KotlinCleanup
 import com.ichi2.anki.compat.setTooltipTextCompat
@@ -29,6 +32,7 @@ class FieldEditLine : FrameLayout {
     val binding = ViewCardMultimediaEditlineBinding.inflate(LayoutInflater.from(context), this, true)
     private var _name: String? = null
     private var expansionState = ExpansionState.EXPANDED
+    private var rawShown = false
 
     var enableAnimation = true
 
@@ -59,6 +63,15 @@ class FieldEditLine : FrameLayout {
         setExpanderBackgroundImage()
         binding.expandButton.setOnClickListener { toggleExpansionState() }
         binding.editText.init()
+        binding.richView.attach(binding.editText)
+        binding.richView.onRawPaste = {
+            setRawShown(true)
+            binding.editText.requestFocus()
+            binding.editText.setSelection(binding.editText.length())
+            binding.editText.onTextContextMenuItem(android.R.id.paste)
+        }
+        binding.htmlButton.setOnClickListener { setRawShown(!rawShown) }
+        setRawShown(false)
         binding.label.setPaddingRelative(getDensityAdjustedValue(context, 3.4f).toInt(), 0, 0, 0)
     }
 
@@ -66,15 +79,33 @@ class FieldEditLine : FrameLayout {
         expansionState =
             when (expansionState) {
                 ExpansionState.EXPANDED -> {
-                    collapseView(binding.editText, enableAnimation)
+                    collapseView(binding.richView, enableAnimation)
+                    if (rawShown) collapseView(binding.editText, enableAnimation)
                     ExpansionState.COLLAPSED
                 }
                 ExpansionState.COLLAPSED -> {
-                    expandView(binding.editText, enableAnimation)
+                    expandView(binding.richView, enableAnimation)
+                    if (rawShown) expandView(binding.editText, enableAnimation)
                     ExpansionState.EXPANDED
                 }
             }
         setExpanderBackgroundImage()
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        binding.richView.destroy()
+    }
+
+    private fun setRawShown(shown: Boolean) {
+        rawShown = shown
+        binding.editText.clearAnimation()
+        binding.editText.isVisible = shown && expansionState == ExpansionState.EXPANDED
+        val tint = if (shown) androidx.appcompat.R.attr.colorPrimary else androidx.appcompat.R.attr.colorControlNormal
+        binding.htmlButton.backgroundTintList = ColorStateList.valueOf(MaterialColors.getColor(this, tint))
+        val label = context.getString(if (shown) R.string.kuma3_hide_html else R.string.kuma3_show_html)
+        binding.htmlButton.contentDescription = label
+        binding.htmlButton.setTooltipTextCompat(label)
     }
 
     private fun setExpanderBackgroundImage() {

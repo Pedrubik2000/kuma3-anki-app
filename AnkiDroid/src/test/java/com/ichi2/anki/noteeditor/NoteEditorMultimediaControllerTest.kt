@@ -100,6 +100,7 @@ class NoteEditorMultimediaControllerTest : RobolectricTest() {
             val noteEditor = openNoteEditor()
             val editText = noteEditor.getFieldForTest(0)
             editText.setText("front")
+            editText.visibility = android.view.View.VISIBLE
             editText.requestFocus()
             editText.setSelection(0, 5)
 
@@ -117,6 +118,7 @@ class NoteEditorMultimediaControllerTest : RobolectricTest() {
             val noteEditor = openNoteEditor()
             val editText = noteEditor.getFieldForTest(0)
             editText.setText("front")
+            editText.visibility = android.view.View.VISIBLE
             editText.requestFocus()
             editText.setSelection(0, 5)
             val field = ImageField().apply { mediaFile = File(tempFolder.root, "missing.png") }

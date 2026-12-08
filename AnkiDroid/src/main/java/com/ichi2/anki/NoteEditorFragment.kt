@@ -143,9 +143,12 @@ import com.ichi2.anki.noteeditor.FieldState.FieldChangeType
 import com.ichi2.anki.noteeditor.FieldState.Type
 import com.ichi2.anki.noteeditor.NoteEditorFragmentDelegate
 import com.ichi2.anki.noteeditor.NoteEditorMultimediaController
+import com.ichi2.anki.noteeditor.RichFieldView
 import com.ichi2.anki.noteeditor.Toolbar
 import com.ichi2.anki.noteeditor.Toolbar.TextFormatListener
 import com.ichi2.anki.noteeditor.Toolbar.TextWrapper
+import com.ichi2.anki.noteeditor.focusField
+import com.ichi2.anki.noteeditor.richView
 import com.ichi2.anki.observability.undoableOp
 import com.ichi2.anki.pages.ImageOcclusion
 import com.ichi2.anki.pages.viewmodel.ImageOcclusionArgs
@@ -566,8 +569,11 @@ class NoteEditorFragment :
         toolbar.apply {
             formatListener =
                 TextFormatListener { formatter: Toolbar.TextFormatter ->
-                    val currentFocus = requireActivity().currentFocus as? FieldEditText ?: return@TextFormatListener
-                    modifyCurrentSelection(formatter, currentFocus)
+                    when (val currentFocus = requireActivity().currentFocus) {
+                        is FieldEditText -> modifyCurrentSelection(formatter, currentFocus)
+                        is RichFieldView -> currentFocus.format(formatter)
+                        else -> Unit
+                    }
                 }
             // Sets the background and icon color of toolbar respectively.
             setBackgroundColor(
@@ -875,7 +881,7 @@ class NoteEditorFragment :
             if (!getTextFromSearchView.isNullOrEmpty()) {
                 editFields!!.first().setText(getTextFromSearchView)
             }
-            editFields!!.first().requestFocus()
+            editFields!!.first().focusField()
         }
 
         if (caller == NoteEditorCaller.IMG_OCCLUSION) {
@@ -1087,13 +1093,13 @@ class NoteEditorFragment :
                 Timber.w(e, "Error selecting index %d", index)
                 return
             }
-        field!!.requestFocus()
+        field!!.focusField()
         Timber.d("Selected field")
     }
 
     private fun insertCloze(addClozeType: AddClozeType) {
-        val v = requireActivity().currentFocus as? FieldEditText ?: return
-        convertSelectedTextToCloze(v, addClozeType)
+        val v = requireActivity().currentFocus ?: return
+        if (v is FieldEditText || v is RichFieldView) convertSelectedTextToCloze(v, addClozeType)
     }
 
     private fun fetchIntentInformation(intent: Intent) {
@@ -1253,7 +1259,7 @@ class NoteEditorFragment :
             closeEditorAfterSave = true
             closeIntent = Intent().apply { putExtra(EXTRA_ID, requireArguments().getString(EXTRA_ID)) }
         } else if (!editFields!!.isEmpty()) {
-            editFields!!.first().focusWithKeyboard()
+            editFields!!.first().focusField(keyboard = true)
         }
 
         if (closeEditorAfterSave) {
@@ -2059,7 +2065,7 @@ class NoteEditorFragment :
         // Listen for changes in the first field so we can re-check duplicate status.
         editText!!.addTextChangedListener(EditFieldTextWatcher(index))
         if (index == 0) {
-            editText.onFocusChangeListener =
+            val onFocusLost =
                 OnFocusChangeListener { _: View?, hasFocus: Boolean ->
                     try {
                         if (hasFocus) {
@@ -2082,6 +2088,8 @@ class NoteEditorFragment :
                         Timber.w(e, "Unable to decorate text field")
                     }
                 }
+            editText.onFocusChangeListener = onFocusLost
+            editText.richView?.onBlur = { onFocusLost.onFocusChange(editText, false) }
         }
     }
 
@@ -2707,7 +2715,7 @@ class NoteEditorFragment :
     }
 
     private fun convertSelectedTextToCloze(
-        textBox: FieldEditText,
+        textBox: View,
         addClozeType: AddClozeType,
     ) {
         var nextClozeIndex = nextClozeIndex
@@ -2716,7 +2724,8 @@ class NoteEditorFragment :
         }
         val prefix = "{{c" + max(1, nextClozeIndex) + "::"
         val suffix = "}}"
-        modifyCurrentSelection(TextWrapper(prefix, suffix), textBox)
+        val wrapper = TextWrapper(prefix, suffix)
+        if (textBox is RichFieldView) textBox.format(wrapper) else modifyCurrentSelection(wrapper, textBox as FieldEditText)
     }
 
     // BUG: This assumes all fields are inserted as: {{cloze:Text}}
