@@ -65,7 +65,6 @@ import com.ichi2.anki.AnkiActivity
 import com.ichi2.anki.AnkiActivityProvider
 import com.ichi2.anki.CardBrowser
 import com.ichi2.anki.CollectionManager.TR
-import com.ichi2.anki.CollectionManager.getColUnsafe
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.CommonPlurals
 import com.ichi2.anki.CommonString
@@ -124,7 +123,6 @@ import com.ichi2.anki.filtered.FilteredDeckOptionsFragment
 import com.ichi2.anki.formatCardCount
 import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.libanki.DeckId
-import com.ichi2.anki.libanki.undoAvailable
 import com.ichi2.anki.libanki.undoLabel
 import com.ichi2.anki.model.CardStateFilter
 import com.ichi2.anki.model.CardsOrNotes.CARDS
@@ -505,6 +503,23 @@ class CardBrowserFragment :
         }
     }
 
+    private data class MenuColState(
+        val hasSavedSearches: Boolean = false,
+        val undoLabel: String? = null,
+    )
+
+    private var menuColState = MenuColState()
+
+    private fun refreshMenuColState() {
+        lifecycleScope.launch {
+            val state = withCol { MenuColState(config.savedFilters.isNotEmpty(), undoLabel()) }
+            if (state != menuColState) {
+                menuColState = state
+                invalidateMenu()
+            }
+        }
+    }
+
     private fun setupMenu() {
         val menuHost: MenuHost =
             when {
@@ -514,8 +529,9 @@ class CardBrowserFragment :
             }
 
         fun MenuItem.setupUndo() {
-            isVisible = getColUnsafe().undoAvailable()
-            title = getColUnsafe().undoLabel()
+            refreshMenuColState()
+            isVisible = menuColState.undoLabel != null
+            title = menuColState.undoLabel
         }
 
         fun SubMenu.setupFlags() {
@@ -631,7 +647,7 @@ class CardBrowserFragment :
                     saveSearchItem?.isVisible = legacySearchView?.query?.isNotEmpty() != false
 
                     mySearchesItem = menu.findItem(R.id.action_list_my_searches)
-                    mySearchesItem!!.isVisible = getColUnsafe().config.savedFilters.isNotEmpty()
+                    mySearchesItem!!.isVisible = menuColState.hasSavedSearches
 
                     menu.findItem(R.id.action_select_all)?.isVisible =
                         vm.rowCount > 0 && vm.selectedRowCount() < vm.rowCount
