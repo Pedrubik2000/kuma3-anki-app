@@ -255,7 +255,6 @@ class CardBrowserFragment :
     private var sortChip: Chip? = null
 
     // region legacy menu handling
-    var mySearchesItem: MenuItem? = null
     var searchItem: MenuItem? = null
     var legacySearchView: CardBrowserSearchView? = null
     private var saveSearchItem: MenuItem? = null
@@ -646,8 +645,7 @@ class CardBrowserFragment :
 
                     saveSearchItem?.isVisible = legacySearchView?.query?.isNotEmpty() != false
 
-                    mySearchesItem = menu.findItem(R.id.action_list_my_searches)
-                    mySearchesItem!!.isVisible = menuColState.hasSavedSearches
+                    menu.findItem(R.id.action_list_my_searches).isVisible = menuColState.hasSavedSearches
 
                     menu.findItem(R.id.action_select_all)?.isVisible =
                         vm.rowCount > 0 && vm.selectedRowCount() < vm.rowCount

@@ -116,7 +116,6 @@ open class CardBrowser :
         get() = cardBrowserFragment.legacySearchView
 
     private val searchItem: MenuItem? get() = cardBrowserFragment.searchItem
-    private val mySearchesItem: MenuItem? get() = cardBrowserFragment.mySearchesItem
 
     // Dev option for Issue 18709
     // TODO: Broken currently; needs R.layout.activity_card_browser_searchview
@@ -156,7 +155,7 @@ open class CardBrowser :
                 )
             SaveSearchResult.SUCCESS -> {
                 searchView!!.setQuery("", false)
-                mySearchesItem!!.isVisible = true
+                invalidateMenu()
                 showSnackbar(
                     CommonString.card_browser_list_my_searches_successful_save,
                     Snackbar.LENGTH_SHORT,
@@ -274,10 +273,8 @@ open class CardBrowser :
                 SavedBrowserSearchesDialogFragment.TYPE_SEARCH_REMOVED -> {
                     Timber.d("Removing saved search named: %s", searchName)
                     launchCatchingTask {
-                        val (_, updatedFilters) = viewModel.removeSavedSearch(searchName)
-                        if (updatedFilters.isEmpty()) {
-                            mySearchesItem!!.isVisible = false
-                        }
+                        viewModel.removeSavedSearch(searchName)
+                        invalidateMenu()
                     }
                 }
                 else -> error("Unexpected saved search action: $type")
