@@ -84,7 +84,7 @@ object RwkvForecast {
         val text = SpannableStringBuilder(studiedToday)
         forecast?.let { text.append("\n").append(forecastText(deckPicker, it)) }
         deckPicker.deckPickerBinding.reviewSummaryTextView.text = text
-        com.ichi2.anki.xp.XpHome
+        com.ichi2.anki.kuma3.HomeList
             .summary(text)
         graph?.show(forecast?.cardsList?.takeIf { Kuma3Settings.rwkvForecastGraph })
     }

@@ -21,7 +21,6 @@ import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.model.SelectableDeck
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.withProgress
-import com.ichi2.anki.xp.XpGlance
 import dev.androidbroadcast.vbpd.viewBinding
 import org.json.JSONObject
 import timber.log.Timber
@@ -144,7 +143,6 @@ class Statistics : PageFragment(R.layout.page_statistics) {
             })(0);
             """.trimIndent()
         webViewLayout.evaluateJavascript(javascriptCode, null)
-        XpGlance.show(this, selectedDeckName)
     }
 
     companion object {

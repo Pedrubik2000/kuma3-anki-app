@@ -54,9 +54,6 @@ class CardAppearance(
             if (currentTheme == DayTheme.PLAIN) {
                 cardClass.append(" ankidroid_plain_mode")
             }
-            if (currentTheme == DayTheme.XP) {
-                cardClass.append(" kuma3-xp")
-            }
         }
         return cardClass.toString()
     }

@@ -198,8 +198,6 @@ import com.ichi2.anki.widgets.DeckHierarchyLinesDecoration
 import com.ichi2.anki.worker.SyncMediaWorker
 import com.ichi2.anki.worker.SyncWorker
 import com.ichi2.anki.worker.UniqueWorkNames
-import com.ichi2.anki.xp.XpChrome
-import com.ichi2.anki.xp.XpWindows
 import com.ichi2.themes.Themes
 import com.ichi2.ui.AccessibleSearchView
 import com.ichi2.ui.BadgeDrawableBuilder
@@ -583,22 +581,18 @@ open class DeckPicker :
         com.ichi2.anki.forecast.RwkvForecast
             .attach(this)
         deckPickerBinding.decks.adapter =
-            com.ichi2.anki.xp.XpHome.adapter(
+            com.ichi2.anki.kuma3.HomeList.adapter(
                 this,
                 deckListAdapter,
                 listOf(
-                    getString(R.string.kuma3_box_activity) to
-                        com.ichi2.anki.heatmap
-                            .HeatmapFooter(this),
-                    getString(R.string.kuma3_box_rwkv_recall) to
-                        com.ichi2.anki.forecast.RwkvForecast
-                            .graphFooter(this),
-                    getString(R.string.kuma3_box_forest) to
-                        com.ichi2.anki.forest
-                            .ForestFooter(this),
-                    getString(R.string.kuma3_leaderboard) to
-                        com.ichi2.anki.leaderboard
-                            .LeaderboardFooter(this),
+                    com.ichi2.anki.forecast.RwkvForecast
+                        .graphFooter(this),
+                    com.ichi2.anki.heatmap
+                        .HeatmapFooter(this),
+                    com.ichi2.anki.forest
+                        .ForestFooter(this),
+                    com.ichi2.anki.leaderboard
+                        .LeaderboardFooter(this),
                 ),
             )
         if (Prefs.devBottomNavEnabled) {
@@ -901,7 +895,7 @@ open class DeckPicker :
 
         fun onDeckListChanged(deckList: FlattenedDeckList) {
             // Filtering must not recreate the study options fragment: its menu invalidation closes search.
-            com.ichi2.anki.xp.XpHome
+            com.ichi2.anki.kuma3.HomeList
                 .submit(deckListAdapter, deckList.data, deckList.hasSubDecks)
         }
 
@@ -912,7 +906,6 @@ open class DeckPicker :
         fun onDecksReloaded(param: Unit) {
             hideProgressBar()
             tryShowStudyOptionsPanel()
-            XpWindows.summary(this)
         }
 
         fun onStartupResponse(response: StartupResponse) {
@@ -1319,7 +1312,7 @@ open class DeckPicker :
 
                     override fun onQueryTextChange(newText: String): Boolean {
                         viewModel.updateDeckFilter(newText)
-                        com.ichi2.anki.xp.XpHome.searching = newText.isNotEmpty()
+                        com.ichi2.anki.kuma3.HomeList.searching = newText.isNotEmpty()
                         return true
                     }
                 },
@@ -1543,7 +1536,6 @@ open class DeckPicker :
         // As `loadDeckCounts` is cancelled in `migrate()`
         val message = dialogHandler.popMessage()
         super.onResume()
-        XpChrome.resume(this)
         com.ichi2.anki.kuma3.CrashLog
             .showIfUnseen(this)
         if (navDrawerIsReady() && hasCollectionStoragePermissions()) {
@@ -1937,7 +1929,6 @@ open class DeckPicker :
     private fun undo() {
         launchCatchingTask {
             undoAndShowSnackbar()
-            XpChrome.resume(this@DeckPicker)
         }
     }
 

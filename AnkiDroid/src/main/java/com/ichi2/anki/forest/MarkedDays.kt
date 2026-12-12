@@ -23,7 +23,6 @@ import android.widget.RadioButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
@@ -37,7 +36,6 @@ import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.R
 import com.ichi2.anki.forest.data.Marks
 import com.ichi2.anki.settings.enums.DayTheme
-import com.ichi2.anki.xp.XpChrome
 import com.ichi2.themes.Themes
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -75,9 +73,6 @@ object MarkedDays {
     private val SEL_INK = Color.rgb(0x01, 0x57, 0x9b)
     private val CHIP_EDGE = Color.rgb(0x90, 0xa4, 0xae)
 
-    private val XP_SEL = Color.rgb(0x31, 0x6a, 0xc5)
-    private val XP_SEL_EDGE = Color.rgb(0x0f, 0x2c, 0x6b)
-
     fun full(day: LocalDate): String = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.getDefault()).format(day)
 
     fun fromJson(json: String?): List<Mark> =
@@ -101,24 +96,20 @@ object MarkedDays {
     private fun px(
         context: Context,
         dp: Float,
-    ) = XpChrome.px(context, dp)
+    ) = com.ichi2.anki.kuma3.HomeList
+        .px(context, dp)
 
     private fun small(
         context: Context,
         sp: Float,
     ) = TextView(context).apply {
         textSize = sp
-        if (XpChrome.isOn()) {
-            setTextColor(Color.BLACK)
-            typeface = ResourcesCompat.getFont(context, R.font.xp_tahoma)
-        }
     }
 
     private fun toned() = Themes.currentTheme == DayTheme.LIGHT || Themes.currentTheme == DayTheme.PLAIN
 
     fun linkColor() =
         when {
-            XpChrome.isOn() -> "#1D4FA8"
             Themes.currentTheme == DayTheme.EINK -> "#000000"
             Themes.currentTheme !is DayTheme -> "#9CC4E4"
             else -> "#245A85"
@@ -224,44 +215,32 @@ object MarkedDays {
         on: Boolean,
     ) {
         val context = tile.context
-        val xp = XpChrome.isOn()
         val ink: Int
-        if (xp && !on) {
-            tile.background = ContextCompat.getDrawable(context, R.drawable.xp_button_ripple)
-            ink = Color.BLACK
-        } else {
-            val fill: Int
-            val edge: Int
-            when {
-                xp -> {
-                    fill = XP_SEL
-                    edge = XP_SEL_EDGE
-                    ink = Color.WHITE
-                }
-                toned() -> {
-                    fill = if (on) SEL else Color.WHITE
-                    edge = if (on) SEL_EDGE else TILE_EDGE
-                    ink = if (on) SEL_INK else INK
-                }
-                on -> {
-                    fill = themed(context, com.google.android.material.R.attr.colorSecondaryContainer)
-                    edge = themed(context, androidx.appcompat.R.attr.colorPrimary)
-                    ink = themed(context, com.google.android.material.R.attr.colorOnSecondaryContainer)
-                }
-                else -> {
-                    fill = Color.TRANSPARENT
-                    edge = themed(context, com.google.android.material.R.attr.colorOutline)
-                    ink = themed(context, com.google.android.material.R.attr.colorOnSurface)
-                }
+        val fill: Int
+        val edge: Int
+        when {
+            toned() -> {
+                fill = if (on) SEL else Color.WHITE
+                edge = if (on) SEL_EDGE else TILE_EDGE
+                ink = if (on) SEL_INK else INK
             }
-            val shape =
-                GradientDrawable().apply {
-                    setColor(fill)
-                    setStroke(px(context, 1f), edge)
-                    cornerRadius = px(context, if (xp) 3f else 12f).toFloat()
-                }
-            tile.background = if (xp) InsetDrawable(shape, px(context, 3f)) else shape
+            on -> {
+                fill = themed(context, com.google.android.material.R.attr.colorSecondaryContainer)
+                edge = themed(context, androidx.appcompat.R.attr.colorPrimary)
+                ink = themed(context, com.google.android.material.R.attr.colorOnSecondaryContainer)
+            }
+            else -> {
+                fill = Color.TRANSPARENT
+                edge = themed(context, com.google.android.material.R.attr.colorOutline)
+                ink = themed(context, com.google.android.material.R.attr.colorOnSurface)
+            }
         }
+        tile.background =
+            GradientDrawable().apply {
+                setColor(fill)
+                setStroke(px(context, 1f), edge)
+                cornerRadius = px(context, 12f).toFloat()
+            }
         tile.isSelected = on
         (tile.getChildAt(0) as ImageView).setColorFilter(ink)
         (tile.getChildAt(1) as TextView).setTextColor(ink)

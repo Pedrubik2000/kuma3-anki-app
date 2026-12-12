@@ -17,7 +17,6 @@ import com.ichi2.anki.kuma3.FrameAdapter
 import com.ichi2.anki.kuma3.Kuma3Cache
 import com.ichi2.anki.kuma3.quietly
 import com.ichi2.anki.utils.ext.launchCollectionInLifecycleScope
-import com.ichi2.anki.xp.XpChrome
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.YearMonth
@@ -112,7 +111,6 @@ class HeatmapFooter(
                 action()
                 showPeriod()
             }
-            XpChrome.pushButton(this)
         }
         zoom =
             button("") {

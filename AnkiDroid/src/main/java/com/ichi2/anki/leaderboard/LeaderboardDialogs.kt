@@ -98,7 +98,7 @@ private fun DeckPicker.showBoard(board: Leaderboard.Board) {
 }
 
 private fun DeckPicker.showLeaderboardOptions() {
-    fun onOff(value: Boolean) = getString(if (value) R.string.kuma3_xp_on else R.string.kuma3_xp_off)
+    fun onOff(value: Boolean) = getString(if (value) R.string.kuma3_on else R.string.kuma3_off)
     val items =
         arrayOf(
             getString(R.string.kuma3_lb_change_group),

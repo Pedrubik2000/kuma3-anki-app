@@ -1,9 +1,0 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
-html:has(body.kuma3-xp), body.kuma3-xp.card, body.kuma3-xp {
-    background: #ffffff !important;
-    min-height: 100vh;
-}
-
-body.kuma3-xp #content {
-    color: #000000;
-}

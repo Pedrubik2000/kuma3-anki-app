@@ -35,10 +35,6 @@ suspend fun tryUndo(): String {
                 OpChangesAfterUndo.getDefaultInstance()
             }
         }
-    if (changes.operation == TR.actionsAnswerCard()) {
-        com.ichi2.anki.xp.XpGame
-            .undoAnswer()
-    }
     if (changes.operation.isNotEmpty()) RwkvOffline.historyChanged(AnkiDroidApp.instance)
     return if (changes.operation.isEmpty()) {
         TR.actionsNothingToUndo()

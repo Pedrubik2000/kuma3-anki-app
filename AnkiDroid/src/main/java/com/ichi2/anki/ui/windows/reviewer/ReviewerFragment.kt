@@ -36,7 +36,6 @@ import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import anki.scheduler.CardAnswer.Rating
-import com.ichi2.anki.AnkiActivity
 import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.DispatchKeyEventListener
@@ -80,7 +79,6 @@ import com.ichi2.anki.utils.ext.sharedPrefs
 import com.ichi2.anki.utils.ext.showDialogFragment
 import com.ichi2.anki.utils.ext.window
 import com.ichi2.anki.workarounds.SafeWebViewLayout
-import com.ichi2.anki.xp.XpReview
 import com.ichi2.themes.Themes
 import com.ichi2.ui.TypeAnswerEditText
 import com.ichi2.utils.ViewGroupUtils.setRenderWorkaround
@@ -142,39 +140,6 @@ class ReviewerFragment :
         shakeDetector?.start()
     }
 
-    private var xp: XpReview? = null
-
-    private fun setupXp(rebuilt: Boolean) {
-        val game = XpReview.attach(requireActivity() as? AnkiActivity ?: return, binding.mainLayout) ?: return
-        xp = game
-
-        suspend fun card() =
-            runCatching { viewModel.currentCard.await() }
-                .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
-                .getOrNull()
-        if (rebuilt) lifecycleScope.launch { card()?.let { game.question(it, answerShown = viewModel.showingAnswer.value) } }
-        viewModel.onCardUpdatedFlow.collectIn(lifecycleScope) { card()?.let { game.question(it) } }
-        viewModel.showingAnswer.collectIn(lifecycleScope) { if (it) game.answerShown() }
-        viewModel.answerFeedbackFlow.collectIn(lifecycleScope) { game.answered(it.number + 1) }
-        viewModel.mediaGroupCompletedFlow.collectIn(lifecycleScope) { game.audioDone() }
-    }
-
-    override fun onPause() {
-        xp?.pause()
-        if (requireActivity().isFinishing) xp?.finish()
-        super.onPause()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        xp?.resume()
-    }
-
-    override fun onDestroyView() {
-        xp?.detach()
-        super.onDestroyView()
-    }
-
     override fun onStop() {
         super.onStop()
         if (!requireActivity().isChangingConfigurations) {
@@ -212,7 +177,6 @@ class ReviewerFragment :
         setupActions()
         setupWhiteboard()
         setupTimebox()
-        setupXp(rebuilt = savedInstanceState != null)
 
         viewModel.finishResultFlow.collectIn(lifecycleScope) { result ->
             requireActivity().run {

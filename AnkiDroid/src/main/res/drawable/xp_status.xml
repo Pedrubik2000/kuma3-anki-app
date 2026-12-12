@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><shape><solid android:color="#A0A0A0" /></shape></item>
-    <item android:left="1dp" android:top="1dp"><shape><solid android:color="#FFFFFF" /></shape></item>
-    <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp"><shape><solid android:color="#ECE9D8" /></shape></item>
-</layer-list>

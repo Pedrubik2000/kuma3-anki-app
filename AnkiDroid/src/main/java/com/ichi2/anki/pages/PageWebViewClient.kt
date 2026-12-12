@@ -12,11 +12,9 @@ import androidx.core.view.isVisible
 import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.OnPageFinishedCallback
 import com.ichi2.anki.R
-import com.ichi2.anki.settings.enums.DayTheme
 import com.ichi2.anki.utils.openUrl
 import com.ichi2.anki.workarounds.SafeWebViewClient
 import com.ichi2.anki.workarounds.SafeWebViewLayout
-import com.ichi2.themes.Themes
 import com.ichi2.utils.AssetHelper.guessMimeType
 import com.ichi2.utils.toRGBHex
 import org.json.JSONObject
@@ -75,10 +73,6 @@ open class PageWebViewClient : SafeWebViewClient() {
         if (path == "/favicon.png") {
             return WebResourceResponse("image/x-icon", null, ByteArrayInputStream(byteArrayOf()))
         }
-        if (path == "/_xp/tahoma.ttf" || path == "/_xp/tahomabd.ttf") {
-            val font = if (path.endsWith("bd.ttf")) R.font.xp_tahoma_bold else R.font.xp_tahoma
-            return WebResourceResponse("font/ttf", null, view.context.resources.openRawResource(font))
-        }
 
         val assetPath =
             if (path.startsWith("/_app/")) {
@@ -115,33 +109,14 @@ open class PageWebViewClient : SafeWebViewClient() {
                 """document.body.style.setProperty("background-color", "$bgColor", "important");
                     console.log("Background color set");""",
             )
-            val xp = Themes.currentTheme == DayTheme.XP
-            run {
-                val sheets =
-                    when {
-                        !xp -> listOf("kuma3/pages.css")
-                        url.orEmpty().contains("/congrats") -> listOf("xp/pages.css", "xp/congrats.css")
-                        else -> listOf("xp/pages.css")
-                    }
-                val css =
-                    sheets.joinToString("\n") { sheet ->
-                        webView.context.assets
-                            .open(sheet)
-                            .bufferedReader()
-                            .use { it.readText() }
-                    }
-                webView.evaluateAfterDOMContentLoaded(
-                    "var s = document.createElement('style'); s.textContent = ${JSONObject.quote(css)}; document.head.appendChild(s);",
-                )
-                if (xp && url.orEmpty().contains("/congrats")) {
-                    webView.evaluateAfterDOMContentLoaded(
-                        webView.context.assets
-                            .open("xp/congrats.js")
-                            .bufferedReader()
-                            .use { it.readText() },
-                    )
-                }
-            }
+            val css =
+                webView.context.assets
+                    .open("kuma3/pages.css")
+                    .bufferedReader()
+                    .use { it.readText() }
+            webView.evaluateAfterDOMContentLoaded(
+                "var s = document.createElement('style'); s.textContent = ${JSONObject.quote(css)}; document.head.appendChild(s);",
+            )
         }
     }
 
