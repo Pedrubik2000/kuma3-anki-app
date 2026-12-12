@@ -40,6 +40,8 @@ class LeaderboardFooter(
     }
 
     private var board: Leaderboard.Board? = null
+    private var league: LeagueBoard? = null
+    private var people = emptyMap<String, Leaderboard.Row>()
     private var reading: Job? = null
     private var list: RecyclerView? = null
     private var listWidth = 0
@@ -80,18 +82,26 @@ class LeaderboardFooter(
 
     private suspend fun readBoard(redraw: Boolean = false) {
         val previous = board
+        val previousLeague = league
+        var freshLeague: LeagueBoard? = null
+        var freshPeople = emptyMap<String, Leaderboard.Row>()
         val fresh =
             quietly("leaderboard") {
                 withContext(Dispatchers.Default) {
-                    if (Leaderboard.isSignedIn && Kuma3Settings.leaderboard) {
-                        Boards.snapshot()?.board(Leaderboard.homeScope, Leaderboard.sort)
+                    val snap = if (Leaderboard.isSignedIn && Kuma3Settings.leaderboard) Boards.snapshot() else null
+                    if (snap != null && Leaderboard.homeScope == "league") {
+                        freshLeague = snap.league(snap.myLeague)
+                        freshPeople = snap.everyone()
+                        Leaderboard.Board(emptyList(), snap.updatedMillis, 0)
                     } else {
-                        null
+                        snap?.board(Leaderboard.homeScope, Leaderboard.sort)
                     }
                 }
             }
-        if (!redraw && withContext(Dispatchers.Default) { fresh == previous }) return
+        if (!redraw && withContext(Dispatchers.Default) { fresh == previous && freshLeague == previousLeague }) return
         board = fresh
+        league = freshLeague
+        people = freshPeople
         @Suppress("NotifyDataSetChanged")
         notifyDataSetChanged()
     }
@@ -135,8 +145,11 @@ class LeaderboardFooter(
                 setPadding(0, margin, 0, margin / 2)
                 setOnClickListener { showLeaderboard(deckPicker) }
             }
-        val rows = Leaderboard.homeRows(board)
-        val table = peopleTable(context, rows, board.total, Leaderboard.sort)
+        val table =
+            league?.let { lb ->
+                leagueTable(context, Leaderboard.myLeague, LeagueBoard(Leaderboard.homeWindow(lb.rows) { it.me }, lb.total), people)
+            }
+                ?: peopleTable(context, Leaderboard.homeRows(board), board.total, Leaderboard.sort)
         holder.frame.removeAllViews()
         holder.frame.addView(
             LinearLayout(context).apply {

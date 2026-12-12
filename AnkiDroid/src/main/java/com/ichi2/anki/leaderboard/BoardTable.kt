@@ -185,7 +185,7 @@ internal fun avatarView(
 ): View =
     FrameLayout(context).apply {
         layoutParams = LinearLayout.LayoutParams(context.dp(size), context.dp(size))
-        addView(
+        val letter =
             TextView(context).apply {
                 text = name.firstOrNull()?.uppercase() ?: "?"
                 gravity = Gravity.CENTER
@@ -197,9 +197,11 @@ internal fun avatarView(
                         shape = GradientDrawable.OVAL
                         setColor(avatarColor(name))
                     }
-            },
-            FrameLayout.LayoutParams(context.dp(size), context.dp(size)),
-        )
+            }
+        addView(letter, FrameLayout.LayoutParams(context.dp(size), context.dp(size)))
+        val picture = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        addView(picture, FrameLayout.LayoutParams(context.dp(size), context.dp(size)))
+        LeaderboardIcons.bind(picture, name) { letter.visibility = View.INVISIBLE }
         if (online) {
             val dot = context.dp(maxOf(9, size / 4))
             addView(

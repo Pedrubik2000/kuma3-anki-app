@@ -4,7 +4,10 @@ package com.ichi2.anki.leaderboard
 
 import com.ichi2.anki.web.HttpFetcher
 import okhttp3.FormBody
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import timber.log.Timber
 import java.io.ByteArrayOutputStream
@@ -30,6 +33,49 @@ internal object LeaderboardServer {
         val (code, text) = request(endpoint, form, totalSeconds)
         if (code !in 200..299) throw IOException(text.take(300).ifBlank { "Leaderboard server error $code" })
         return text
+    }
+
+    fun get(
+        endpoint: String,
+        totalSeconds: Long? = null,
+    ): String {
+        val (code, text) = request(endpoint, null, totalSeconds)
+        if (code !in 200..299) throw IOException(text.take(300).ifBlank { "Leaderboard server error $code" })
+        return text
+    }
+
+    fun bytes(url: String): ByteArray =
+        client.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
+            response.body.byteStream().use { it.readCapped() }
+        }
+
+    fun upload(
+        url: String,
+        form: Map<String, String>,
+        png: ByteArray,
+    ): String {
+        val body =
+            MultipartBody
+                .Builder()
+                .setType(MultipartBody.FORM)
+                .apply { form.forEach { (key, value) -> addFormDataPart(key, value) } }
+                .addFormDataPart("image", "temp_image.png", png.toRequestBody("image/png".toMediaType()))
+                .build()
+        val call =
+            client.newCall(
+                Request
+                    .Builder()
+                    .url(url)
+                    .post(body)
+                    .build(),
+            )
+        call.timeout().timeout(60, TimeUnit.SECONDS)
+        return call.execute().use { response ->
+            val text = decode(response.body.byteStream().use { it.readCapped() })
+            if (!response.isSuccessful) throw IOException(text.take(300).ifBlank { "Leaderboard server error ${response.code}" })
+            text
+        }
     }
 
     fun fetchSeason(): Season? =
@@ -66,7 +112,7 @@ internal object LeaderboardServer {
         form: Map<String, String>?,
         totalSeconds: Long? = null,
     ): Pair<Int, String> {
-        val request = Request.Builder().url(API + endpoint)
+        val request = Request.Builder().url(if (endpoint.startsWith("http")) endpoint else API + endpoint)
         if (form != null) request.post(FormBody.Builder().apply { form.forEach { (key, value) -> add(key, value) } }.build())
         val call = client.newCall(request.build())
         totalSeconds?.let { call.timeout().timeout(it, TimeUnit.SECONDS) }

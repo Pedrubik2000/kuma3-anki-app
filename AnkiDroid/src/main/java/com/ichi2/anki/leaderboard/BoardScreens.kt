@@ -20,6 +20,7 @@ internal class Screen(
     val info: String? = null,
     val note: String? = null,
     val sort: Boolean = true,
+    val chat: String? = null,
 )
 
 internal fun buildScreen(
@@ -30,7 +31,7 @@ internal fun buildScreen(
     state: ChipState,
 ): Screen =
     when (tab) {
-        0 -> snap.board("global").let { Screen(peopleTable(context, it.rows, it.total, sort)) }
+        0 -> snap.board("global").let { Screen(peopleTable(context, it.rows, it.total, sort), chat = Leaderboard.chatUrls["_global"]) }
         1 -> countryScreen(context, snap, sort, state)
         2 ->
             snap.board("friends").let {
@@ -57,6 +58,7 @@ private fun groupScreen(
         groups.indexOf(state.group),
         { state.group = groups[it] },
         note = context.getString(R.string.kuma3_lb_no_groups).takeIf { groups.isEmpty() },
+        chat = state.group?.let { Leaderboard.chatUrls[it] },
     )
 }
 
@@ -87,6 +89,7 @@ private fun countryScreen(
         1,
         { state.countryChip = it },
         note = context.getString(R.string.kuma3_lb_country_footer, board.rows.size, own, board.rows.count { it.online }),
+        chat = Leaderboard.chatUrls[code],
     )
 }
 
@@ -121,5 +124,6 @@ private fun leagueScreen(
         info = parts.joinToString(" · ").takeIf { parts.isNotEmpty() },
         note = context.getString(R.string.kuma3_lb_league_empty).takeIf { board.rows.isEmpty() },
         sort = false,
+        chat = Leaderboard.chatUrls[selected],
     )
 }

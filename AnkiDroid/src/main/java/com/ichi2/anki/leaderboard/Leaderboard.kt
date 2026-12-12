@@ -17,7 +17,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import org.json.JSONTokener
 import timber.log.Timber
 import java.io.File
 import java.time.LocalDateTime
@@ -41,8 +40,14 @@ object Leaderboard {
     private const val KEY_FOCUS_ON_USER = "focusOnUser"
     private const val KEY_SHOW_MEDALS = "showMedals"
     private const val KEY_UPLOAD_AFTER_REVIEWS = "uploadAfterReviews"
+    private const val KEY_STREAK = "streak"
+    private const val KEY_LEAGUE = "myLeague"
+    private const val KEY_COLUMNS = "columns"
+    private const val KEY_MILESTONE = "milestone"
 
     private const val DEFAULT_NEW_DAY_HOUR = 4
+
+    private val DEFAULT_COLUMNS = setOf("reviews", "time", "streak", "flag")
 
     const val MAX_HOME_USERS = 100
 
@@ -147,6 +152,19 @@ object Leaderboard {
     val country: String
         get() = (prefs.getString(KEY_COUNTRY, "") ?: "").replace(" ", "").takeUnless { it == "Country" } ?: ""
 
+    val chatUrls: Map<String, String> by lazy {
+        runCatching {
+            val json =
+                JSONObject(
+                    context.assets
+                        .open("leaderboard/chat_urls.json")
+                        .bufferedReader()
+                        .use { it.readText() },
+                )
+            json.keys().asSequence().associateWith { json.getString(it) }
+        }.getOrDefault(emptyMap())
+    }
+
     val season: Pair<String, Long>
         get() = (prefs.getString(KEY_SEASON, "") ?: "") to prefs.getLong(KEY_SEASON_END, 0)
 
@@ -166,6 +184,22 @@ object Leaderboard {
         get() = prefs.getBoolean(KEY_UPLOAD_AFTER_REVIEWS, true)
         set(value) = prefs.edit { putBoolean(KEY_UPLOAD_AFTER_REVIEWS, value) }
 
+    var columns: Set<String>
+        get() = prefs.getStringSet(KEY_COLUMNS, null)?.toSet() ?: DEFAULT_COLUMNS
+        set(value) = prefs.edit { putStringSet(KEY_COLUMNS, value) }
+
+    var myLeague: String
+        get() = prefs.getString(KEY_LEAGUE, null) ?: "Delta"
+        set(value) = prefs.edit { putString(KEY_LEAGUE, value) }
+
+    var milestone: Int
+        get() = prefs.getInt(KEY_MILESTONE, 0)
+        set(value) = prefs.edit { putInt(KEY_MILESTONE, value) }
+
+    val streak: Int get() = prefs.getInt(KEY_STREAK, 0)
+
+    internal val token: String get() = prefs.getString(KEY_TOKEN, "") ?: ""
+
     internal val newDayHour: Int get() = prefs.getInt(KEY_NEW_DAY, DEFAULT_NEW_DAY_HOUR)
 
     internal val updatedMillis: Long get() = prefs.getLong(KEY_UPDATED, 0)
@@ -175,7 +209,7 @@ object Leaderboard {
         password: String,
     ) = withContext(Dispatchers.IO) {
         val reply = LeaderboardServer.post("logIn/", mapOf("username" to username, "pwd" to password))
-        val token = JSONTokener(reply).nextValue() as String
+        val token = LeaderboardApi.token(reply)
         val info = fetchUserInfo(username)
         prefs.edit {
             putString(KEY_USERNAME, username)
@@ -185,6 +219,23 @@ object Leaderboard {
         }
         saveUserInfo(info)
     }
+
+    internal fun startSession(
+        username: String,
+        token: String,
+        keepScope: Boolean = false,
+    ) {
+        prefs.edit {
+            putString(KEY_USERNAME, username)
+            putString(KEY_TOKEN, token)
+            if (!keepScope) {
+                remove(KEY_GROUP)
+                remove(KEY_SCOPE)
+            }
+        }
+    }
+
+    internal fun refreshInfo() = saveUserInfo(fetchUserInfo(username))
 
     private fun fetchUserInfo(username: String) =
         JSONArray(LeaderboardServer.post("getUserinfo/", mapOf("username" to username), totalSeconds = 10))
@@ -204,9 +255,31 @@ object Leaderboard {
 
     fun signOut() {
         prefs.edit {
-            for (key in listOf(KEY_USERNAME, KEY_TOKEN, KEY_COUNTRY, KEY_GROUPS, KEY_GROUP, KEY_SCOPE, KEY_UPDATED)) remove(key)
+            for (
+            key in
+            listOf(
+                KEY_USERNAME,
+                KEY_TOKEN,
+                KEY_COUNTRY,
+                KEY_GROUPS,
+                KEY_GROUP,
+                KEY_SCOPE,
+                KEY_UPDATED,
+                KEY_FRIENDS,
+                KEY_HIDDEN,
+                KEY_MILESTONE,
+                KEY_STREAK,
+                KEY_LEAGUE,
+                KEY_COLUMNS,
+                KEY_SEASON,
+                KEY_SEASON_END,
+            )
+            ) {
+                remove(key)
+            }
         }
         cacheFile.delete()
+        LeaderboardIcons.clear()
     }
 
     @SuppressLint("DirectSystemCurrentTimeMillisUsage")
@@ -255,7 +328,11 @@ object Leaderboard {
             val reply = LeaderboardServer.post("sync/", form)
             JSONArray(reply)
             cacheFile.writeText(reply)
-            prefs.edit { putLong(KEY_UPDATED, System.currentTimeMillis()) }
+            prefs.edit {
+                putLong(KEY_UPDATED, System.currentTimeMillis())
+                putInt(KEY_STREAK, stats.streak)
+            }
+            LeaderboardIcons.refresh()
         }
     }
 
@@ -279,17 +356,22 @@ object Leaderboard {
             try {
                 sync()
                 LeaderboardFooter.refresh()
+                Achievements.check(activity)
             } catch (e: Exception) {
                 Timber.w(e, "leaderboard upload failed")
             }
         }
     }
 
-    fun homeRows(board: Board): List<Row> {
-        val rows = board.rows
+    fun homeRows(board: Board): List<Row> = homeWindow(board.rows) { it.me }
+
+    fun <T> homeWindow(
+        rows: List<T>,
+        isMe: (T) -> Boolean,
+    ): List<T> {
         val max = maxUsers
         if (rows.size <= max) return rows
-        val me = rows.indexOfFirst { it.me }
+        val me = rows.indexOfFirst(isMe)
         if (!focusOnUser || me < 0) return rows.take(max)
         val start = (me - max / 2).coerceIn(0, rows.size - max)
         return rows.subList(start, start + max)

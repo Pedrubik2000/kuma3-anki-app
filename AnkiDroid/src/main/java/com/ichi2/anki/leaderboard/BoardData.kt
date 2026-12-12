@@ -21,7 +21,7 @@ enum class Sort(
     Retention("Retention", R.string.kuma3_lb_retention, { it.retention }),
 }
 
-internal class LeagueRow(
+internal data class LeagueRow(
     val rank: Int,
     val name: String,
     val xp: Int,
@@ -30,7 +30,7 @@ internal class LeagueRow(
     val me: Boolean,
 )
 
-internal class LeagueBoard(
+internal data class LeagueBoard(
     val rows: List<LeagueRow>,
     val total: Int,
 )
@@ -199,6 +199,6 @@ internal object Boards {
                     lastSync = synced,
                 )
         }
-        return Snapshot(people, leagues, dayStart, Leaderboard.updatedMillis)
+        return Snapshot(people, leagues, dayStart, Leaderboard.updatedMillis).also { Leaderboard.myLeague = it.myLeague }
     }
 }

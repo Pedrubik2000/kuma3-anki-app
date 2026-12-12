@@ -2,7 +2,9 @@
 
 package com.ichi2.anki.leaderboard
 
+import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -49,6 +51,8 @@ class LeaderboardFragment : Fragment() {
     private lateinit var toolbar: MaterialToolbar
     private lateinit var chips: LinearLayout
     private lateinit var sortChip: Chip
+    private lateinit var chatChip: Chip
+    private var chatUrl: String? = null
     private lateinit var info: TextView
     private lateinit var note: TextView
     private lateinit var header: FrameLayout
@@ -98,9 +102,9 @@ class LeaderboardFragment : Fragment() {
                     icon?.mutate()?.setTint(onBar)
                     setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS)
                 }
-                menu.add(Menu.NONE, 2, 1, R.string.kuma3_lb_options).setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_NEVER)
+                menu.add(Menu.NONE, 2, 1, R.string.kuma3_lb_settings).setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_NEVER)
                 setOnMenuItemClickListener {
-                    if (it.itemId == 1) refresh() else requireActivity().showLeaderboardOptions { reload() }
+                    if (it.itemId == 1) refresh() else open(LeaderboardSettingsFragment::class)
                     true
                 }
                 post { overflowIcon?.setTint(onBar) }
@@ -136,6 +140,11 @@ class LeaderboardFragment : Fragment() {
         appBar.addView(tabs)
         chips = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
         sortChip = Chip(context).apply { setOnClickListener { pickSort(it) } }
+        chatChip =
+            Chip(context).apply {
+                text = getString(R.string.kuma3_lb_chat)
+                setOnClickListener { chatUrl?.let { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) } }
+            }
         val chipRow =
             LinearLayout(context).apply {
                 gravity = Gravity.CENTER_VERTICAL
@@ -148,6 +157,7 @@ class LeaderboardFragment : Fragment() {
                     LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
                 )
                 addView(sortChip)
+                addView(chatChip)
             }
         info = noteView(12f)
         note = noteView(13f)
@@ -177,6 +187,11 @@ class LeaderboardFragment : Fragment() {
             insets
         }
         return root
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!Leaderboard.isSignedIn) requireActivity().finish()
     }
 
     override fun onViewCreated(
@@ -292,6 +307,8 @@ class LeaderboardFragment : Fragment() {
         }
         sortChip.text = "${getString(sort.label)} ▾"
         sortChip.visibility = if (screen.sort) View.VISIBLE else View.GONE
+        chatUrl = screen.chat
+        chatChip.visibility = if (screen.chat == null) View.GONE else View.VISIBLE
         info.text = screen.info
         info.visibility = if (screen.info == null) View.GONE else View.VISIBLE
         note.text = screen.note
