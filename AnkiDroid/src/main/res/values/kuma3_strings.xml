@@ -8,6 +8,7 @@
     <string name="kuma3_cal_start" maxLength="41">Start</string>
     <string name="kuma3_cal_minutes">about %d min</string>
     <string name="kuma3_cal_under_minute">less than a minute</string>
+    <string name="kuma3_cal_failed">The calibration could not be made. Close kuma3 fully and open it again to retry.</string>
     <string name="kuma3_settings_summary">Heatmap • Time per deck • Leaderboard • RWKV • Updates</string>
     <string name="kuma3_pref_deck_list" maxLength="41">Deck list</string>
     <string name="kuma3_pref_heatmap" maxLength="41">Review heatmap</string>

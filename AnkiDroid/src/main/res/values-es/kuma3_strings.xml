@@ -8,6 +8,7 @@
     <string name="kuma3_cal_start" maxLength="41">Empezar</string>
     <string name="kuma3_cal_minutes">unos %d min</string>
     <string name="kuma3_cal_under_minute">menos de un minuto</string>
+    <string name="kuma3_cal_failed">No se pudo hacer la calibración. Cierra kuma3 del todo y ábrelo de nuevo para reintentarlo.</string>
     <string name="kuma3_settings_summary">Mapa de calor • Tiempo por mazo • Clasificación • RWKV • Actualizaciones</string>
     <string name="kuma3_pref_deck_list">Lista de mazos</string>
     <string name="kuma3_pref_heatmap">Mapa de calor de repasos</string>

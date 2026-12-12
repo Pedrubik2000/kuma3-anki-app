@@ -77,6 +77,8 @@ open class PageWebViewClient : SafeWebViewClient() {
         val assetPath =
             if (path.startsWith("/_app/")) {
                 "backend/sveltekit/app/${path.substring(6)}"
+            } else if (path == SearchStatsExtended.WORKER_PATH) {
+                path.removePrefix("/")
             } else if (isSvelteKitPage(path.removePrefix("/"))) {
                 "backend/sveltekit/index.html"
             } else {

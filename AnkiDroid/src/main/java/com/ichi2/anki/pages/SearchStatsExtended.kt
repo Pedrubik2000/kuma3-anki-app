@@ -23,6 +23,7 @@ object SearchStatsExtended {
     private const val PREFS_KEY = "kuma3_sse_config"
     private const val LANG = "en_GB"
     private const val DAY_SECONDS = 86_400L
+    const val WORKER_PATH = "/sse/stats-worker.js"
 
     suspend fun inject(webView: WebView) {
         val assets = webView.context.assets
@@ -61,6 +62,7 @@ object SearchStatsExtended {
             .put("deck_configs", configs)
             .put("deck_config_ids", configIds)
             .put("days_elapsed", col.sched.today)
+            .put("stats_worker_url", WORKER_PATH)
             .put("lang", LANG)
             .put("available_langs", JSONArray(listOf(LANG)))
             .put("lang_ftl", ftl)
@@ -76,44 +78,54 @@ object SearchStatsExtended {
             "fsrsReviewRetrievability" to { bytes -> fsrsReviewRetrievability(JSONObject(bytes.decodeToString())) },
             "cacheFsrsReviewRetrievability" to { _ -> """{"stored":0}""".toByteArray() },
             "rwkvReviewRetrievability" to { bytes -> rwkvReviewRetrievability(JSONObject(bytes.decodeToString())) },
-            "startRwkvMemorisedHistory" to { _ -> MEMORISED_UNAVAILABLE },
-            "rwkvMemorisedHistoryProgress" to { _ -> MEMORISED_UNAVAILABLE },
             "cancelRwkvMemorisedHistory" to { _ -> """{"cancelled":false,"checkpointed":false}""".toByteArray() },
-            "kuma3CalibrationStatus" to { _ -> calibrationStatus() },
-            "kuma3CalibrationStart" to { _ -> calibrationStart() },
-            "kuma3CalibrationSamples" to { bytes -> calibrationSamples(JSONObject(bytes.decodeToString())) },
+            "startFsrsCalibration" to { bytes -> calibrationStart(JSONObject(bytes.decodeToString())) },
+            "fsrsCalibrationProgress" to { _ -> calibrationStatus(generated = true) },
             "writeConfig" to { bytes -> writeConfig(JSONObject(bytes.decodeToString())) },
             "openLocaleFolder" to { _ -> ByteArray(0) },
-        )
+        ) +
+            listOf(
+                "startRwkvMemorisedHistory",
+                "rwkvMemorisedHistoryProgress",
+                "currentCardDisagreement",
+                "currentFsrsModelPredictions",
+                "currentFsrs6ModelPredictions",
+                "startCurrentRwkvModel",
+                "currentRwkvModelProgress",
+                "currentRwkvModelPredictions",
+                "cancelCurrentRwkvModel",
+                "workloadForecastAvailable",
+                "startWorkloadForecast",
+                "workloadForecastProgress",
+                "cancelWorkloadForecast",
+                "startRwkvReviewGain",
+                "rwkvReviewGainProgress",
+                "rwkvReviewGainWindow",
+                "cancelRwkvReviewGain",
+                "startRwkvStabilityHistory",
+                "rwkvStabilityHistoryProgress",
+                "cancelRwkvStabilityHistory",
+                "startFsrs6Comparison",
+                "fsrs6ComparisonProgress",
+                "fsrs6ComparisonPredictions",
+                "cancelFsrs6Comparison",
+                "startRwkvUmPlusModel",
+                "rwkvUmPlusModelProgress",
+                "rwkvUmPlusModelPredictions",
+            ).associateWith<String, CollectionBackendInterface> { { UNAVAILABLE } }
 
-    private val MEMORISED_UNAVAILABLE =
-        """{"phase":"unavailable","done":true,"error":"RWKV Memorised history is desktop-only."}""".toByteArray()
+    private val UNAVAILABLE =
+        """
+        {"phase":"unavailable","status":"unavailable","rwkvStatus":"unavailable","done":true,
+        "error":"Not available in kuma3.","available":false,"column":null,"data":[],"rows":[],
+        "rwkvScores":[],"total":0,"missingParameters":0}
+        """.trimIndent().toByteArray()
 
     private fun JSONArray.toBytes() = toString().toByteArray()
 
     private fun longs(array: JSONArray) = List(array.length()) { array.getLong(it) }
 
-    private val CARD_COLUMNS =
-        listOf(
-            "id",
-            "nid",
-            "did",
-            "ord",
-            "mod",
-            "usn",
-            "type",
-            "queue",
-            "due",
-            "ivl",
-            "factor",
-            "reps",
-            "lapses",
-            "left",
-            "odue",
-            "odid",
-            "flags",
-            "data",
-        )
+    private val CARD_COLUMNS = "id nid did ord mod usn type queue due ivl factor reps lapses left odue odid flags data".split(" ")
 
     private val REVLOG_COLUMNS = listOf("id", "cid", "ease", "ivl", "lastIvl", "time", "factor", "type")
 
@@ -161,7 +173,8 @@ object SearchStatsExtended {
     }
 
     private fun Collection.fsrsPresetData(cids: List<Long>): ByteArray {
-        val out = JSONObject()
+        val presets = JSONArray()
+        val byCard = JSONObject()
         for (cards in backend.getFsrsPresetIdsForCards(cids).groupBy({ it.presetId }, { it.cardId }).values) {
             val p = backend.getFsrsPresetForCard(cards.first())
             val preset =
@@ -181,9 +194,20 @@ object SearchStatsExtended {
                     .put("fsrsDynamicDesiredRetentionFsrsEqDrs", JSONArray(p.fsrsDynamicDesiredRetentionFsrsEqDrsList))
                     .put("fsrsDynamicDesiredRetentionMin", p.fsrsDynamicDesiredRetentionMin.toDouble())
                     .put("fsrsDynamicDesiredRetentionMax", p.fsrsDynamicDesiredRetentionMax.toDouble())
-            cards.forEach { out.put(it.toString(), preset) }
+            presets.put(preset)
+            cards.forEach { byCard.put(it.toString(), presets.length() - 1) }
         }
-        return out.toString().toByteArray()
+        val retrievability = JSONObject()
+        backend
+            .cardMemoryMetrics(cids, includeRetrievability = true)
+            .filter { it.hasFsrsRetrievability() && it.fsrsRetrievability.isFinite() }
+            .forEach { retrievability.put(it.cardId.toString(), it.fsrsRetrievability.toDouble()) }
+        return JSONObject()
+            .put("presets", presets)
+            .put("cards", byCard)
+            .put("retrievability", retrievability)
+            .toString()
+            .toByteArray()
     }
 
     private fun Collection.askedReviews(request: JSONObject): List<Long> =
@@ -221,9 +245,9 @@ object SearchStatsExtended {
 
     @Volatile private var rwkvOff = false
 
-    @Volatile private var version = 0
-
     @Volatile private var reviewCount = 0L
+
+    @Volatile private var failed = false
 
     internal fun Collection.fsrsSettings(): Long =
         decks
@@ -282,38 +306,6 @@ object SearchStatsExtended {
         return predictions("rwkv_offline", rows)
     }
 
-    private fun Collection.calibrationSamples(request: JSONObject): ByteArray {
-        val lower = revlogLowerLimit(request.optInt("day_range"))
-        val day = { column: String -> "(($column / 1000 - ${sched.dayCutoff}) + 864000000) / 86400" }
-        val out = StringBuilder("""{"data":[""")
-        var count = 0
-        for (chunk in longs(request.getJSONArray("cids")).chunked(10_000)) {
-            db
-                .query(
-                    """
-                    select id, cid, ease from (
-                        select id, cid, ease, lag(id) over (partition by cid order by id) as prev from revlog
-                        where cid in (${chunk.joinToString(",")}) and ease > 0 and not (type = 3 and factor = 0))
-                    where prev is not null and id > $lower and ${day("id")} > ${day("prev")}
-                    """,
-                ).use { cursor ->
-                    while (cursor.moveToNext()) {
-                        if (count++ > 0) out.append(',')
-                        out
-                            .append('[')
-                            .append(cursor.getLong(0))
-                            .append(',')
-                            .append(cursor.getLong(1))
-                            .append(',')
-                            .append(if (cursor.getInt(2) > 1) 1 else 0)
-                            .append(']')
-                    }
-                }
-        }
-        Timber.i("calibration: %d reviews to compare", count)
-        return out.append("]}").toString().toByteArray()
-    }
-
     private fun minutes(ms: Double): String {
         val context = AnkiDroidApp.instance
         val min = (ms / 60_000).toInt()
@@ -348,24 +340,29 @@ object SearchStatsExtended {
         total: Long = 0,
         text: String = "",
         button: String = "",
+        generated: Boolean = true,
+        warning: String? = null,
     ): ByteArray =
         JSONObject()
             .put("phase", phase)
-            .put("done", done)
-            .put("total", total)
-            .put("text", text)
+            .put("currentPreset", done)
+            .put("totalPresets", total)
+            .put("label", text)
             .put("button", button)
-            .put("version", version)
+            .put("coversRequest", true)
+            .put("generated", generated)
+            .put("warnings", JSONArray(listOfNotNull(warning)))
             .toString()
             .toByteArray()
 
     private fun Collection.rwkvRecorded() =
         backend.rwkvOfflineCalibration(reviewIds = emptyList(), allReviews = true, checkOnly = true).available
 
-    private fun Collection.calibrationStatus(): ByteArray {
+    private fun Collection.calibrationStatus(generated: Boolean): ByteArray {
         val context = AnkiDroidApp.instance
         val reviews = reviewCount.takeIf { it > 0 } ?: db.queryLongScalar("select count() from revlog").also { reviewCount = it }
         val rwkvEstimate = if (rwkvOff) 0.0 else reviews * rwkvMsPerReview()
+        if (failed) return status("failed", warning = context.getString(R.string.kuma3_cal_failed))
         if (fsrsSince != 0L || !foldsFresh()) {
             if (fsrsSince == 0L) startFolds(fsrsSettings())
             val progress = CollectionManager.getBackend().latestProgress()
@@ -375,17 +372,14 @@ object SearchStatsExtended {
                     ?.let { it.current.toLong() to it.total.toLong() } ?: (0L to 0L)
             val rwkvLeft = if (rwkvOff || rwkvRecorded()) 0.0 else rwkvEstimate
             val fsrsLeft = left(fsrsSince, done, total, reviews * FSRS_MS_PER_REVIEW)
-            return status("fsrs", done, total, context.getString(R.string.kuma3_cal_fsrs, minutes(fsrsLeft + rwkvLeft)))
+            return status("running", done, total, context.getString(R.string.kuma3_cal_fsrs, minutes(fsrsLeft + rwkvLeft)))
         }
-        if (rwkvOff) return status("done")
+        if (rwkvOff) return status("ready", generated = generated)
         val rwkv = backend.rwkvOfflineCalibration(reviewIds = emptyList(), allReviews = true, checkOnly = true)
         if (rwkv.available) {
-            if (rwkvSince != 0L) {
-                rwkvSince = 0L
-                version++
-            }
+            rwkvSince = 0L
             reviewCount = 0L
-            return status("done")
+            return status("ready", generated = generated)
         }
         if (rwkv.computing) {
             val percent = if (rwkv.replayTotal > 0) rwkv.replayDone * 100 / rwkv.replayTotal else 0
@@ -396,19 +390,25 @@ object SearchStatsExtended {
                 } else {
                     context.getString(R.string.kuma3_cal_rwkv_wait, percent)
                 }
-            return status("rwkv", rwkv.replayDone, rwkv.replayTotal, text)
+            return status("running", rwkv.replayDone, rwkv.replayTotal, text)
+        }
+        if (rwkvSince != 0L) {
+            rwkvSince = 0L
+            failed = true
+            return status("failed", warning = context.getString(R.string.kuma3_cal_failed))
         }
         if (rwkvEstimate > CONFIRM_MS && !rwkvConfirmed) {
             val text = context.getString(R.string.kuma3_cal_confirm, minutes(rwkvEstimate))
-            return status("confirm", text = text, button = context.getString(R.string.kuma3_cal_start))
+            return status("confirm", text = text, button = context.getString(R.string.kuma3_cal_start), generated = generated)
         }
         startRwkv()
-        return status("rwkv", 0, reviews, context.getString(R.string.kuma3_cal_rwkv, 0, minutes(rwkvEstimate)))
+        return status("running", 0, reviews, context.getString(R.string.kuma3_cal_rwkv, 0, minutes(rwkvEstimate)))
     }
 
-    private fun Collection.calibrationStart(): ByteArray {
-        rwkvConfirmed = true
-        return calibrationStatus()
+    private fun Collection.calibrationStart(request: JSONObject): ByteArray {
+        if (request.optBoolean("confirm")) rwkvConfirmed = true
+        failed = false
+        return calibrationStatus(generated = false)
     }
 
     private fun startFolds(settings: Long) {
@@ -422,9 +422,9 @@ object SearchStatsExtended {
                     .edit()
                     .putLong(FOLDS_KEY, settings)
                     .apply()
-                version++
             } catch (e: Exception) {
                 Timber.w(e, "FSRS calibration: test folds failed")
+                failed = true
             } finally {
                 fsrsSince = 0L
             }
