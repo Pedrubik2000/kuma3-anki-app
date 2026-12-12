@@ -4,9 +4,11 @@ package com.ichi2.anki.leaderboard
 
 import android.content.Context
 import com.ichi2.anki.R
+import java.text.DateFormat
+import java.util.Date
 import java.util.Locale
 
-internal val LEAGUES = listOf("Alpha", "Beta", "Gamma", "Delta")
+internal fun stamp(millis: Long) = millis.takeIf { it > 0 }?.let { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) }
 
 private fun number(value: Int) = String.format(Locale.US, "%,d", value)
 
@@ -107,17 +109,10 @@ internal fun leagueTable(
     val rows = board.rows
     val index = LEAGUES.indexOf(league)
     val edge = board.total * 20 / 100
-
-    fun zone(rank: Int) =
-        when {
-            index > 0 && rank <= edge -> 0
-            index < LEAGUES.lastIndex && rank > board.total - edge -> 2
-            else -> 1
-        }
     val lines = ArrayList<Line>()
     var current = -1
     for (row in rows) {
-        val zone = zone(row.rank)
+        val zone = zone(row.rank, board.total, league)
         if (zone != current) {
             current = zone
             lines +=

@@ -61,7 +61,7 @@ class LbAccountFragment : LbScreen() {
                         setOnClickListener {
                             if (signingIn) {
                                 call(R.string.kuma3_lb_signed_in) {
-                                    Leaderboard.signIn(username.value, password.editText?.text.toString())
+                                    LeaderboardApi.signIn(username.value, password.editText?.text.toString())
                                     Leaderboard.sync()
                                 }
                             } else {

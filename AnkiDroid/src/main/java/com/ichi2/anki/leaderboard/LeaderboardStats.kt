@@ -32,6 +32,14 @@ internal class Season(
     val name: String = "",
 )
 
+internal class UserInfo(
+    val country: String,
+    val groups: List<String>,
+    val league: String,
+    val medals: List<Triple<Int, String, Int>>,
+    val bio: String,
+)
+
 internal fun Collection.rolloverHour() = Instant.ofEpochSecond(sched.dayCutoff).atZone(ZoneId.systemDefault()).hour
 
 internal fun dayStart(

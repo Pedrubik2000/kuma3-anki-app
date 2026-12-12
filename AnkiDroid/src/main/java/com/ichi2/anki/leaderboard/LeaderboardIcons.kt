@@ -13,17 +13,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
 import org.json.JSONObject
-import org.json.JSONTokener
 import timber.log.Timber
 import java.io.File
 import java.util.concurrent.Executors
 
 internal object LeaderboardIcons {
-    private const val DICT = LeaderboardApi.ROOT + "shige_api/get_user_icons/"
-    private const val IMAGES = LeaderboardApi.ROOT + "static/user_icons/"
-
     private val context get() = AnkiDroidApp.instance
     private val dictFile get() = File(context.noBackupFilesDir, "leaderboard_icons.json")
     private val directory get() = File(context.cacheDir, "lb_icons")
@@ -40,19 +35,7 @@ internal object LeaderboardIcons {
 
     fun refresh() {
         runCatching {
-            val reply = JSONTokener(LeaderboardServer.get(DICT, 30)).nextValue()
-            val pairs =
-                when (reply) {
-                    is JSONObject -> reply.keys().asSequence().associateWith { reply.getString(it) }
-                    is JSONArray ->
-                        (0 until reply.length()).associate {
-                            reply.getJSONArray(it).let { pair ->
-                                pair.getString(0) to
-                                    pair.getString(1)
-                            }
-                        }
-                    else -> emptyMap()
-                }
+            val pairs = LeaderboardApi.iconNames()
             dictFile.writeText(JSONObject(pairs).toString())
             names = pairs
             directory.listFiles()?.filter { it.nameWithoutExtension !in pairs.values }?.forEach { it.delete() }
@@ -96,7 +79,7 @@ internal object LeaderboardIcons {
     private fun load(file: String): Bitmap? =
         runCatching {
             val cached = File(directory.apply { mkdirs() }, "$file.png")
-            if (!cached.exists()) cached.writeBytes(LeaderboardServer.bytes("$IMAGES$file.png"))
+            if (!cached.exists()) cached.writeBytes(LeaderboardApi.icon(file))
             BitmapFactory.decodeFile(cached.path)?.also { memory.put(file, it) }
         }.getOrNull()
 }

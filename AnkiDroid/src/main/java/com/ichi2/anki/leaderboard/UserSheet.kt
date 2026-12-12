@@ -18,7 +18,6 @@ import android.widget.TextView
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.MaterialColors
@@ -26,12 +25,8 @@ import com.ichi2.anki.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
 import java.time.ZoneId
 import java.util.Locale
-
-private fun JSONArray?.str(index: Int) = if (this == null || isNull(index)) "" else optString(index)
 
 class UserSheet : BottomSheetDialogFragment() {
     companion object {
@@ -46,7 +41,7 @@ class UserSheet : BottomSheetDialogFragment() {
 
     private lateinit var body: LinearLayout
     private var row: Leaderboard.Row? = null
-    private var info: JSONArray? = null
+    private var info: UserInfo? = null
     private var reporting = false
 
     override fun onCreateView(
@@ -76,14 +71,7 @@ class UserSheet : BottomSheetDialogFragment() {
             }
             row = person
             fill()
-            info =
-                withContext(Dispatchers.IO) {
-                    runCatching {
-                        JSONArray(
-                            LeaderboardServer.post("getUserinfo/", mapOf("username" to name), totalSeconds = 10),
-                        )
-                    }.getOrNull()
-                }
+            info = withContext(Dispatchers.IO) { runCatching { LeaderboardApi.userInfo(name) }.getOrNull() }
             if (!reporting) fill()
         }
     }
@@ -114,15 +102,6 @@ class UserSheet : BottomSheetDialogFragment() {
         )
     }
 
-    private fun button(
-        label: Int,
-        style: Int,
-        action: () -> Unit,
-    ) = MaterialButton(requireContext(), null, style).apply {
-        setText(label)
-        setOnClickListener { action() }
-    }
-
     private fun report(person: Leaderboard.Row) {
         val context = requireContext()
         reporting = true
@@ -140,26 +119,17 @@ class UserSheet : BottomSheetDialogFragment() {
             LinearLayout(context).apply {
                 gravity = Gravity.END
                 addView(
-                    button(android.R.string.cancel, androidx.appcompat.R.attr.borderlessButtonStyle) {
+                    smallButton(context, android.R.string.cancel, androidx.appcompat.R.attr.borderlessButtonStyle) {
                         reporting = false
                         fill()
                     },
                 )
                 addView(
-                    button(R.string.kuma3_lb_report_send, com.google.android.material.R.attr.materialButtonStyle) {
+                    smallButton(context, R.string.kuma3_lb_report_send, com.google.android.material.R.attr.materialButtonStyle) {
                         viewLifecycleOwner.lifecycleScope.launch {
                             val error =
                                 withContext(Dispatchers.IO) {
-                                    runCatching {
-                                        LeaderboardServer.post(
-                                            "reportUser/",
-                                            mapOf(
-                                                "username" to Leaderboard.username,
-                                                "reportUser" to person.name,
-                                                "message" to reason.text.toString(),
-                                            ),
-                                        )
-                                    }.exceptionOrNull()
+                                    runCatching { LeaderboardApi.report(person.name, reason.text.toString()) }.exceptionOrNull()
                                 }
                             if (error ==
                                 null
@@ -181,9 +151,9 @@ class UserSheet : BottomSheetDialogFragment() {
         val context = requireContext()
         body.removeAllViews()
         val info = info
-        val code = info.str(0).replace(" ", "").takeIf { it.isNotEmpty() && it != "Country" } ?: person.country
+        val code = cleanCountry(info?.country.orEmpty()).ifEmpty { person.country }
         val country = Leaderboard.countries[code]
-        val league = info.str(2).takeIf { it.isNotEmpty() } ?: person.league
+        val league = info?.league?.takeIf { it.isNotEmpty() } ?: person.league
         val details =
             listOfNotNull(
                 (country?.name ?: code).takeIf { it.isNotEmpty() },
@@ -222,7 +192,7 @@ class UserSheet : BottomSheetDialogFragment() {
                 addView(who, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = context.dp(14) })
             },
         )
-        info.str(4).takeIf { it.isNotBlank() }?.let { bio ->
+        info?.bio?.takeIf { it.isNotBlank() }?.let { bio ->
             body.addView(text(bio, 14f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = context.dp(12) })
         }
         section(R.string.kuma3_lb_today)
@@ -248,15 +218,15 @@ class UserSheet : BottomSheetDialogFragment() {
                 }
             },
         )
-        val groups = info?.optJSONArray(1)
-        if (groups != null && groups.length() > 0) {
+        val groups = info?.groups.orEmpty()
+        if (groups.isNotEmpty()) {
             section(R.string.kuma3_lb_groups)
             body.addView(
                 ChipGroup(context).apply {
-                    repeat(groups.length()) { i ->
+                    groups.forEach { group ->
                         addView(
                             Chip(context).apply {
-                                text = groups.getString(i)
+                                text = group
                                 isClickable = false
                             },
                         )
@@ -264,7 +234,7 @@ class UserSheet : BottomSheetDialogFragment() {
                 },
             )
         }
-        medals(info.str(3)).takeIf { it.isNotEmpty() }?.let { won ->
+        info?.medals?.takeIf { it.isNotEmpty() }?.let { won ->
             section(R.string.kuma3_lb_medals_title)
             body.addView(
                 LinearLayout(context).apply {
@@ -301,7 +271,8 @@ class UserSheet : BottomSheetDialogFragment() {
             LinearLayout(context).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 addView(
-                    button(
+                    smallButton(
+                        context,
                         if (friend) R.string.kuma3_lb_remove_friend else R.string.kuma3_lb_add_friend,
                         com.google.android.material.R.attr.materialButtonStyle,
                     ) {
@@ -310,7 +281,7 @@ class UserSheet : BottomSheetDialogFragment() {
                     },
                 )
                 addView(
-                    button(R.string.kuma3_lb_hide, com.google.android.material.R.attr.materialButtonOutlinedStyle) {
+                    smallButton(context, R.string.kuma3_lb_hide, com.google.android.material.R.attr.materialButtonOutlinedStyle) {
                         Leaderboard.hidden += person.name
                         finish(Bundle().apply { putString("hidden", person.name) })
                     },
@@ -318,7 +289,9 @@ class UserSheet : BottomSheetDialogFragment() {
                 )
                 addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
                 addView(
-                    button(R.string.kuma3_lb_report, androidx.appcompat.R.attr.borderlessButtonStyle) { report(person) }.apply {
+                    smallButton(context, R.string.kuma3_lb_report, androidx.appcompat.R.attr.borderlessButtonStyle) {
+                        report(person)
+                    }.apply {
                         setTextColor(MaterialColors.getColor(context, androidx.appcompat.R.attr.colorError, Color.RED))
                     },
                 )
@@ -329,15 +302,3 @@ class UserSheet : BottomSheetDialogFragment() {
 }
 
 private val MEDALS = mapOf(1 to 0xFFFFD54F.toInt(), 2 to 0xFFC0C0C0.toInt(), 3 to 0xFFCD8C62.toInt())
-
-private fun medals(history: String): List<Triple<Int, String, Int>> {
-    val results = runCatching { JSONObject(history).getJSONObject("results") }.getOrNull() ?: return emptyList()
-    val leagues = results.optJSONArray("leagues") ?: return emptyList()
-    val seasons = results.optJSONArray("seasons") ?: return emptyList()
-    val ranks = results.optJSONArray("rank") ?: return emptyList()
-    return List(minOf(leagues.length(), seasons.length(), ranks.length())) {
-        Triple(seasons.optInt(it), leagues.optString(it), ranks.optInt(it))
-    }.filter { it.third in 1..3 }
-        .sortedByDescending { it.first }
-        .take(4)
-}

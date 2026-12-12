@@ -14,7 +14,6 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.R
 import com.ichi2.anki.launchCatchingTask
@@ -24,8 +23,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-private fun normal(name: String) = name.replace(" ", "")
 
 internal fun groupIcon(
     context: Context,
@@ -51,15 +48,6 @@ private fun groupRow(
     trailing: View?,
     onClick: () -> Unit,
 ) = rowView(context, name, subtitle, trailing, onClick = onClick).apply { addView(groupIcon(context, name), 0) }
-
-private fun smallButton(
-    context: Context,
-    label: Int,
-    onClick: () -> Unit,
-) = MaterialButton(context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-    setText(label)
-    setOnClickListener { onClick() }
-}
 
 class LbGroupsFragment : LbScreen() {
     override val title = R.string.kuma3_lb_groups

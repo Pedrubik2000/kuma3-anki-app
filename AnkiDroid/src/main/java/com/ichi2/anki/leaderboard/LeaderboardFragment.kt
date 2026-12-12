@@ -37,8 +37,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.DateFormat
-import java.util.Date
 import com.ichi2.anki.common.android.R as CommonR
 
 class LeaderboardFragment : Fragment() {
@@ -282,7 +280,7 @@ class LeaderboardFragment : Fragment() {
         sort: Sort,
     ) {
         val context = requireContext()
-        val stamp = snap.updatedMillis.takeIf { it > 0 }?.let { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) }
+        val stamp = stamp(snap.updatedMillis)
         toolbar.subtitle = if (stamp == null) scopeLabel() else getString(R.string.kuma3_lb_subtitle, scopeLabel(), stamp)
         chips.removeAllViews()
         screen.labels.forEachIndexed { index, label ->

@@ -2,29 +2,39 @@
 
 package com.ichi2.anki.leaderboard
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
-import org.json.JSONTokener
+import timber.log.Timber
 import java.io.IOException
 import java.security.MessageDigest
 import java.time.LocalDateTime
 
 internal object LeaderboardApi {
-    const val ROOT = "https://shigeyuki.pythonanywhere.com/"
+    private const val ICONS = LeaderboardServer.ROOT + "shige_api/get_user_icons/"
+    private const val IMAGES = LeaderboardServer.ROOT + "static/user_icons/"
 
     private fun sha1(password: String) =
         MessageDigest.getInstance("SHA-1").digest(password.toByteArray()).joinToString("") { "%02X".format(it) }
 
-    private fun text(reply: String) = JSONTokener(reply).nextValue() as? String ?: ""
-
-    fun token(reply: String) = text(reply).ifEmpty { throw IOException(reply.take(300).ifBlank { "Leaderboard server sent no token" }) }
-
-    private fun names(reply: String) = JSONArray(reply).let { list -> List(list.length()) { list.getString(it) } }
+    private fun token(reply: String) =
+        parseText(reply).ifEmpty { throw IOException(reply.take(300).ifBlank { "Leaderboard server sent no token" }) }
 
     private val session: Map<String, String> get() = mapOf("username" to Leaderboard.username, "authToken" to Leaderboard.token)
 
     private fun refreshAfter(block: () -> Unit) {
         block()
-        Leaderboard.refreshInfo()
+        Leaderboard.saveUserInfo(userInfo(Leaderboard.username))
+    }
+
+    suspend fun signIn(
+        username: String,
+        password: String,
+    ) = withContext(Dispatchers.IO) {
+        val token = token(LeaderboardServer.post("logIn/", mapOf("username" to username, "pwd" to password)))
+        val info = userInfo(username)
+        Leaderboard.startSession(username, token)
+        Leaderboard.saveUserInfo(info)
     }
 
     fun signUp(
@@ -61,9 +71,52 @@ internal object LeaderboardApi {
         username: String,
     ) = LeaderboardServer.post("resetPassword/", mapOf("email" to email, "username" to username))
 
-    fun allGroups() = names(LeaderboardServer.get("groups/", 60))
+    fun userInfo(name: String) = parseUserInfo(LeaderboardServer.post("getUserinfo/", mapOf("username" to name), totalSeconds = 10))
 
-    fun allUsers() = names(LeaderboardServer.get("users/", 60))
+    fun report(
+        name: String,
+        message: String,
+    ) = LeaderboardServer.post("reportUser/", mapOf("username" to Leaderboard.username, "reportUser" to name, "message" to message))
+
+    fun season(): Season? =
+        try {
+            parseSeason(LeaderboardServer.season())
+        } catch (e: Exception) {
+            Timber.w(e, "leaderboard season unavailable")
+            null
+        }
+
+    fun sync(
+        stats: Stats,
+        country: String,
+    ): String {
+        val form =
+            mutableMapOf(
+                "username" to Leaderboard.username,
+                "streak" to stats.streak.toString(),
+                "cards" to stats.cards.toString(),
+                "time" to decimal(stats.minutes),
+                "syncDate" to timestamp(LocalDateTime.now()),
+                "month" to stats.month.toString(),
+                "country" to country,
+                "retention" to decimal(stats.retention),
+                "authToken" to Leaderboard.token,
+                "version" to LeaderboardServer.ADDON_VERSION,
+                "updateLeague" to if (stats.league != null) "True" else "False",
+                "sortby" to Leaderboard.sort.wire,
+            )
+        stats.league?.let {
+            form["leagueReviews"] = it.reviews.toString()
+            form["leagueTime"] = decimal(it.minutes)
+            form["leagueRetention"] = decimal(it.retention)
+            form["leagueDaysPercent"] = decimal(it.daysPercent)
+        }
+        return LeaderboardServer.post("sync/", form).also { JSONArray(it) }
+    }
+
+    fun allGroups() = parseNames(LeaderboardServer.get("groups/", 60))
+
+    fun allUsers() = parseNames(LeaderboardServer.get("users/", 60))
 
     fun joinGroup(
         group: String,
@@ -99,7 +152,11 @@ internal object LeaderboardApi {
         LeaderboardServer.post("setBio/", session + mapOf("status" to status))
     }
 
-    fun getBio() = text(LeaderboardServer.post("getBio/", mapOf("username" to Leaderboard.username)))
+    fun getBio() = parseText(LeaderboardServer.post("getBio/", mapOf("username" to Leaderboard.username)))
 
-    fun uploadIcon(png: ByteArray) = LeaderboardServer.upload(ROOT + "shige_api/upload_image/", session, png)
+    fun uploadIcon(png: ByteArray) = LeaderboardServer.upload(LeaderboardServer.ROOT + "shige_api/upload_image/", session, png)
+
+    fun iconNames() = parseIconNames(LeaderboardServer.get(ICONS, 30))
+
+    fun icon(file: String) = LeaderboardServer.bytes("$IMAGES$file.png")
 }

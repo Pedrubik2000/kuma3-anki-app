@@ -8,7 +8,6 @@ import android.text.TextWatcher
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.button.MaterialButton
 import com.ichi2.anki.R
 import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.snackbar.showSnackbar
@@ -16,16 +15,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-private fun smallButton(
-    context: Context,
-    label: Int,
-    style: Int,
-    onClick: () -> Unit,
-) = MaterialButton(context, null, style).apply {
-    setText(label)
-    setOnClickListener { onClick() }
-}
 
 class LbFriendsFragment : LbScreen() {
     override val title = R.string.kuma3_lb_friends

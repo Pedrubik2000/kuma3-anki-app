@@ -8,8 +8,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONArray
-import timber.log.Timber
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -21,7 +19,9 @@ import java.util.zip.GZIPInputStream
 import java.util.zip.InflaterInputStream
 
 internal object LeaderboardServer {
-    private const val API = "https://shigeyuki.pythonanywhere.com/api/v2/"
+    const val ROOT = "https://shigeyuki.pythonanywhere.com/"
+
+    private const val API = ROOT + "api/v2/"
 
     const val ADDON_VERSION = "v6.0 (Fixed by Shige)"
 
@@ -78,26 +78,7 @@ internal object LeaderboardServer {
         }
     }
 
-    fun fetchSeason(): Season? =
-        try {
-            val reply = JSONArray(request("season/", null).second)
-
-            fun time(index: Int): LocalDateTime {
-                val parts = reply.getJSONArray(index)
-                return LocalDateTime.of(
-                    parts.getInt(0),
-                    parts.getInt(1),
-                    parts.getInt(2),
-                    parts.getInt(3),
-                    parts.getInt(4),
-                    parts.getInt(5),
-                )
-            }
-            Season(time(0), time(1), if (reply.isNull(2)) "" else reply.optString(2))
-        } catch (e: Exception) {
-            Timber.w(e, "leaderboard season unavailable")
-            null
-        }
+    fun season() = request("season/", null).second
 
     private val client by lazy {
         HttpFetcher

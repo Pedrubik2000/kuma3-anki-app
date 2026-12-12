@@ -22,7 +22,7 @@ import java.io.File
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-object Leaderboard {
+internal object Leaderboard {
     private const val KEY_USERNAME = "username"
     private const val KEY_TOKEN = "authToken"
     private const val KEY_COUNTRY = "country"
@@ -150,7 +150,7 @@ object Leaderboard {
         set(value) = prefs.edit { putStringSet(KEY_HIDDEN, value) }
 
     val country: String
-        get() = (prefs.getString(KEY_COUNTRY, "") ?: "").replace(" ", "").takeUnless { it == "Country" } ?: ""
+        get() = cleanCountry(prefs.getString(KEY_COUNTRY, "") ?: "")
 
     val chatUrls: Map<String, String> by lazy {
         runCatching {
@@ -180,7 +180,7 @@ object Leaderboard {
         get() = prefs.getBoolean(KEY_SHOW_MEDALS, true)
         set(value) = prefs.edit { putBoolean(KEY_SHOW_MEDALS, value) }
 
-    var uploadAfterReviews: Boolean
+    var uploadOnReview: Boolean
         get() = prefs.getBoolean(KEY_UPLOAD_AFTER_REVIEWS, true)
         set(value) = prefs.edit { putBoolean(KEY_UPLOAD_AFTER_REVIEWS, value) }
 
@@ -200,23 +200,7 @@ object Leaderboard {
 
     internal val updatedMillis: Long get() = prefs.getLong(KEY_UPDATED, 0)
 
-    suspend fun signIn(
-        username: String,
-        password: String,
-    ) = withContext(Dispatchers.IO) {
-        val reply = LeaderboardServer.post("logIn/", mapOf("username" to username, "pwd" to password))
-        val token = LeaderboardApi.token(reply)
-        val info = fetchUserInfo(username)
-        prefs.edit {
-            putString(KEY_USERNAME, username)
-            putString(KEY_TOKEN, token)
-            remove(KEY_GROUP)
-            remove(KEY_SCOPE)
-        }
-        saveUserInfo(info)
-    }
-
-    internal fun startSession(
+    fun startSession(
         username: String,
         token: String,
         keepScope: Boolean = false,
@@ -231,18 +215,12 @@ object Leaderboard {
         }
     }
 
-    internal fun refreshInfo() = saveUserInfo(fetchUserInfo(username))
-
-    private fun fetchUserInfo(username: String) =
-        JSONArray(LeaderboardServer.post("getUserinfo/", mapOf("username" to username), totalSeconds = 10))
-
-    private fun saveUserInfo(info: JSONArray) {
-        if (info.length() < 2) return
-        val joined = info.optJSONArray(1) ?: JSONArray()
-        val names = List(joined.length()) { joined.getString(it) }
+    fun saveUserInfo(info: UserInfo?) {
+        if (info == null) return
+        val names = info.groups
         prefs.edit {
-            putString(KEY_COUNTRY, if (info.isNull(0)) "" else info.optString(0))
-            putString(KEY_GROUPS, joined.toString())
+            putString(KEY_COUNTRY, info.country)
+            putString(KEY_GROUPS, JSONArray(names).toString())
             if (prefs.getString(KEY_GROUP, null) !in names) remove(KEY_GROUP)
             val scope = prefs.getString(KEY_SCOPE, null)
             if (scope != null && scope.startsWith("group:") && scope.removePrefix("group:") !in names) remove(KEY_SCOPE)
@@ -259,7 +237,7 @@ object Leaderboard {
 
     @SuppressLint("DirectSystemCurrentTimeMillisUsage")
     suspend fun sync() {
-        val season = withContext(Dispatchers.IO) { LeaderboardServer.fetchSeason() }
+        val season = withContext(Dispatchers.IO) { LeaderboardApi.season() }
         season?.let {
             prefs.edit {
                 putString(KEY_SEASON, it.name)
@@ -276,34 +254,11 @@ object Leaderboard {
         val stats = withCol { computeStats(this, season, rollover) }
         withContext(Dispatchers.IO) {
             try {
-                saveUserInfo(fetchUserInfo(username))
+                saveUserInfo(LeaderboardApi.userInfo(username))
             } catch (e: Exception) {
                 Timber.w(e, "leaderboard user info failed")
             }
-            val form =
-                mutableMapOf(
-                    "username" to username,
-                    "streak" to stats.streak.toString(),
-                    "cards" to stats.cards.toString(),
-                    "time" to decimal(stats.minutes),
-                    "syncDate" to timestamp(LocalDateTime.now()),
-                    "month" to stats.month.toString(),
-                    "country" to (prefs.getString(KEY_COUNTRY, "") ?: "").replace(" ", ""),
-                    "retention" to decimal(stats.retention),
-                    "authToken" to (prefs.getString(KEY_TOKEN, "") ?: ""),
-                    "version" to LeaderboardServer.ADDON_VERSION,
-                    "updateLeague" to if (stats.league != null) "True" else "False",
-                    "sortby" to sort.wire,
-                )
-            stats.league?.let {
-                form["leagueReviews"] = it.reviews.toString()
-                form["leagueTime"] = decimal(it.minutes)
-                form["leagueRetention"] = decimal(it.retention)
-                form["leagueDaysPercent"] = decimal(it.daysPercent)
-            }
-            val reply = LeaderboardServer.post("sync/", form)
-            JSONArray(reply)
-            cacheFile.writeText(reply)
+            cacheFile.writeText(LeaderboardApi.sync(stats, normal(prefs.getString(KEY_COUNTRY, "") ?: "")))
             prefs.edit {
                 putLong(KEY_UPDATED, System.currentTimeMillis())
                 putInt(KEY_STREAK, stats.streak)
@@ -321,7 +276,7 @@ object Leaderboard {
     private var lastReviewUploadMillis = -UPLOAD_AFTER_REVIEWS_INTERVAL_MILLIS
 
     fun uploadAfterReviews(activity: FragmentActivity) {
-        if (!isSignedIn || !uploadAfterReviews || !Kuma3Settings.leaderboard) return
+        if (!isSignedIn || !uploadOnReview || !Kuma3Settings.leaderboard) return
         val now = SystemClock.elapsedRealtime()
         if (now - lastReviewUploadMillis < UPLOAD_AFTER_REVIEWS_INTERVAL_MILLIS) return
         lastReviewUploadMillis = now
@@ -343,12 +298,13 @@ object Leaderboard {
 
     fun <T> homeWindow(
         rows: List<T>,
+        max: Int = maxUsers,
+        focus: Boolean = focusOnUser,
         isMe: (T) -> Boolean,
     ): List<T> {
-        val max = maxUsers
         if (rows.size <= max) return rows
         val me = rows.indexOfFirst(isMe)
-        if (!focusOnUser || me < 0) return rows.take(max)
+        if (!focus || me < 0) return rows.take(max)
         val start = (me - max / 2).coerceIn(0, rows.size - max)
         return rows.subList(start, start + max)
     }

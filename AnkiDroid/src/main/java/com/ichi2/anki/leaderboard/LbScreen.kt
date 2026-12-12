@@ -21,6 +21,7 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -136,6 +137,16 @@ internal fun switchRow(
             onChange(on)
         }
     }
+}
+
+internal fun smallButton(
+    context: Context,
+    label: Int,
+    style: Int = com.google.android.material.R.attr.materialButtonOutlinedStyle,
+    onClick: () -> Unit,
+) = MaterialButton(context, null, style).apply {
+    setText(label)
+    setOnClickListener { onClick() }
 }
 
 internal fun sectionLabel(

@@ -82,10 +82,10 @@ class LeaderboardSettingsFragment : LbScreen() {
                 context,
                 getString(R.string.kuma3_lb_upload_after),
                 getString(R.string.kuma3_lb_upload_after_sub),
-                Leaderboard.uploadAfterReviews,
+                Leaderboard.uploadOnReview,
                 indent = true,
             ) {
-                Leaderboard.uploadAfterReviews = it
+                Leaderboard.uploadOnReview = it
             },
         )
         val red = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorError, Color.RED)

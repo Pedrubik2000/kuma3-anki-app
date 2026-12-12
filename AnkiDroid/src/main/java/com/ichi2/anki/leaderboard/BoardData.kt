@@ -5,11 +5,9 @@ package com.ichi2.anki.leaderboard
 import com.ichi2.anki.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
 import java.time.LocalDateTime
 
-enum class Sort(
+internal enum class Sort(
     val wire: String,
     val label: Int,
     val value: (Leaderboard.Row) -> Double,
@@ -20,6 +18,14 @@ enum class Sort(
     Month("Month", R.string.kuma3_lb_past_31_days, { it.month.toDouble() }),
     Retention("Retention", R.string.kuma3_lb_retention, { it.retention }),
 }
+
+internal val LEAGUES = listOf("Alpha", "Beta", "Gamma", "Delta")
+
+internal class Viewer(
+    val country: String = Leaderboard.country,
+    val friends: Set<String> = Leaderboard.friends,
+    val hidden: Set<String> = Leaderboard.hidden,
+)
 
 internal data class LeagueRow(
     val rank: Int,
@@ -60,21 +66,20 @@ internal class Snapshot(
     private fun matches(
         scope: String,
         row: Leaderboard.Row,
-        friends: Set<String>,
+        viewer: Viewer,
     ) = when {
-        scope == "friends" -> row.me || row.name in friends
-        scope == "country" -> row.country.isNotEmpty() && row.country == Leaderboard.country
-        scope.startsWith("group:") ->
-            scope.removePrefix("group:").replace(" ", "").let { wanted -> row.groups.any { it.replace(" ", "") == wanted } }
+        scope == "friends" -> row.me || row.name in viewer.friends
+        scope == "country" -> row.country.isNotEmpty() && row.country == viewer.country
+        scope.startsWith("group:") -> normal(scope.removePrefix("group:")).let { wanted -> row.groups.any { normal(it) == wanted } }
         else -> true
     }
 
     fun board(
         scope: String,
         sort: Sort = Leaderboard.sort,
+        viewer: Viewer = Viewer(),
     ): Leaderboard.Board {
-        val friends = Leaderboard.friends
-        val pool = people.filter { matches(scope, it, friends) }
+        val pool = people.filter { matches(scope, it, viewer) }
         val monthAgo = dayStart.minusDays(30)
         val active =
             pool
@@ -91,8 +96,7 @@ internal class Snapshot(
                     .map { quiet(it) }
             }
         val ranked = (active + idle).mapIndexed { index, row -> row.copy(rank = index + 1) }
-        val hidden = Leaderboard.hidden
-        return Leaderboard.Board(ranked.filter { it.me || it.name !in hidden }, updatedMillis, ranked.size)
+        return Leaderboard.Board(ranked.filter { it.me || it.name !in viewer.hidden }, updatedMillis, ranked.size)
     }
 
     private fun quiet(row: Leaderboard.Row) = row.copy(reviews = 0, minutes = 0.0, streak = 0, month = 0, retention = 0.0, active = false)
@@ -104,21 +108,23 @@ internal class Snapshot(
 
     fun everyone() = people.map { it.copy(online = it.lastSync > dayStart) }.associateBy { it.name }
 
-    fun countries(): List<CountryRow> =
+    fun countries(viewer: Viewer = Viewer()): List<CountryRow> =
         people
             .filter { it.lastSync > since && it.country.isNotEmpty() }
             .groupBy { it.country }
             .map { (code, list) -> Triple(code, list.size, list.sumOf { it.reviews }) }
             .sortedByDescending { it.third }
-            .mapIndexed { index, (code, users, reviews) -> CountryRow(index + 1, code, users, reviews, code == Leaderboard.country) }
+            .mapIndexed { index, (code, users, reviews) -> CountryRow(index + 1, code, users, reviews, code == viewer.country) }
 
-    fun league(name: String): LeagueBoard {
+    fun league(
+        name: String,
+        viewer: Viewer = Viewer(),
+    ): LeagueBoard {
         val ranked =
             leagues
                 .filter { it.league == name && it.xp != 0 }
                 .mapIndexed { index, row -> LeagueRow(index + 1, row.name, row.xp, row.retention, row.league, row.me) }
-        val hidden = Leaderboard.hidden
-        return LeagueBoard(ranked.filter { it.me || it.name !in hidden }, ranked.size)
+        return LeagueBoard(ranked.filter { it.me || it.name !in viewer.hidden }, ranked.size)
     }
 }
 
@@ -136,69 +142,67 @@ internal object Boards {
         }
 
     private fun read(dayStart: LocalDateTime): Snapshot? {
-        val reply =
+        val (people, leagues) =
             try {
-                JSONArray(Leaderboard.cacheFile.readText())
+                parseSync(Leaderboard.cacheFile.readText(), Leaderboard.username)
             } catch (e: Exception) {
                 Leaderboard.cacheFile.delete()
                 return null
             }
-        val me = Leaderboard.username
-        val leagues = ArrayList<LeagueRow>()
-        val leagueOf = HashMap<String, String>()
-        val medals = HashMap<String, Triple<Int, Int, Int>>()
-        val leagueItems = reply.optJSONArray(1) ?: JSONArray()
-        for (i in 0 until leagueItems.length()) {
-            val item = leagueItems.optJSONArray(i) ?: continue
-            val name = item.optString(0).substringBefore(" |")
-            val league = if (item.isNull(5)) "" else item.optString(5)
-            if (league.isNotEmpty()) leagueOf[name] = league
-            leagues += LeagueRow(0, name, item.optInt(1), item.optDouble(4, 0.0), league, name == me)
-            val history = if (item.isNull(6)) null else runCatching { JSONObject(item.optString(6)) }.getOrNull()
-            val won = history?.let { Triple(it.optInt("gold"), it.optInt("silver"), it.optInt("bronze")) }
-            if (won != null && won.first + won.second + won.third > 0) medals[name] = won
-        }
-        val users = reply.optJSONArray(0) ?: JSONArray()
-        val people = ArrayList<Leaderboard.Row>()
-        for (i in 0 until users.length()) {
-            val item = users.optJSONArray(i) ?: continue
-            val name = item.optString(0).substringBefore(" |")
-            val groups = mutableListOf<String>()
-            if (!item.isNull(6) && item.optString(6).isNotEmpty()) groups += item.optString(6)
-            if (!item.isNull(9)) {
-                runCatching { JSONArray(item.optString(9)).let { extra -> repeat(extra.length()) { groups += extra.getString(it) } } }
-            }
-            val synced = runCatching { LocalDateTime.parse(item.optString(4).replace(' ', 'T')) }.getOrNull() ?: continue
-            val won = medals[name]
-            people +=
-                Leaderboard.Row(
-                    rank = 0,
-                    name = name,
-                    reviews = item.optInt(2),
-                    minutes = item.optDouble(3, 0.0),
-                    streak = item.optInt(1),
-                    month = item.optInt(5),
-                    retention = item.optDouble(8, 0.0),
-                    country =
-                        if (item.isNull(7)) {
-                            ""
-                        } else {
-                            item
-                                .optString(7)
-                                .replace(" ", "")
-                                .takeUnless { it == "Country" }
-                                .orEmpty()
-                        },
-                    league = leagueOf[name],
-                    me = name == me,
-                    active = true,
-                    gold = won?.first ?: 0,
-                    silver = won?.second ?: 0,
-                    bronze = won?.third ?: 0,
-                    groups = groups,
-                    lastSync = synced,
-                )
-        }
         return Snapshot(people, leagues, dayStart, Leaderboard.updatedMillis)
     }
+}
+
+internal fun zone(
+    rank: Int,
+    total: Int,
+    league: String,
+): Int {
+    val index = LEAGUES.indexOf(league)
+    val edge = total * 20 / 100
+    return when {
+        index > 0 && rank <= edge -> 0
+        index < LEAGUES.lastIndex && rank > total - edge -> 2
+        else -> 1
+    }
+}
+
+internal fun grade(
+    position: Int,
+    total: Int,
+): Pair<Int, String> {
+    val letters =
+        mapOf(
+            10 to "A+",
+            20 to "A",
+            30 to "B+",
+            40 to "B",
+            50 to "C+",
+            60 to "C",
+            70 to "D+",
+            80 to "D",
+            90 to "E",
+            100 to "F",
+        )
+    val number = position.coerceIn(1, maxOf(1, total))
+    val fifth = total * 20 / 100
+    val band =
+        when {
+            total <= 10 -> number * 10
+            number <= fifth -> if (number > fifth / 2) 20 else 10
+            number <= total - fifth -> {
+                val step = (total - fifth * 2) / 6
+                when {
+                    number <= fifth + step -> 30
+                    number <= fifth + step * 2 -> 40
+                    number <= fifth + step * 3 -> 50
+                    number <= fifth + step * 4 -> 60
+                    number <= fifth + step * 5 -> 70
+                    else -> 80
+                }
+            }
+            number <= total - fifth / 2 -> 90
+            else -> 100
+        }
+    return band to letters.getValue(band)
 }

@@ -26,8 +26,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.DateFormat
-import java.util.Date
 
 class LeaderboardFooter(
     private val deckPicker: DeckPicker,
@@ -123,7 +121,7 @@ class LeaderboardFooter(
         val context = holder.frame.context
         val margin = context.dp(12)
         val accent = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorAccent, 0xFF0288D1.toInt())
-        val stamp = board.updatedMillis.takeIf { it > 0 }?.let { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) }
+        val stamp = stamp(board.updatedMillis)
         val title =
             TextView(context).apply {
                 text =
