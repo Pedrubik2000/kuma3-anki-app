@@ -53,6 +53,7 @@ jobs:
             body=$(gh release view kuma3-dev --repo "$GITHUB_REPOSITORY" --json body --jq .body 2>/dev/null || true)
             if grep -q "$APP_SHA" <<< "$body" && grep -q "$BACKEND_SHA" <<< "$body"; then skip=1; fi
           fi
+          if [[ "$GITHUB_REF" == refs/tags/* ]] && gh release view "${GITHUB_REF#refs/tags/}" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then skip=1; fi
           echo "SKIP=$skip" >> "$GITHUB_ENV"
           printf 'skip=%s\napp_sha=%s\n' "$skip" "$APP_SHA" >> "$GITHUB_OUTPUT"
           echo "app $APP_SHA, backend $BACKEND_SHA, core $CORE_SHA; skip=$skip"
@@ -180,6 +181,11 @@ jobs:
             tag=${GITHUB_REF#refs/tags/}
             notes=Anki-Android/kuma3/release-notes/kuma3-${tag#v}.md
             [ -f "$notes" ] || { echo "::error::missing $notes"; exit 1; }
+            if [[ "$tag" == *-pre* ]]; then
+              { echo "**Test release.** In-app updates and Obtainium (unless \"Include prereleases\" is on) skip it. It installs over the current release and keeps your collection."
+                echo; cat "$notes"; echo; source_lines; } > notes.md
+              exit 0
+            fi
             template=Anki-Android/kuma3/release-template.md
             part() { awk -v es="$2" '/^<!-- es -->$/ { seen = 1; next } seen == es' "$1"; }
             { part "$notes" 0; echo; part "$template" 0; echo; echo "---"; echo
@@ -223,7 +229,11 @@ jobs:
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             tag=${GITHUB_REF#refs/tags/}
-            gh release create "$tag" out/*.apk out/SHA256SUMS.txt --title "kuma3 Anki ${tag#v}" --notes-file notes.md --latest
+            if [[ "$tag" == *-pre* ]]; then
+              gh release create "$tag" out/*.apk out/SHA256SUMS.txt --title "kuma3 Anki ${tag#v} (test)" --notes-file notes.md --prerelease --latest=false
+            else
+              gh release create "$tag" out/*.apk out/SHA256SUMS.txt --title "kuma3 Anki ${tag#v}" --notes-file notes.md --latest
+            fi
           else
             gh release delete kuma3-dev --yes --cleanup-tag 2>/dev/null || true
             gh release create kuma3-dev out/*.apk out/SHA256SUMS.txt --target "$APP_SHA" --prerelease --latest=false \

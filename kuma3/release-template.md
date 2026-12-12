@@ -15,6 +15,7 @@ AnkiDroid 2.26.0alpha2 built against the JSchoreels FSRS-7 fork of Anki (26.09.3
 - arm64 phones and tablets only.
 - kuma3 Anki keeps its own collection: open it, allow "All files access", sign in to AnkiWeb and choose download. If you also keep another Anki app, study in one at a time and sync before switching.
 - Sync before uninstalling. Keep AnkiWeb sync on so your collection has a copy elsewhere.
+- Want new changes before the next release? Test releases (`v<n>-pre<k>`, marked Pre-release) install over this one: turn on "Include prereleases" in Obtainium, or download them from the Releases page.
 - Big collection (thousands of reviews due) and a wait after each answer with RWKV-Instant? In the deck's options
   (RWKV section) turn on "Use faster, approximate queue updates", or raise "Update the RWKV queue every" N answers.
   On a 22,000-card collection the wait went from about 2 s to under 0.3 s.
@@ -37,6 +38,7 @@ AnkiDroid 2.26.0alpha2 compilado con el fork FSRS-7 de Anki de JSchoreels (26.09
 - Solo para móviles y tablets arm64.
 - kuma3 Anki tiene su propia colección: ábrela, permite "Acceso a todos los archivos", inicia sesión en AnkiWeb y elige descargar. Si usas otra app de Anki, estudia en una sola a la vez y sincroniza antes de cambiar.
 - Sincroniza antes de desinstalar. Mantén la sincronización con AnkiWeb para que tu colección tenga una copia en otro lugar.
+- ¿Quieres los cambios nuevos antes de la próxima versión? Las versiones de prueba (`v<n>-pre<k>`, marcadas Pre-release) se instalan encima de esta: activa "Include prereleases" en Obtainium o descárgalas de la página Releases.
 - ¿Colección grande (miles de repasos pendientes) y una espera después de cada respuesta con RWKV-Instant? En las
   opciones del mazo (sección RWKV) activa "Use faster, approximate queue updates" o sube "Update the RWKV queue every"
   N respuestas. En una colección de 22.000 tarjetas la espera bajó de unos 2 s a menos de 0,3 s.
