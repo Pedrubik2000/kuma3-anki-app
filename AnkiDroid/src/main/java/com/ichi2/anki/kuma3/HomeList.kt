@@ -28,6 +28,9 @@ object HomeList {
         decks: DeckAdapter,
         footers: List<RecyclerView.Adapter<*>>,
     ): RecyclerView.Adapter<*> {
+        done = null
+        today = null
+        searching = false
         val d = Done(decks).also { done = it }
         val t = Today().also { today = it }
         picker.deckPickerBinding.decks.itemAnimator =
@@ -76,10 +79,10 @@ object HomeList {
         private var hidden = 0
 
         fun resubmit() {
-            val waiting = last.filter { due(it) > 0 }
+            val (shown, count) = visible(last, open, searching) { due(it) }
             val was = hidden
-            hidden = if (searching || waiting.isEmpty()) 0 else last.size - waiting.size
-            decks.submit(if (open || hidden == 0) last else waiting, hasSubDecks)
+            hidden = count
+            decks.submit(shown, hasSubDecks)
             if ((was > 0) != (hidden > 0)) {
                 @Suppress("NotifyDataSetChanged")
                 notifyDataSetChanged()
@@ -137,4 +140,15 @@ object HomeList {
             )
         }
     }
+}
+
+internal fun <T> visible(
+    decks: List<T>,
+    open: Boolean,
+    searching: Boolean,
+    due: (T) -> Int,
+): Pair<List<T>, Int> {
+    val waiting = decks.filter { due(it) > 0 }
+    val hidden = if (searching || waiting.isEmpty()) 0 else decks.size - waiting.size
+    return (if (open || hidden == 0) decks else waiting) to hidden
 }

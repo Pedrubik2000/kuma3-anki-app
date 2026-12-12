@@ -8,9 +8,11 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
 import com.ichi2.anki.R
 import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.withProgress
+import kotlinx.coroutines.launch
 
 fun showLeaderboard(activity: FragmentActivity) =
     with(activity) { if (Leaderboard.isSignedIn) open(LeaderboardFragment::class) else open(LbAccountFragment::class) }
@@ -18,35 +20,36 @@ fun showLeaderboard(activity: FragmentActivity) =
 internal fun FragmentActivity.refreshLeaderboard(onDone: () -> Unit = {}) {
     launchCatchingTask {
         withProgress(getString(R.string.kuma3_lb_loading)) { Leaderboard.sync() }
-        LeaderboardFooter.refresh()
         onDone()
     }
 }
 
 internal fun FragmentActivity.chooseHomeScope(onDone: () -> Unit = {}) {
-    val scopes =
-        buildList {
-            add("global" to getString(R.string.kuma3_lb_global))
-            if (Leaderboard.country.isNotEmpty()) {
-                add("country" to getString(R.string.kuma3_lb_scope_country, scopeLabel(this@chooseHomeScope, "country")))
+    lifecycleScope.launch {
+        val league = Boards.snapshot()?.myLeague ?: "Delta"
+        val scopes =
+            buildList {
+                add("global" to getString(R.string.kuma3_lb_global))
+                if (Leaderboard.country.isNotEmpty()) {
+                    add("country" to getString(R.string.kuma3_lb_scope_country, scopeLabel(this@chooseHomeScope, "country")))
+                }
+                add("friends" to getString(R.string.kuma3_lb_friends))
+                Leaderboard.groups.forEach { add("group:$it" to getString(R.string.kuma3_lb_scope_group, it)) }
+                add("league" to getString(R.string.kuma3_lb_scope_league, league))
             }
-            add("friends" to getString(R.string.kuma3_lb_friends))
-            Leaderboard.groups.forEach { add("group:$it" to getString(R.string.kuma3_lb_scope_group, it)) }
-            add("league" to getString(R.string.kuma3_lb_scope_league, Leaderboard.myLeague))
-        }
-    AlertDialog
-        .Builder(this)
-        .setTitle(R.string.kuma3_lb_tab_home)
-        .setSingleChoiceItems(
-            scopes.map { it.second }.toTypedArray(),
-            scopes.indexOfFirst { it.first == Leaderboard.homeScope },
-        ) { dialog, which ->
-            Leaderboard.homeScope = scopes[which].first
-            LeaderboardFooter.refresh()
-            dialog.dismiss()
-            onDone()
-        }.setNegativeButton(android.R.string.cancel, null)
-        .show()
+        AlertDialog
+            .Builder(this@chooseHomeScope)
+            .setTitle(R.string.kuma3_lb_tab_home)
+            .setSingleChoiceItems(
+                scopes.map { it.second }.toTypedArray(),
+                scopes.indexOfFirst { it.first == Leaderboard.homeScope },
+            ) { dialog, which ->
+                Leaderboard.homeScope = scopes[which].first
+                dialog.dismiss()
+                onDone()
+            }.setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
 }
 
 internal fun scopeLabel(
@@ -56,7 +59,7 @@ internal fun scopeLabel(
     scope == "global" -> context.getString(R.string.kuma3_lb_global)
     scope == "friends" -> context.getString(R.string.kuma3_lb_friends)
     scope == "country" -> Leaderboard.countries[Leaderboard.country]?.name ?: Leaderboard.country
-    scope == "league" -> context.getString(R.string.kuma3_lb_league_of, Leaderboard.myLeague)
+    scope == "league" -> context.getString(R.string.kuma3_lb_league)
     else -> scope.removePrefix("group:")
 }
 
@@ -82,7 +85,6 @@ internal fun FragmentActivity.askLeaderboardMaxUsers(changed: () -> Unit) {
                 .toString()
                 .toIntOrNull()
                 ?.let { Leaderboard.maxUsers = it }
-            LeaderboardFooter.refresh()
             changed()
         }.setNegativeButton(android.R.string.cancel, null)
         .show()

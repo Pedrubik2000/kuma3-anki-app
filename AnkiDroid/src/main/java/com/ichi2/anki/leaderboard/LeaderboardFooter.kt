@@ -2,6 +2,7 @@
 
 package com.ichi2.anki.leaderboard
 
+import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.Typeface
 import android.view.Gravity
@@ -22,25 +23,18 @@ import com.ichi2.anki.kuma3.quietly
 import com.ichi2.anki.utils.ext.launchCollectionInLifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.lang.ref.WeakReference
 import java.text.DateFormat
 import java.util.Date
 
 class LeaderboardFooter(
     private val deckPicker: DeckPicker,
 ) : FrameAdapter() {
-    companion object {
-        private var current = WeakReference<LeaderboardFooter>(null)
-
-        fun refresh() {
-            current.get()?.reload()
-        }
-    }
-
     private var board: Leaderboard.Board? = null
     private var league: LeagueBoard? = null
+    private var leagueName = "Delta"
     private var people = emptyMap<String, Leaderboard.Row>()
     private var reading: Job? = null
     private var list: RecyclerView? = null
@@ -55,8 +49,10 @@ class LeaderboardFooter(
             }
         }
 
+    private val onPrefsChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> read(redraw = true, waitMs = 150) }
+
     init {
-        current = WeakReference(this)
+        Leaderboard.prefs.registerOnSharedPreferenceChangeListener(onPrefsChanged)
         with(deckPicker) { viewModel.flowOfDecksReloaded.launchCollectionInLifecycleScope { read(redraw = false) } }
     }
 
@@ -71,25 +67,35 @@ class LeaderboardFooter(
         list = null
     }
 
-    private fun reload() {
-        read(redraw = true)
-    }
+    private var pendingRedraw = false
 
-    private fun read(redraw: Boolean) {
+    private fun read(
+        redraw: Boolean,
+        waitMs: Long = 0,
+    ) {
+        pendingRedraw = pendingRedraw || redraw
         reading?.cancel()
-        reading = deckPicker.lifecycleScope.launch { readBoard(redraw) }
+        reading =
+            deckPicker.lifecycleScope.launch {
+                delay(waitMs)
+                val forced = pendingRedraw
+                pendingRedraw = false
+                readBoard(forced)
+            }
     }
 
     private suspend fun readBoard(redraw: Boolean = false) {
         val previous = board
         val previousLeague = league
         var freshLeague: LeagueBoard? = null
+        var freshName = leagueName
         var freshPeople = emptyMap<String, Leaderboard.Row>()
         val fresh =
             quietly("leaderboard") {
                 withContext(Dispatchers.Default) {
                     val snap = if (Leaderboard.isSignedIn && Kuma3Settings.leaderboard) Boards.snapshot() else null
                     if (snap != null && Leaderboard.homeScope == "league") {
+                        freshName = snap.myLeague
                         freshLeague = snap.league(snap.myLeague)
                         freshPeople = snap.everyone()
                         Leaderboard.Board(emptyList(), snap.updatedMillis, 0)
@@ -101,6 +107,7 @@ class LeaderboardFooter(
         if (!redraw && withContext(Dispatchers.Default) { fresh == previous && freshLeague == previousLeague }) return
         board = fresh
         league = freshLeague
+        leagueName = freshName
         people = freshPeople
         @Suppress("NotifyDataSetChanged")
         notifyDataSetChanged()
@@ -119,7 +126,15 @@ class LeaderboardFooter(
         val stamp = board.updatedMillis.takeIf { it > 0 }?.let { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) }
         val title =
             TextView(context).apply {
-                text = "${scopeLabel(context, Leaderboard.homeScope)} ▾"
+                text =
+                    "${if (league != null) {
+                        context.getString(
+                            R.string.kuma3_lb_league_of,
+                            leagueName,
+                        )
+                    } else {
+                        scopeLabel(context, Leaderboard.homeScope)
+                    }} ▾"
                 textSize = 16f
                 setTypeface(typeface, Typeface.BOLD)
                 setOnClickListener { deckPicker.chooseHomeScope() }
@@ -147,7 +162,7 @@ class LeaderboardFooter(
             }
         val table =
             league?.let { lb ->
-                leagueTable(context, Leaderboard.myLeague, LeagueBoard(Leaderboard.homeWindow(lb.rows) { it.me }, lb.total), people)
+                leagueTable(context, leagueName, LeagueBoard(Leaderboard.homeWindow(lb.rows) { it.me }, lb.total), people)
             }
                 ?: peopleTable(context, Leaderboard.homeRows(board), board.total, Leaderboard.sort)
         holder.frame.removeAllViews()

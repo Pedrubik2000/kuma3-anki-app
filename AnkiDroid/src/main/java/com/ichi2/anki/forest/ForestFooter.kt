@@ -142,7 +142,6 @@ class ForestFooter(
             MarkedDays.write(json)
             marks = MarkedDays.fromJson(json)
             bindRow()
-            Kuma3Cache.forget("forest:")
             reload()
         }
 

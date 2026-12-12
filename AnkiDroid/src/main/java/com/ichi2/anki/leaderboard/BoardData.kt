@@ -128,7 +128,7 @@ internal object Boards {
 
     suspend fun snapshot(): Snapshot? =
         withContext(Dispatchers.Default) {
-            val dayStart = dayStart(LocalDateTime.now(), Leaderboard.newDayHour)
+            val dayStart = dayStart(LocalDateTime.now(), Leaderboard.rolloverHour)
             val key =
                 listOf(Leaderboard.username, Leaderboard.cacheFile.lastModified(), Leaderboard.updatedMillis, dayStart).joinToString("|")
             memo?.takeIf { it.first == key }?.let { return@withContext it.second }
@@ -199,6 +199,6 @@ internal object Boards {
                     lastSync = synced,
                 )
         }
-        return Snapshot(people, leagues, dayStart, Leaderboard.updatedMillis).also { Leaderboard.myLeague = it.myLeague }
+        return Snapshot(people, leagues, dayStart, Leaderboard.updatedMillis)
     }
 }

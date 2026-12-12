@@ -34,20 +34,20 @@ object Leaderboard {
     private const val KEY_HIDDEN = "hidden"
     private const val KEY_SEASON = "seasonName"
     private const val KEY_SEASON_END = "seasonEnd"
-    private const val KEY_NEW_DAY = "newDayHour"
     private const val KEY_UPDATED = "updatedMillis"
     private const val KEY_MAX_USERS = "maxUsers"
     private const val KEY_FOCUS_ON_USER = "focusOnUser"
     private const val KEY_SHOW_MEDALS = "showMedals"
     private const val KEY_UPLOAD_AFTER_REVIEWS = "uploadAfterReviews"
     private const val KEY_STREAK = "streak"
-    private const val KEY_LEAGUE = "myLeague"
     private const val KEY_COLUMNS = "columns"
     private const val KEY_MILESTONE = "milestone"
-
-    private const val DEFAULT_NEW_DAY_HOUR = 4
+    private const val KEY_ROLLOVER = "rolloverHour"
 
     private val DEFAULT_COLUMNS = setOf("reviews", "time", "streak", "flag")
+
+    private val KEEP =
+        setOf(KEY_SORT, KEY_MAX_USERS, KEY_FOCUS_ON_USER, KEY_SHOW_MEDALS, KEY_UPLOAD_AFTER_REVIEWS, KEY_COLUMNS, KEY_ROLLOVER)
 
     const val MAX_HOME_USERS = 100
 
@@ -188,19 +188,15 @@ object Leaderboard {
         get() = prefs.getStringSet(KEY_COLUMNS, null)?.toSet() ?: DEFAULT_COLUMNS
         set(value) = prefs.edit { putStringSet(KEY_COLUMNS, value) }
 
-    var myLeague: String
-        get() = prefs.getString(KEY_LEAGUE, null) ?: "Delta"
-        set(value) = prefs.edit { putString(KEY_LEAGUE, value) }
-
     var milestone: Int
         get() = prefs.getInt(KEY_MILESTONE, 0)
         set(value) = prefs.edit { putInt(KEY_MILESTONE, value) }
 
     val streak: Int get() = prefs.getInt(KEY_STREAK, 0)
 
-    internal val token: String get() = prefs.getString(KEY_TOKEN, "") ?: ""
+    val rolloverHour: Int get() = prefs.getInt(KEY_ROLLOVER, 4)
 
-    internal val newDayHour: Int get() = prefs.getInt(KEY_NEW_DAY, DEFAULT_NEW_DAY_HOUR)
+    internal val token: String get() = prefs.getString(KEY_TOKEN, "") ?: ""
 
     internal val updatedMillis: Long get() = prefs.getLong(KEY_UPDATED, 0)
 
@@ -255,28 +251,7 @@ object Leaderboard {
 
     fun signOut() {
         prefs.edit {
-            for (
-            key in
-            listOf(
-                KEY_USERNAME,
-                KEY_TOKEN,
-                KEY_COUNTRY,
-                KEY_GROUPS,
-                KEY_GROUP,
-                KEY_SCOPE,
-                KEY_UPDATED,
-                KEY_FRIENDS,
-                KEY_HIDDEN,
-                KEY_MILESTONE,
-                KEY_STREAK,
-                KEY_LEAGUE,
-                KEY_COLUMNS,
-                KEY_SEASON,
-                KEY_SEASON_END,
-            )
-            ) {
-                remove(key)
-            }
+            for (key in prefs.all.keys - KEEP) remove(key)
         }
         cacheFile.delete()
         LeaderboardIcons.clear()
@@ -297,7 +272,8 @@ object Leaderboard {
                 )
             }
         }
-        val stats = withCol { computeStats(this, season, newDayHour) }
+        val rollover = withCol { rolloverHour() }
+        val stats = withCol { computeStats(this, season, rollover) }
         withContext(Dispatchers.IO) {
             try {
                 saveUserInfo(fetchUserInfo(username))
@@ -331,6 +307,7 @@ object Leaderboard {
             prefs.edit {
                 putLong(KEY_UPDATED, System.currentTimeMillis())
                 putInt(KEY_STREAK, stats.streak)
+                putInt(KEY_ROLLOVER, rollover)
             }
             LeaderboardIcons.refresh()
         }
@@ -355,7 +332,6 @@ object Leaderboard {
         activity.lifecycleScope.launch {
             try {
                 sync()
-                LeaderboardFooter.refresh()
                 Achievements.check(activity)
             } catch (e: Exception) {
                 Timber.w(e, "leaderboard upload failed")

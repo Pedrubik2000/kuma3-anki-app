@@ -199,7 +199,6 @@ class LeaderboardFragment : Fragment() {
         savedInstanceState: Bundle?,
     ) {
         parentFragmentManager.setFragmentResultListener(UserSheet.RESULT, viewLifecycleOwner) { _, result ->
-            LeaderboardFooter.refresh()
             reload()
             result.getString("hidden")?.let { hide(it) }
             result
@@ -214,7 +213,6 @@ class LeaderboardFragment : Fragment() {
         requireView().showSnackbar(getString(R.string.kuma3_lb_hidden, name)) {
             setAction(R.string.undo) {
                 Leaderboard.hidden -= name
-                LeaderboardFooter.refresh()
                 reload()
             }
         }
@@ -248,7 +246,6 @@ class LeaderboardFragment : Fragment() {
                 Sort.entries.forEach { menu.add(Menu.NONE, it.ordinal, it.ordinal, it.label) }
                 setOnMenuItemClickListener {
                     Leaderboard.sort = Sort.entries[it.itemId]
-                    LeaderboardFooter.refresh()
                     draw()
                     true
                 }

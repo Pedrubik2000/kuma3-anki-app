@@ -270,7 +270,6 @@ abstract class LbScreen : Fragment() {
         val activity = requireActivity()
         activity.launchCatchingTask {
             activity.withProgress(getString(R.string.kuma3_lb_loading)) { withContext(Dispatchers.IO) { block() } }
-            LeaderboardFooter.refresh()
             done?.let { activity.showSnackbar(it) }
             if (isAdded) rebuild()
         }

@@ -68,13 +68,11 @@ class LeaderboardSettingsFragment : LbScreen() {
                 indent = true,
             ) {
                 Leaderboard.focusOnUser = it
-                LeaderboardFooter.refresh()
             },
         )
         content.addView(
             switchRow(context, getString(R.string.kuma3_lb_medals_names), null, Leaderboard.showMedals, indent = true) {
                 Leaderboard.showMedals = it
-                LeaderboardFooter.refresh()
             },
         )
         add(R.string.kuma3_lb_columns, null) { pickColumns() }
@@ -105,7 +103,6 @@ class LeaderboardSettingsFragment : LbScreen() {
 
     private fun signOut() {
         Leaderboard.signOut()
-        LeaderboardFooter.refresh()
         requireActivity().finish()
     }
 
@@ -120,7 +117,6 @@ class LeaderboardSettingsFragment : LbScreen() {
             .setMultiChoiceItems(labels.toTypedArray(), checked) { _, which, on -> checked[which] = on }
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 Leaderboard.columns = keys.filterIndexed { i, _ -> checked[i] }.toSet()
-                LeaderboardFooter.refresh()
             }.setNegativeButton(android.R.string.cancel, null)
             .show()
     }

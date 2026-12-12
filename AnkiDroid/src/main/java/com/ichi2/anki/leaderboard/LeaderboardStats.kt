@@ -32,6 +32,8 @@ internal class Season(
     val name: String = "",
 )
 
+internal fun Collection.rolloverHour() = Instant.ofEpochSecond(sched.dayCutoff).atZone(ZoneId.systemDefault()).hour
+
 internal fun dayStart(
     now: LocalDateTime,
     newDayHour: Int,

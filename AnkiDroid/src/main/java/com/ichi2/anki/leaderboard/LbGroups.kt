@@ -294,7 +294,6 @@ class LbGroupFragment : LbScreen() {
                 activity.withProgress(
                     getString(R.string.kuma3_lb_loading),
                 ) { withContext(Dispatchers.IO) { LeaderboardApi.leaveGroup(group) } }
-                LeaderboardFooter.refresh()
                 activity.finish()
             }
         }

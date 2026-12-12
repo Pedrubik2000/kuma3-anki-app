@@ -85,7 +85,6 @@ class LbFriendsFragment : LbScreen() {
                             setPadding(context.dp(12), context.dp(8), context.dp(4), context.dp(8))
                             setOnClickListener {
                                 Leaderboard.friends -= name
-                                LeaderboardFooter.refresh()
                                 rebuild()
                             }
                         }
@@ -119,7 +118,6 @@ class LbFriendsFragment : LbScreen() {
                     trailing =
                         smallButton(context, R.string.kuma3_lb_add, com.google.android.material.R.attr.materialButtonStyle) {
                             Leaderboard.friends += name
-                            LeaderboardFooter.refresh()
                             rebuild()
                         },
                 ),
@@ -148,12 +146,10 @@ class LbHiddenFragment : LbScreen() {
             val unhide =
                 smallButton(context, R.string.kuma3_lb_unhide, com.google.android.material.R.attr.materialButtonOutlinedStyle) {
                     Leaderboard.hidden -= name
-                    LeaderboardFooter.refresh()
                     rebuild()
                     requireActivity().showSnackbar(getString(R.string.kuma3_lb_unhidden, name)) {
                         setAction(R.string.undo) {
                             Leaderboard.hidden += name
-                            LeaderboardFooter.refresh()
                             if (isAdded) rebuild()
                         }
                     }

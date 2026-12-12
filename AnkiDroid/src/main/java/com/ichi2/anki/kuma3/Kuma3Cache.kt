@@ -3,7 +3,6 @@ package com.ichi2.anki.kuma3
 
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.common.time.TimeManager
-import com.ichi2.anki.forest.data.Marks
 import kotlinx.coroutines.CancellationException
 import timber.log.Timber
 
@@ -16,22 +15,7 @@ object Kuma3Cache {
 
     private val entries = HashMap<String, Entry>()
 
-    private suspend fun fingerprint(): List<Long> =
-        withCol {
-            db
-                .query(
-                    "select (select coalesce(max(id), 0) from revlog), (select coalesce(max(mod), 0) from cards), " +
-                        "(select coalesce(max(mtime_secs), 0) from deck_config), " +
-                        "(select coalesce(max(mtime_secs), 0) from config where key = '${Marks.KEY}')",
-                ).use {
-                    it.moveToFirst()
-                    listOf(it.getLong(0), it.getLong(1), it.getLong(2), it.getLong(3), sched.today.toLong())
-                }
-        }
-
-    fun forget(prefix: String) {
-        synchronized(entries) { entries.keys.removeAll { it.startsWith(prefix) } }
-    }
+    private suspend fun fingerprint(): List<Long> = withCol { listOf(db.queryLongScalar("select mod from col"), sched.today.toLong()) }
 
     @Suppress("UNCHECKED_CAST")
     suspend fun <T> get(
