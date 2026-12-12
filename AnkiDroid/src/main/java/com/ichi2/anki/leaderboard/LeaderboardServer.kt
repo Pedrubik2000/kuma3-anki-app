@@ -47,7 +47,7 @@ internal object LeaderboardServer {
                     parts.getInt(5),
                 )
             }
-            Season(time(0), time(1))
+            Season(time(0), time(1), if (reply.isNull(2)) "" else reply.optString(2))
         } catch (e: Exception) {
             Timber.w(e, "leaderboard season unavailable")
             null

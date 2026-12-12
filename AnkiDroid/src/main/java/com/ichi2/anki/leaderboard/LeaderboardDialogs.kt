@@ -7,33 +7,25 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
-import com.ichi2.anki.DeckPicker
+import androidx.fragment.app.FragmentActivity
 import com.ichi2.anki.R
 import com.ichi2.anki.launchCatchingTask
+import com.ichi2.anki.utils.ConfigAwareSingleFragmentActivity
 import com.ichi2.anki.withProgress
 
-fun showLeaderboard(deckPicker: DeckPicker) = deckPicker.openLeaderboard()
+fun showLeaderboard(activity: FragmentActivity) = with(activity) { if (Leaderboard.isSignedIn) openBoard() else showLeaderboardSignIn() }
 
-private fun DeckPicker.openLeaderboard() {
-    if (!Leaderboard.isSignedIn) {
-        showLeaderboardSignIn()
-        return
-    }
-    launchCatchingTask {
-        val board = Leaderboard.board()
-        if (board == null) refreshLeaderboard() else showBoard(board)
-    }
-}
+private fun FragmentActivity.openBoard() = startActivity(ConfigAwareSingleFragmentActivity.getIntent(this, LeaderboardFragment::class))
 
-private fun DeckPicker.refreshLeaderboard() {
+internal fun FragmentActivity.refreshLeaderboard(onDone: () -> Unit = {}) {
     launchCatchingTask {
-        val board = withProgress(getString(R.string.kuma3_lb_loading)) { Leaderboard.sync() }
+        withProgress(getString(R.string.kuma3_lb_loading)) { Leaderboard.sync() }
         LeaderboardFooter.refresh()
-        showBoard(board)
+        onDone()
     }
 }
 
-private fun DeckPicker.showLeaderboardSignIn() {
+private fun FragmentActivity.showLeaderboardSignIn() {
     val padding = (20 * resources.displayMetrics.density).toInt()
     val username = EditText(this).apply { hint = getString(R.string.kuma3_lb_username_hint) }
     val password =
@@ -58,54 +50,44 @@ private fun DeckPicker.showLeaderboardSignIn() {
                 withProgress(getString(R.string.kuma3_lb_signing_in)) {
                     Leaderboard.signIn(username.text.toString().trim(), password.text.toString())
                 }
-                if (Leaderboard.groups.size > 1) chooseLeaderboardGroup() else refreshLeaderboard()
+                refreshLeaderboard { openBoard() }
             }
         }.setNegativeButton(android.R.string.cancel, null)
         .show()
 }
 
-private fun DeckPicker.chooseLeaderboardGroup() {
-    val groups = Leaderboard.groups
-    if (groups.isEmpty()) {
-        refreshLeaderboard()
-        return
-    }
+internal fun FragmentActivity.chooseHomeScope() {
+    val scopes = mutableListOf("global" to getString(R.string.kuma3_lb_global), "friends" to getString(R.string.kuma3_lb_friends))
+    if (Leaderboard.country.isNotEmpty()) scopes += "country" to scopeLabel(this, "country")
+    Leaderboard.groups.forEach { scopes += "group:$it" to it }
     AlertDialog
         .Builder(this)
-        .setTitle(R.string.kuma3_lb_group_to_show)
-        .setItems(groups.toTypedArray()) { _, which ->
-            Leaderboard.group = groups[which]
+        .setTitle(R.string.kuma3_lb_home_shows)
+        .setItems(scopes.map { it.second }.toTypedArray()) { _, which ->
+            Leaderboard.homeScope = scopes[which].first
             LeaderboardFooter.refresh()
-            openLeaderboard()
         }.show()
 }
 
-private fun DeckPicker.showBoard(board: Leaderboard.Board) {
-    val metrics = resources.displayMetrics
-    val padding = (8 * metrics.density).toInt()
-    AlertDialog
-        .Builder(this)
-        .setTitle(boardTitle(this, board))
-        .setView(
-            FrameLayout(this).apply {
-                setPadding(padding, padding, padding, 0)
-                addView(boardList(context, board, maxWidth = metrics.widthPixels * 3 / 4, maxHeight = metrics.heightPixels * 3 / 5))
-            },
-        ).setPositiveButton(R.string.kuma3_lb_refresh) { _, _ -> refreshLeaderboard() }
-        .setNegativeButton(android.R.string.cancel, null)
-        .setNeutralButton(R.string.kuma3_lb_options) { _, _ -> showLeaderboardOptions() }
-        .show()
+internal fun scopeLabel(
+    context: android.content.Context,
+    scope: String,
+) = when {
+    scope == "global" -> context.getString(R.string.kuma3_lb_global)
+    scope == "friends" -> context.getString(R.string.kuma3_lb_friends)
+    scope == "country" -> Leaderboard.countries[Leaderboard.country]?.name ?: Leaderboard.country
+    else -> scope.removePrefix("group:")
 }
 
-private fun DeckPicker.showLeaderboardOptions() {
+internal fun FragmentActivity.showLeaderboardOptions(changed: () -> Unit) {
     fun onOff(value: Boolean) = getString(if (value) R.string.kuma3_on else R.string.kuma3_off)
     val items =
         arrayOf(
-            getString(R.string.kuma3_lb_change_group),
             getString(R.string.kuma3_lb_users_home, Leaderboard.maxUsers),
             getString(R.string.kuma3_lb_focus, onOff(Leaderboard.focusOnUser)),
             getString(R.string.kuma3_lb_medals, onOff(Leaderboard.showMedals)),
             getString(R.string.kuma3_lb_upload, onOff(Leaderboard.uploadAfterReviews)),
+            getString(R.string.kuma3_lb_hidden_people, Leaderboard.hidden.size),
             getString(R.string.kuma3_lb_sign_out),
         )
     AlertDialog
@@ -113,19 +95,41 @@ private fun DeckPicker.showLeaderboardOptions() {
         .setTitle(getString(R.string.kuma3_lb_signed_in_as, Leaderboard.username))
         .setItems(items) { _, which ->
             when (which) {
-                0 -> chooseLeaderboardGroup()
-                1 -> askLeaderboardMaxUsers()
-                2 -> Leaderboard.focusOnUser = !Leaderboard.focusOnUser
-                3 -> Leaderboard.showMedals = !Leaderboard.showMedals
-                4 -> Leaderboard.uploadAfterReviews = !Leaderboard.uploadAfterReviews
-                else -> Leaderboard.signOut()
+                0 -> askLeaderboardMaxUsers(changed)
+                1 -> Leaderboard.focusOnUser = !Leaderboard.focusOnUser
+                2 -> Leaderboard.showMedals = !Leaderboard.showMedals
+                3 -> Leaderboard.uploadAfterReviews = !Leaderboard.uploadAfterReviews
+                4 -> showHiddenPeople(changed)
+                else -> {
+                    Leaderboard.signOut()
+                    LeaderboardFooter.refresh()
+                    finish()
+                    return@setItems
+                }
             }
             LeaderboardFooter.refresh()
-            if (which in 2..4) showLeaderboardOptions()
+            changed()
+            if (which in 1..3) showLeaderboardOptions(changed)
         }.show()
 }
 
-private fun DeckPicker.askLeaderboardMaxUsers() {
+private fun FragmentActivity.showHiddenPeople(changed: () -> Unit) {
+    val names = Leaderboard.hidden.sorted()
+    val dialog = AlertDialog.Builder(this).setTitle(R.string.kuma3_lb_hidden_title)
+    if (names.isEmpty()) {
+        dialog.setMessage(R.string.kuma3_lb_hidden_none)
+    } else {
+        dialog.setItems(names.toTypedArray()) { _, which ->
+            Leaderboard.hidden -= names[which]
+            LeaderboardFooter.refresh()
+            changed()
+            showHiddenPeople(changed)
+        }
+    }
+    dialog.setNegativeButton(R.string.close, null).show()
+}
+
+private fun FragmentActivity.askLeaderboardMaxUsers(changed: () -> Unit) {
     val padding = (20 * resources.displayMetrics.density).toInt()
     val number =
         EditText(this).apply {
@@ -148,7 +152,7 @@ private fun DeckPicker.askLeaderboardMaxUsers() {
                 .toIntOrNull()
                 ?.let { Leaderboard.maxUsers = it }
             LeaderboardFooter.refresh()
-            showLeaderboardOptions()
-        }.setNegativeButton(android.R.string.cancel) { _, _ -> showLeaderboardOptions() }
+            showLeaderboardOptions(changed)
+        }.setNegativeButton(android.R.string.cancel) { _, _ -> showLeaderboardOptions(changed) }
         .show()
 }

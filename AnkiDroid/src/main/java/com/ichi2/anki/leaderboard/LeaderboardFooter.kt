@@ -2,22 +2,31 @@
 
 package com.ichi2.anki.leaderboard
 
+import android.graphics.Color
+import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.DeckPicker
+import com.ichi2.anki.R
 import com.ichi2.anki.kuma3.FrameAdapter
 import com.ichi2.anki.kuma3.Kuma3Settings
 import com.ichi2.anki.kuma3.quietly
 import com.ichi2.anki.utils.ext.launchCollectionInLifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import timber.log.Timber
+import kotlinx.coroutines.withContext
 import java.lang.ref.WeakReference
+import java.text.DateFormat
+import java.util.Date
 
 class LeaderboardFooter(
     private val deckPicker: DeckPicker,
@@ -31,6 +40,7 @@ class LeaderboardFooter(
     }
 
     private var board: Leaderboard.Board? = null
+    private var reading: Job? = null
     private var list: RecyclerView? = null
     private var listWidth = 0
 
@@ -45,7 +55,7 @@ class LeaderboardFooter(
 
     init {
         current = WeakReference(this)
-        with(deckPicker) { viewModel.flowOfDecksReloaded.launchCollectionInLifecycleScope { readBoard() } }
+        with(deckPicker) { viewModel.flowOfDecksReloaded.launchCollectionInLifecycleScope { read(redraw = false) } }
     }
 
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
@@ -60,15 +70,27 @@ class LeaderboardFooter(
     }
 
     private fun reload() {
-        deckPicker.lifecycleScope.launch { readBoard(redraw = true) }
+        read(redraw = true)
+    }
+
+    private fun read(redraw: Boolean) {
+        reading?.cancel()
+        reading = deckPicker.lifecycleScope.launch { readBoard(redraw) }
     }
 
     private suspend fun readBoard(redraw: Boolean = false) {
+        val previous = board
         val fresh =
             quietly("leaderboard") {
-                if (Leaderboard.isSignedIn && Kuma3Settings.leaderboard) Leaderboard.board() else null
+                withContext(Dispatchers.Default) {
+                    if (Leaderboard.isSignedIn && Kuma3Settings.leaderboard) {
+                        Boards.snapshot()?.board(Leaderboard.homeScope, Leaderboard.sort)
+                    } else {
+                        null
+                    }
+                }
             }
-        if (fresh == board && !redraw) return
+        if (!redraw && withContext(Dispatchers.Default) { fresh == previous }) return
         board = fresh
         @Suppress("NotifyDataSetChanged")
         notifyDataSetChanged()
@@ -82,37 +104,60 @@ class LeaderboardFooter(
     ) {
         val board = board ?: return
         val context = holder.frame.context
-        val density = context.resources.displayMetrics.density
-        val margin = (12 * density).toInt()
-        holder.frame.removeAllViews()
-        val table =
-            try {
-                boardTable(context, Leaderboard.homeRows(board), board.rows.size, maxWidth = (list?.width ?: 0) - margin * 2)
-            } catch (e: Exception) {
-                Timber.w(e, "leaderboard not shown")
-                return
+        val margin = context.dp(12)
+        val accent = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorAccent, 0xFF0288D1.toInt())
+        val stamp = board.updatedMillis.takeIf { it > 0 }?.let { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) }
+        val title =
+            TextView(context).apply {
+                text = "${scopeLabel(context, Leaderboard.homeScope)} ▾"
+                textSize = 16f
+                setTypeface(typeface, Typeface.BOLD)
+                setOnClickListener { deckPicker.chooseHomeScope() }
             }
+        val synced =
+            TextView(context).apply {
+                textSize = 12f
+                alpha = 0.7f
+                text = stamp?.let { context.getString(R.string.kuma3_lb_synced, it) }
+            }
+        val sync =
+            ImageView(context).apply {
+                setImageResource(R.drawable.ic_sync)
+                setColorFilter(MaterialColors.getColor(context, androidx.appcompat.R.attr.colorControlNormal, Color.GRAY))
+                setOnClickListener { deckPicker.refreshLeaderboard() }
+            }
+        val open =
+            TextView(context).apply {
+                text = "${context.getString(R.string.kuma3_lb_open).uppercase()} ›"
+                textSize = 14f
+                setTextColor(accent)
+                setTypeface(typeface, Typeface.BOLD)
+                setPadding(0, margin, 0, margin / 2)
+                setOnClickListener { showLeaderboard(deckPicker) }
+            }
+        val rows = Leaderboard.homeRows(board)
+        val table = peopleTable(context, rows, board.total, Leaderboard.sort)
+        holder.frame.removeAllViews()
         holder.frame.addView(
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(margin, margin * 2, margin, margin)
                 addView(
                     LinearLayout(context).apply {
-                        orientation = LinearLayout.VERTICAL
-                        addView(
-                            TextView(context).apply {
-                                text = boardTitle(context, board)
-                                textSize = 13f
-                                alpha = 0.7f
-                                setPadding((8 * density).toInt(), 0, 0, 0)
-                            },
-                        )
-                        addView(table)
+                        gravity = Gravity.CENTER_VERTICAL
+                        addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                        addView(synced)
+                        addView(sync, LinearLayout.LayoutParams(context.dp(24), context.dp(24)).apply { marginStart = context.dp(8) })
                     },
-                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT),
                 )
-                setOnClickListener { showLeaderboard(deckPicker) }
+                addView(tableView(context, table) { showLeaderboard(deckPicker) })
+                addView(
+                    open,
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        gravity =
+                            Gravity.END
+                    },
+                )
             },
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
         )

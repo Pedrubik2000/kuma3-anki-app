@@ -29,6 +29,7 @@ internal class League(
 internal class Season(
     val start: LocalDateTime,
     val end: LocalDateTime,
+    val name: String = "",
 )
 
 internal fun dayStart(

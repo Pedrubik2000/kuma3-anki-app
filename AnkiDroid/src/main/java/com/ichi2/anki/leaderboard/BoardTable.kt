@@ -8,305 +8,241 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.HorizontalScrollView
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TableLayout
-import android.widget.TableRow
 import android.widget.TextView
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.ichi2.anki.R
-import java.text.DateFormat
-import java.util.Date
-import java.util.Locale
+import com.google.android.material.color.MaterialColors
 
-internal fun boardTitle(
-    context: Context,
-    board: Leaderboard.Board,
-): String {
-    val updated =
-        if (board.updatedMillis > 0) {
-            " · " + DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(board.updatedMillis))
-        } else {
-            ""
-        }
-    return board.group.ifEmpty { context.getString(R.string.kuma3_leaderboard) } + updated
-}
+internal class Line(
+    val name: String,
+    val values: List<String> = emptyList(),
+    val key: String? = null,
+    val rank: String = "",
+    val avatar: Boolean = false,
+    val online: Boolean = false,
+    val shield: String? = null,
+    val flag: String? = null,
+    val me: Boolean = false,
+    val first: Boolean = false,
+    val dim: Boolean = false,
+    val tint: Int? = null,
+)
 
-internal fun boardTable(
+internal class Table(
+    val nameHeader: String,
+    val columns: List<Pair<String, Int>>,
+    val lines: List<Line>,
+    val flagColumn: Boolean = false,
+    val shields: Boolean = false,
+)
+
+internal fun Context.dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+internal fun tableView(
     context: Context,
-    rows: List<Leaderboard.Row>,
-    total: Int,
-    maxWidth: Int,
-): View {
-    val (table, _) = fittingTable(context, rows, total, maxWidth)
-    if (maxWidth <= 0 || table.measuredWidth <= maxWidth) return table
-    return HorizontalScrollView(context).apply {
-        isHorizontalScrollBarEnabled = false
-        addView(table)
+    table: Table,
+    onClick: (String) -> Unit,
+): View =
+    LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+        dividerDrawable = divider()
+        addView(headerView(context, table))
+        table.lines.forEach { addView(lineView(context, table, it, onClick)) }
     }
-}
 
-internal fun boardList(
+internal fun divider() =
+    GradientDrawable().apply {
+        setColor(0x1F808080)
+        setSize(1, 1)
+    }
+
+internal fun headerView(
     context: Context,
-    board: Leaderboard.Board,
-    maxWidth: Int,
-    maxHeight: Int,
-): View {
-    val rows = board.rows
-    val total = rows.size
-    val withMedals = Leaderboard.showMedals
-    val sample =
-        (rows.take(30) + rows.filter { it.me } + rows.sortedByDescending { it.displayName(withMedals).length }.take(10))
-            .distinct()
-    val (table, level) = fittingTable(context, sample, total, maxWidth)
-    val header = table.getChildAt(0) as TableRow
-    val widths = IntArray(header.childCount) { header.getChildAt(it).measuredWidth }
-    val rowHeight = (table.getChildAt(1)?.measuredHeight ?: header.measuredHeight).coerceAtLeast(1)
+    table: Table,
+): View =
+    LinearLayout(context).apply {
+        setPadding(context.dp(8), context.dp(6), context.dp(8), context.dp(6))
+        addView(cell(context, "#  ${table.nameHeader}", 0, 12f, Gravity.START).apply { alpha = 0.7f }, weighted())
+        table.columns.forEach { (label, width) -> addView(cell(context, label, width, 12f, Gravity.END).apply { alpha = 0.7f }) }
+        if (table.flagColumn) addView(View(context), LinearLayout.LayoutParams(context.dp(28), 1))
+    }
 
-    fun line(cells: List<TextView>) =
-        LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            cells.forEachIndexed { i, cell ->
-                addView(cell, LinearLayout.LayoutParams(widths.getOrElse(i) { ViewGroup.LayoutParams.WRAP_CONTENT }, rowHeight))
-            }
+internal fun lineView(
+    context: Context,
+    table: Table,
+    line: Line,
+    onClick: ((String) -> Unit)?,
+): View =
+    LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = context.dp(38)
+        setPadding(context.dp(8), 0, context.dp(8), 0)
+        if (line.tint != null) {
+            setBackgroundColor(line.tint)
+            addView(cell(context, line.name, 0, 13f, Gravity.START).apply { setTypeface(typeface, Typeface.BOLD) }, weighted())
+            return@apply
         }
-
-    val list =
-        RecyclerView(context).apply {
-            layoutManager = LinearLayoutManager(context)
-            adapter =
-                object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-                    override fun getItemCount() = rows.size
-
-                    override fun onCreateViewHolder(
-                        parent: ViewGroup,
-                        viewType: Int,
-                    ) = object : RecyclerView.ViewHolder(
-                        android.widget.FrameLayout(parent.context).apply {
-                            layoutParams =
-                                RecyclerView.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                        },
-                    ) {}
-
-                    override fun onBindViewHolder(
-                        holder: RecyclerView.ViewHolder,
-                        position: Int,
-                    ) {
-                        val frame = holder.itemView as android.widget.FrameLayout
-                        val row = rows[position]
-                        frame.removeAllViews()
-                        frame.addView(line(cells(context, row, total, level)).apply { setBackgroundColor(rowColor(row)) })
-                    }
-                }
-            val me = rows.indexOfFirst { it.me }
-            if (me > 0) (layoutManager as LinearLayoutManager).scrollToPositionWithOffset(me, rowHeight * 3)
+        setBackgroundColor(rowColor(line))
+        if (line.dim) alpha = 0.55f
+        val ink = if (line.first) Color.BLACK else null
+        if (table.shields) {
+            addView(
+                picture(context, line.shield)?.let { icon(context, it, 24, 22) }
+                    ?: View(context).apply { layoutParams = LinearLayout.LayoutParams(context.dp(24), 1) },
+            )
         }
-    val height = minOf(maxHeight, rowHeight * rows.size)
-    return HorizontalScrollView(context).apply {
-        isHorizontalScrollBarEnabled = false
+        addView(cell(context, line.rank, 26, 14f, Gravity.END).apply { ink?.let { c -> setTextColor(c) } })
+        if (line.avatar) addView(avatarView(context, line.name.substringBefore(" |"), line.online), margin(context, 8, 0))
+        val flag = picture(context, line.flag?.let { "country/$it" })?.let { icon(context, it, 22, 15) }
+        if (!line.avatar && !table.flagColumn && flag != null) addView(flag, margin(context, 8, 0, 22, 15))
         addView(
-            LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                addView(line(cells(context, null, total, level)))
-                addView(list, LinearLayout.LayoutParams(widths.sum(), height))
+            cell(context, line.name, 0, 14f, Gravity.START).apply {
+                ink?.let { c -> setTextColor(c) }
+                if (line.me) setTypeface(typeface, Typeface.BOLD)
             },
+            weighted().apply { marginStart = context.dp(8) },
         )
+        if (line.avatar && !table.flagColumn && flag != null) addView(flag, margin(context, 6, 0, 22, 15))
+        line.values.forEachIndexed { i, value ->
+            addView(
+                cell(context, value, table.columns[i].second, 14f, Gravity.END).apply {
+                    ink?.let { c -> setTextColor(c) }
+                    if (line.me) setTypeface(typeface, Typeface.BOLD)
+                },
+            )
+        }
+        if (table.flagColumn) {
+            addView(flag ?: View(context), LinearLayout.LayoutParams(context.dp(28), context.dp(15)).apply { marginStart = context.dp(6) })
+        }
+        if (line.key != null && onClick != null) {
+            isClickable = true
+            val ripple = TypedValue()
+            context.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+            foreground = context.getDrawable(ripple.resourceId)
+            setOnClickListener { onClick(line.key) }
+        }
     }
+
+private fun weighted() = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+
+private fun margin(
+    context: Context,
+    start: Int,
+    end: Int,
+    width: Int = ViewGroup.LayoutParams.WRAP_CONTENT,
+    height: Int = ViewGroup.LayoutParams.WRAP_CONTENT,
+) = LinearLayout.LayoutParams(if (width > 0) context.dp(width) else width, if (height > 0) context.dp(height) else height).apply {
+    marginStart = context.dp(start)
+    marginEnd = context.dp(end)
 }
 
-private fun fittingTable(
+private fun cell(
     context: Context,
-    rows: List<Leaderboard.Row>,
-    total: Int,
-    maxWidth: Int,
-): Pair<TableLayout, Int> {
-    var level = 0
-    var table = tableWithColumns(context, rows, total, level)
-    while (true) {
-        table.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-        if (maxWidth <= 0 || table.measuredWidth <= maxWidth || level == 4) break
-        level++
-        table = tableWithColumns(context, rows, total, level)
-    }
-    return table to level
+    value: String,
+    width: Int,
+    size: Float,
+    gravity: Int,
+) = TextView(context).apply {
+    text = value
+    textSize = size
+    maxLines = 1
+    ellipsize = TextUtils.TruncateAt.END
+    this.gravity = gravity or Gravity.CENTER_VERTICAL
+    if (width > 0) layoutParams = LinearLayout.LayoutParams(context.dp(width), ViewGroup.LayoutParams.WRAP_CONTENT)
 }
 
-private fun tableWithColumns(
+private fun icon(
     context: Context,
-    rows: List<Leaderboard.Row>,
-    total: Int,
-    level: Int,
-): TableLayout {
-    val table = TableLayout(context)
-    table.addView(TableRow(context).apply { cells(context, null, total, level).forEach { addView(it) } })
-    for (row in rows) {
-        table.addView(
-            TableRow(context).apply {
-                setBackgroundColor(rowColor(row))
-                cells(context, row, total, level).forEach { addView(it) }
+    drawable: BitmapDrawable,
+    width: Int,
+    height: Int,
+) = ImageView(context).apply {
+    setImageDrawable(drawable)
+    scaleType = ImageView.ScaleType.FIT_CENTER
+    layoutParams = LinearLayout.LayoutParams(context.dp(width), context.dp(height))
+}
+
+private val AVATARS =
+    longArrayOf(0xFF5C6BC0, 0xFFEC407A, 0xFF43A047, 0xFF26A69A, 0xFFEF6C00, 0xFF7E57C2, 0xFF8D6E63, 0xFF1E88E5).map {
+        it.toInt()
+    }
+
+internal fun avatarColor(name: String) = AVATARS[Math.floorMod(name.hashCode(), AVATARS.size)]
+
+internal fun avatarView(
+    context: Context,
+    name: String,
+    online: Boolean,
+    size: Int = 28,
+): View =
+    FrameLayout(context).apply {
+        layoutParams = LinearLayout.LayoutParams(context.dp(size), context.dp(size))
+        addView(
+            TextView(context).apply {
+                text = name.firstOrNull()?.uppercase() ?: "?"
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                setTypeface(typeface, Typeface.BOLD)
+                textSize = size * 0.42f
+                background =
+                    GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(avatarColor(name))
+                    }
             },
+            FrameLayout.LayoutParams(context.dp(size), context.dp(size)),
         )
+        if (online) {
+            val dot = context.dp(maxOf(9, size / 4))
+            addView(
+                View(context).apply {
+                    background =
+                        GradientDrawable().apply {
+                            shape = GradientDrawable.OVAL
+                            setColor(0xFF43A047.toInt())
+                            setStroke(
+                                context.dp(2),
+                                MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurface, Color.WHITE),
+                            )
+                        }
+                },
+                FrameLayout.LayoutParams(dot, dot, Gravity.END or Gravity.BOTTOM),
+            )
+        }
     }
-    return table
-}
 
-private fun rowColor(row: Leaderboard.Row): Int {
-    val medal = row.active && row.rank <= 3
-    return when {
-        medal && row.rank == 1 -> GOLD
-        medal && row.rank == 2 -> SILVER
-        medal && row.rank == 3 -> BRONZE
-        row.me -> MINE
-        row.rank % 2 == 0 -> ZEBRA
+private fun rowColor(line: Line) =
+    when {
+        line.first -> GOLD
+        line.me -> MINE
         else -> Color.TRANSPARENT
     }
-}
-
-private fun cells(
-    context: Context,
-    row: Leaderboard.Row?,
-    total: Int,
-    level: Int,
-): List<TextView> {
-    val density = context.resources.displayMetrics.density
-    val cell = ((if (level >= 3) 4 else 7) * density).toInt()
-    val medal = row != null && row.active && row.rank <= 3
-
-    fun text(
-        value: String,
-        start: Boolean = false,
-        icon: Drawable? = null,
-    ) = TextView(context).apply {
-        text = value
-        textSize = if (row == null) 12f else 14f
-        maxLines = 1
-        ellipsize = TextUtils.TruncateAt.END
-        setPadding(cell, cell * 3 / 4, cell, cell * 3 / 4)
-        gravity = (if (start) Gravity.START else Gravity.END) or Gravity.CENTER_VERTICAL
-        if (row == null) alpha = 0.7f
-        if (row?.me == true) setTypeface(typeface, Typeface.BOLD)
-        if (medal) {
-            setTextColor(Color.BLACK)
-        } else if (row?.active == false) {
-            alpha = 0.55f
-        }
-        if (icon != null) {
-            setCompoundDrawables(icon, null, null, null)
-            compoundDrawablePadding = (6 * density).toInt()
-        }
-    }
-
-    val showMonth = level == 0
-    val showCountryName = level == 0
-    val showRetention = level <= 1
-    val showTime = level <= 3
-    if (row == null) {
-        return listOfNotNull(
-            text(context.getString(R.string.kuma3_lb_rank)),
-            text(context.getString(R.string.kuma3_lb_username), start = true),
-            text(context.getString(if (level < 2) R.string.kuma3_lb_reviews_today else R.string.kuma3_lb_reviews)),
-            text(context.getString(if (level < 2) R.string.kuma3_lb_minutes_today else R.string.kuma3_lb_time)).takeIf { showTime },
-            text(context.getString(R.string.kuma3_lb_streak)),
-            text(context.getString(R.string.kuma3_lb_past_31_days)).takeIf { showMonth },
-            text(
-                context.getString(
-                    if (level ==
-                        0
-                    ) {
-                        R.string.kuma3_lb_retention
-                    } else {
-                        R.string.kuma3_lb_retention_short
-                    },
-                ),
-            ).takeIf { showRetention },
-            text(if (showCountryName) context.getString(R.string.kuma3_lb_country) else "", start = true),
-        )
-    }
-    val (band, letter) = grade(row.rank, total)
-    val shield =
-        row.league?.let { league ->
-            val number = String.format(Locale.US, "%02d", SHIELD_NUMBER.getValue(band))
-            picture(context, "league_shields/${league.lowercase(Locale.US)}_$number.png", 22)
-        }
-    val country = Leaderboard.countries[row.country]
-    val secondsPerCard = if (row.reviews > 0) (row.minutes * 60).toLong() / row.reviews else 0
-    val minutes = row.minutes.toInt()
-    val countryName = country?.name ?: row.country.takeUnless { it == "Country" } ?: ""
-    return listOfNotNull(
-        text("$letter  ${row.rank}", icon = shield),
-        text(row.displayName(Leaderboard.showMedals), start = true),
-        text(String.format(Locale.US, "%,d rev (%dsec)", row.reviews, secondsPerCard)),
-        text("⏱ %02d:%02d".format(minutes / 60, minutes % 60)).takeIf { showTime },
-        text(if (level >= 3) shortStreak(row.streak) else streakText(row.streak)),
-        text(String.format(Locale.US, "%,d /d (%,d rev)", row.month / 31, row.month)).takeIf { showMonth },
-        text(String.format(Locale.US, "%.1f%%", row.retention)).takeIf { showRetention },
-        text(
-            if (showCountryName) countryName else "",
-            start = true,
-            icon = country?.flag?.let { picture(context, "country/$it", 16) },
-        ),
-    )
-}
 
 private const val GOLD = 0xFFFFD700.toInt()
-private const val SILVER = 0xFFC0C0C0.toInt()
-private const val BRONZE = 0xFFCD8C62.toInt()
-private const val ZEBRA = 0x14808080
-private const val MINE = 0x332196F3
+private const val MINE = 0x33808080
 
-private val SHIELD_NUMBER = mapOf(10 to 12, 20 to 11, 30 to 10, 40 to 9, 50 to 8, 60 to 7, 70 to 6, 80 to 5, 90 to 2, 100 to 1)
+internal val SHIELD_NUMBER = mapOf(10 to 12, 20 to 11, 30 to 10, 40 to 9, 50 to 8, 60 to 7, 70 to 6, 80 to 5, 90 to 2, 100 to 1)
 
 private val pictures = HashMap<String, Bitmap?>()
 
-private fun picture(
+internal fun picture(
     context: Context,
-    path: String,
-    heightDp: Int,
-): Drawable? {
+    path: String?,
+): BitmapDrawable? {
+    if (path == null) return null
     val bitmap =
         pictures.getOrPut(path) {
-            try {
-                context.assets.open("leaderboard/$path").use { BitmapFactory.decodeStream(it) }
-            } catch (e: Exception) {
-                null
-            }
+            runCatching { context.assets.open("leaderboard/$path").use { BitmapFactory.decodeStream(it) } }.getOrNull()
         } ?: return null
-    val height = (heightDp * context.resources.displayMetrics.density).toInt()
-    val width = height * bitmap.width / maxOf(1, bitmap.height)
-    return BitmapDrawable(context.resources, bitmap).apply { setBounds(0, 0, width, height) }
-}
-
-private fun shortStreak(days: Int): String =
-    if (days <= 0) "0" else (if (days >= 31) "🌳 " else "🌱 ") + String.format(Locale.US, "%,dd", days)
-
-private fun streakText(days: Int): String {
-    if (days <= 0) return "0"
-    val years = days / 365
-    var rest = days % 365
-    var months = 0
-    for (length in intArrayOf(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)) {
-        if (rest < length) break
-        rest -= length
-        months++
-    }
-    val repeated = days.toString().let { it.length >= 3 && it.all { digit -> digit == it[0] } }
-    val party =
-        when {
-            days % 365 == 0 -> "🍰"
-            days % 100 == 0 || days in intArrayOf(7, 31, 60) || repeated -> "🎉"
-            else -> ""
-        }
-    val tree = if (days >= 31) "🌳 " else "🌱 "
-    val total = String.format(Locale.US, "%,d", days)
-    if (years == 0 && months == 0) return "$tree${total}d$party"
-    val parts = (if (years > 0) "${years}y " else "") + (if (months > 0) "${months}m " else "") + "${rest}d "
-    return "$tree$parts(${total}d)$party"
+    return BitmapDrawable(context.resources, bitmap)
 }
 
 internal fun grade(

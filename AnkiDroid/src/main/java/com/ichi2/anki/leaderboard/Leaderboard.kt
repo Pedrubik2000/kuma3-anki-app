@@ -21,6 +21,7 @@ import org.json.JSONTokener
 import timber.log.Timber
 import java.io.File
 import java.time.LocalDateTime
+import java.time.ZoneId
 
 object Leaderboard {
     private const val KEY_USERNAME = "username"
@@ -28,6 +29,12 @@ object Leaderboard {
     private const val KEY_COUNTRY = "country"
     private const val KEY_GROUPS = "groups"
     private const val KEY_GROUP = "group"
+    private const val KEY_SCOPE = "homeScope"
+    private const val KEY_SORT = "sort"
+    private const val KEY_FRIENDS = "friends"
+    private const val KEY_HIDDEN = "hidden"
+    private const val KEY_SEASON = "seasonName"
+    private const val KEY_SEASON_END = "seasonEnd"
     private const val KEY_NEW_DAY = "newDayHour"
     private const val KEY_UPDATED = "updatedMillis"
     private const val KEY_MAX_USERS = "maxUsers"
@@ -56,6 +63,9 @@ object Leaderboard {
         val gold: Int = 0,
         val silver: Int = 0,
         val bronze: Int = 0,
+        val groups: List<String> = emptyList(),
+        val lastSync: LocalDateTime = LocalDateTime.MIN,
+        val online: Boolean = false,
     ) {
         fun displayName(withMedals: Boolean): String {
             if (!withMedals || gold + silver + bronze == 0) return name
@@ -72,9 +82,9 @@ object Leaderboard {
     }
 
     data class Board(
-        val group: String,
         val rows: List<Row>,
         val updatedMillis: Long,
+        val total: Int,
     )
 
     data class Country(
@@ -102,10 +112,10 @@ object Leaderboard {
 
     private val context: Context get() = AnkiDroidApp.instance
 
-    private val prefs: SharedPreferences
+    internal val prefs: SharedPreferences
         get() = context.getSharedPreferences("leaderboard", Context.MODE_PRIVATE)
 
-    private val cacheFile: File get() = File(context.noBackupFilesDir, "leaderboard.json")
+    internal val cacheFile: File get() = File(context.noBackupFilesDir, "leaderboard.json")
 
     val isSignedIn: Boolean
         get() = !prefs.getString(KEY_TOKEN, null).isNullOrEmpty()
@@ -115,9 +125,30 @@ object Leaderboard {
     val groups: List<String>
         get() = JSONArray(prefs.getString(KEY_GROUPS, "[]")).let { array -> List(array.length()) { array.getString(it) } }
 
-    var group: String
-        get() = prefs.getString(KEY_GROUP, null) ?: groups.firstOrNull() ?: ""
-        set(value) = prefs.edit { putString(KEY_GROUP, value) }
+    var homeScope: String
+        get() =
+            prefs.getString(KEY_SCOPE, null)
+                ?: (prefs.getString(KEY_GROUP, null) ?: groups.firstOrNull())?.let { "group:$it" }
+                ?: "global"
+        set(value) = prefs.edit { putString(KEY_SCOPE, value) }
+
+    var sort: Sort
+        get() = Sort.valueOf(prefs.getString(KEY_SORT, null) ?: Sort.Reviews.name)
+        set(value) = prefs.edit { putString(KEY_SORT, value.name) }
+
+    var friends: Set<String>
+        get() = prefs.getStringSet(KEY_FRIENDS, null).orEmpty().toSet()
+        set(value) = prefs.edit { putStringSet(KEY_FRIENDS, value) }
+
+    var hidden: Set<String>
+        get() = prefs.getStringSet(KEY_HIDDEN, null).orEmpty().toSet()
+        set(value) = prefs.edit { putStringSet(KEY_HIDDEN, value) }
+
+    val country: String
+        get() = (prefs.getString(KEY_COUNTRY, "") ?: "").replace(" ", "").takeUnless { it == "Country" } ?: ""
+
+    val season: Pair<String, Long>
+        get() = (prefs.getString(KEY_SEASON, "") ?: "") to prefs.getLong(KEY_SEASON_END, 0)
 
     var maxUsers: Int
         get() = prefs.getInt(KEY_MAX_USERS, 5).coerceIn(1, MAX_HOME_USERS)
@@ -135,7 +166,9 @@ object Leaderboard {
         get() = prefs.getBoolean(KEY_UPLOAD_AFTER_REVIEWS, true)
         set(value) = prefs.edit { putBoolean(KEY_UPLOAD_AFTER_REVIEWS, value) }
 
-    private val newDayHour: Int get() = prefs.getInt(KEY_NEW_DAY, DEFAULT_NEW_DAY_HOUR)
+    internal val newDayHour: Int get() = prefs.getInt(KEY_NEW_DAY, DEFAULT_NEW_DAY_HOUR)
+
+    internal val updatedMillis: Long get() = prefs.getLong(KEY_UPDATED, 0)
 
     suspend fun signIn(
         username: String,
@@ -148,9 +181,9 @@ object Leaderboard {
             putString(KEY_USERNAME, username)
             putString(KEY_TOKEN, token)
             remove(KEY_GROUP)
+            remove(KEY_SCOPE)
         }
         saveUserInfo(info)
-        memo = null
     }
 
     private fun fetchUserInfo(username: String) =
@@ -164,20 +197,33 @@ object Leaderboard {
             putString(KEY_COUNTRY, if (info.isNull(0)) "" else info.optString(0))
             putString(KEY_GROUPS, joined.toString())
             if (prefs.getString(KEY_GROUP, null) !in names) remove(KEY_GROUP)
+            val scope = prefs.getString(KEY_SCOPE, null)
+            if (scope != null && scope.startsWith("group:") && scope.removePrefix("group:") !in names) remove(KEY_SCOPE)
         }
     }
 
     fun signOut() {
         prefs.edit {
-            for (key in listOf(KEY_USERNAME, KEY_TOKEN, KEY_COUNTRY, KEY_GROUPS, KEY_GROUP, KEY_UPDATED)) remove(key)
+            for (key in listOf(KEY_USERNAME, KEY_TOKEN, KEY_COUNTRY, KEY_GROUPS, KEY_GROUP, KEY_SCOPE, KEY_UPDATED)) remove(key)
         }
         cacheFile.delete()
-        memo = null
     }
 
     @SuppressLint("DirectSystemCurrentTimeMillisUsage")
-    suspend fun sync(): Board {
+    suspend fun sync() {
         val season = withContext(Dispatchers.IO) { LeaderboardServer.fetchSeason() }
+        season?.let {
+            prefs.edit {
+                putString(KEY_SEASON, it.name)
+                putLong(
+                    KEY_SEASON_END,
+                    it.end
+                        .atZone(ZoneId.systemDefault())
+                        .toInstant()
+                        .toEpochMilli(),
+                )
+            }
+        }
         val stats = withCol { computeStats(this, season, newDayHour) }
         withContext(Dispatchers.IO) {
             try {
@@ -198,7 +244,7 @@ object Leaderboard {
                     "authToken" to (prefs.getString(KEY_TOKEN, "") ?: ""),
                     "version" to LeaderboardServer.ADDON_VERSION,
                     "updateLeague" to if (stats.league != null) "True" else "False",
-                    "sortby" to "Cards",
+                    "sortby" to sort.wire,
                 )
             stats.league?.let {
                 form["leagueReviews"] = it.reviews.toString()
@@ -211,7 +257,6 @@ object Leaderboard {
             cacheFile.writeText(reply)
             prefs.edit { putLong(KEY_UPDATED, System.currentTimeMillis()) }
         }
-        return checkNotNull(board())
     }
 
     fun uploadAfterSync(activity: FragmentActivity) {
@@ -248,95 +293,5 @@ object Leaderboard {
         if (!focusOnUser || me < 0) return rows.take(max)
         val start = (me - max / 2).coerceIn(0, rows.size - max)
         return rows.subList(start, start + max)
-    }
-
-    @Volatile
-    private var memo: Pair<String, Board>? = null
-
-    suspend fun board(): Board? =
-        withContext(Dispatchers.Default) {
-            val dayStart = dayStart(LocalDateTime.now(), newDayHour)
-            val key = listOf(group, username, cacheFile.lastModified(), prefs.getLong(KEY_UPDATED, 0), dayStart).joinToString("|")
-            memo?.takeIf { it.first == key }?.let { return@withContext it.second }
-            readBoard(dayStart)?.also { memo = key to it }
-        }
-
-    private fun readBoard(dayStart: LocalDateTime): Board? {
-        val reply =
-            try {
-                JSONArray(cacheFile.readText())
-            } catch (e: Exception) {
-                cacheFile.delete()
-                return null
-            }
-        val wanted = group.replace(" ", "")
-        val since = dayStart.minusDays(1)
-        val monthAgo = dayStart.minusDays(30)
-        val active = mutableListOf<Row>()
-        val idle = mutableListOf<Pair<LocalDateTime, Row>>()
-        val users = reply.optJSONArray(0) ?: JSONArray()
-        val leagues = HashMap<String, String>()
-        val medals = HashMap<String, Triple<Int, Int, Int>>()
-        (reply.optJSONArray(1) ?: JSONArray()).let { league ->
-            for (i in 0 until league.length()) {
-                val item = league.optJSONArray(i) ?: continue
-                val name = item.optString(0).substringBefore(" |")
-                if (!item.isNull(5)) leagues[name] = item.optString(5)
-                if (!item.isNull(6)) {
-                    try {
-                        val history = JSONObject(item.optString(6))
-                        val won = Triple(history.optInt("gold"), history.optInt("silver"), history.optInt("bronze"))
-                        if (won.first + won.second + won.third > 0) medals[name] = won
-                    } catch (e: Exception) {
-                    }
-                }
-            }
-        }
-        for (i in 0 until users.length()) {
-            val item = users.optJSONArray(i) ?: continue
-            val name = item.optString(0).substringBefore(" |")
-            val memberOf = mutableListOf<String>()
-            if (!item.isNull(6) && item.optString(6).isNotEmpty()) memberOf += item.optString(6)
-            if (!item.isNull(9)) {
-                try {
-                    JSONArray(item.optString(9)).let { extra -> repeat(extra.length()) { memberOf += extra.getString(it) } }
-                } catch (e: Exception) {
-                }
-            }
-            if (wanted.isNotEmpty() && memberOf.none { it.replace(" ", "") == wanted }) continue
-            val synced =
-                try {
-                    LocalDateTime.parse(item.optString(4).replace(' ', 'T'))
-                } catch (e: Exception) {
-                    continue
-                }
-            val won = medals[name]
-            val row =
-                Row(
-                    rank = 0,
-                    name = name,
-                    reviews = item.optInt(2),
-                    minutes = item.optDouble(3, 0.0),
-                    streak = item.optInt(1),
-                    month = item.optInt(5),
-                    retention = item.optDouble(8, 0.0),
-                    country = if (item.isNull(7)) "" else item.optString(7).replace(" ", ""),
-                    league = leagues[name],
-                    me = name == username,
-                    active = true,
-                    gold = won?.first ?: 0,
-                    silver = won?.second ?: 0,
-                    bronze = won?.third ?: 0,
-                )
-            if (synced > since) {
-                active += row
-            } else if (wanted.isNotEmpty() && synced > monthAgo) {
-                idle += synced to row.copy(reviews = 0, minutes = 0.0, streak = 0, month = 0, retention = 0.0, active = false)
-            }
-        }
-        val rows =
-            (active.sortedByDescending { it.reviews } + idle.sortedByDescending { it.first }.map { it.second })
-                .mapIndexed { index, row -> row.copy(rank = index + 1) }
-        return Board(group, rows, prefs.getLong(KEY_UPDATED, 0))
     }
 }
