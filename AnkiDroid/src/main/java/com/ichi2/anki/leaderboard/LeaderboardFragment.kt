@@ -30,6 +30,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.tabs.TabLayout
 import com.ichi2.anki.R
 import com.ichi2.anki.kuma3.FrameAdapter
+import com.ichi2.anki.snackbar.showSnackbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -189,19 +190,19 @@ class LeaderboardFragment : Fragment() {
             result
                 .getString(
                     "reported",
-                )?.let { Snackbar.make(view, getString(R.string.kuma3_lb_reported, it), Snackbar.LENGTH_SHORT).show() }
+                )?.let { view.showSnackbar(getString(R.string.kuma3_lb_reported, it), Snackbar.LENGTH_SHORT) }
         }
         reload()
     }
 
     private fun hide(name: String) {
-        Snackbar
-            .make(requireView(), getString(R.string.kuma3_lb_hidden, name), Snackbar.LENGTH_LONG)
-            .setAction(R.string.undo) {
+        requireView().showSnackbar(getString(R.string.kuma3_lb_hidden, name)) {
+            setAction(R.string.undo) {
                 Leaderboard.hidden -= name
                 LeaderboardFooter.refresh()
                 reload()
-            }.show()
+            }
+        }
     }
 
     private fun noteView(size: Float) =
