@@ -20,13 +20,14 @@ import java.util.zip.InflaterInputStream
 internal object LeaderboardServer {
     private const val API = "https://shigeyuki.pythonanywhere.com/api/v2/"
 
-    const val ADDON_VERSION = "v5.0 (Fixed by Shige)"
+    const val ADDON_VERSION = "v6.0 (Fixed by Shige)"
 
     fun post(
         endpoint: String,
         form: Map<String, String>,
+        totalSeconds: Long? = null,
     ): String {
-        val (code, text) = request(endpoint, form)
+        val (code, text) = request(endpoint, form, totalSeconds)
         if (code !in 200..299) throw IOException(text.take(300).ifBlank { "Leaderboard server error $code" })
         return text
     }
@@ -56,17 +57,20 @@ internal object LeaderboardServer {
         HttpFetcher
             .getOkHttpBuilder(fakeUserAgent = false)
             .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
             .build()
     }
 
     private fun request(
         endpoint: String,
         form: Map<String, String>?,
+        totalSeconds: Long? = null,
     ): Pair<Int, String> {
         val request = Request.Builder().url(API + endpoint)
         if (form != null) request.post(FormBody.Builder().apply { form.forEach { (key, value) -> add(key, value) } }.build())
-        return client.newCall(request.build()).execute().use { response ->
+        val call = client.newCall(request.build())
+        totalSeconds?.let { call.timeout().timeout(it, TimeUnit.SECONDS) }
+        return call.execute().use { response ->
             response.code to decode(response.body.byteStream().use { it.readCapped() })
         }
     }

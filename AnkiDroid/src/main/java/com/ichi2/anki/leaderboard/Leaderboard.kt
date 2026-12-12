@@ -143,15 +143,28 @@ object Leaderboard {
     ) = withContext(Dispatchers.IO) {
         val reply = LeaderboardServer.post("logIn/", mapOf("username" to username, "pwd" to password))
         val token = JSONTokener(reply).nextValue() as String
-        val info = JSONArray(LeaderboardServer.post("getUserinfo/", mapOf("username" to username)))
+        val info = fetchUserInfo(username)
         prefs.edit {
             putString(KEY_USERNAME, username)
             putString(KEY_TOKEN, token)
-            putString(KEY_COUNTRY, info.optString(0))
-            putString(KEY_GROUPS, (info.optJSONArray(1) ?: JSONArray()).toString())
             remove(KEY_GROUP)
         }
+        saveUserInfo(info)
         memo = null
+    }
+
+    private fun fetchUserInfo(username: String) =
+        JSONArray(LeaderboardServer.post("getUserinfo/", mapOf("username" to username), totalSeconds = 10))
+
+    private fun saveUserInfo(info: JSONArray) {
+        if (info.length() < 2) return
+        val joined = info.optJSONArray(1) ?: JSONArray()
+        val names = List(joined.length()) { joined.getString(it) }
+        prefs.edit {
+            putString(KEY_COUNTRY, if (info.isNull(0)) "" else info.optString(0))
+            putString(KEY_GROUPS, joined.toString())
+            if (prefs.getString(KEY_GROUP, null) !in names) remove(KEY_GROUP)
+        }
     }
 
     fun signOut() {
@@ -167,6 +180,11 @@ object Leaderboard {
         val season = withContext(Dispatchers.IO) { LeaderboardServer.fetchSeason() }
         val stats = withCol { computeStats(this, season, newDayHour) }
         withContext(Dispatchers.IO) {
+            try {
+                saveUserInfo(fetchUserInfo(username))
+            } catch (e: Exception) {
+                Timber.w(e, "leaderboard user info failed")
+            }
             val form =
                 mutableMapOf(
                     "username" to username,
@@ -285,7 +303,7 @@ object Leaderboard {
                 } catch (e: Exception) {
                 }
             }
-            if (memberOf.none { it.replace(" ", "") == wanted }) continue
+            if (wanted.isNotEmpty() && memberOf.none { it.replace(" ", "") == wanted }) continue
             val synced =
                 try {
                     LocalDateTime.parse(item.optString(4).replace(' ', 'T'))
@@ -312,7 +330,7 @@ object Leaderboard {
                 )
             if (synced > since) {
                 active += row
-            } else if (synced > monthAgo) {
+            } else if (wanted.isNotEmpty() && synced > monthAgo) {
                 idle += synced to row.copy(reviews = 0, minutes = 0.0, streak = 0, month = 0, retention = 0.0, active = false)
             }
         }
