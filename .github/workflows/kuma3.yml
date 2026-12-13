@@ -10,6 +10,10 @@ on:
         description: also run the core tests and the app unit tests (dev/ branches)
         type: boolean
         default: false
+      only:
+        description: with tests, only these app unit tests (a Gradle --tests filter; skips the core tests)
+        type: string
+        default: ''
   schedule:
     - cron: '17 * * * *'
 
@@ -265,14 +269,17 @@ jobs:
       - name: Core tests and app unit tests
         if: env.SKIP != '1' && env.DEV == 'true' && inputs.tests
         timeout-minutes: 90
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
-          (cd Anki-Android-Backend/anki && cargo test -p anki --lib)
+          [ -n "$ONLY" ] || (cd Anki-Android-Backend/anki && cargo test -p anki --lib)
           cd Anki-Android-Backend
           (unset SKIP_ROBOLECTRIC; RUNNING_FROM_GRADLE=1 cargo run -p build_rust)
           ./gradlew :rsdroid-testing:jar
           cd ../Anki-Android
-          t=":AnkiDroid:testFullDebugUnitTest -PabiFilter=arm64-v8a --max-workers=2"
-          ./gradlew $t || { echo "::warning::unit tests failed or could not download, again in 2 min"; sleep 120; ./gradlew $t; }
+          t=(:AnkiDroid:testFullDebugUnitTest -PabiFilter=arm64-v8a --max-workers=2)
+          [ -n "$ONLY" ] && t+=(--tests "$ONLY")
+          ./gradlew "${t[@]}" || { echo "::warning::unit tests failed or could not download, again in 2 min"; sleep 120; ./gradlew "${t[@]}"; }
 
       - name: Hand the APKs to the publish job
         if: env.SKIP != '1' && env.DEV != 'true'
