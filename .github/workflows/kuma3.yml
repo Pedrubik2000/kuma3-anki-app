@@ -243,10 +243,10 @@ jobs:
 
       - name: Commits of the test APK
         if: env.DEV == 'true'
-        run: printf 'app %s
-backend %s
-core %s
-' "$APP_SHA" "$BACKEND_SHA" "$CORE_SHA" > shas.txt
+        run: |
+          echo "app $APP_SHA" > shas.txt
+          echo "backend $BACKEND_SHA" >> shas.txt
+          echo "core $CORE_SHA" >> shas.txt
 
       - name: Commits for the push gate
         if: env.DEV == 'true'
