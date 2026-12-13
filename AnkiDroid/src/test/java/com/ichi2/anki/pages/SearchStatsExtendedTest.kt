@@ -1,4 +1,4 @@
-
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 package com.ichi2.anki.pages
 
 import androidx.test.ext.junit.runners.AndroidJUnit4

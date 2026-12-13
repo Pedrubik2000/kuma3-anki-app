@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       only:
-        description: with tests, only these app unit tests (a Gradle --tests filter; skips the core tests)
+        description: with tests, only the app unit tests matching this one Gradle --tests pattern (skips the core tests)
         type: string
         default: ''
   schedule:
