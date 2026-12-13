@@ -2,7 +2,7 @@ name: kuma3 build
 
 on:
   push:
-    branches: [rwkv]
+    branches: [rwkv, 'dev/**']
     tags: ['v*']
   workflow_dispatch:
   schedule:
@@ -27,6 +27,7 @@ jobs:
       ANDROID_ARCH: arm64
       SKIP_ROBOLECTRIC: '1'
       NDK_VERSION: 29.0.14206865
+      DEV: ${{ startsWith(github.ref, 'refs/heads/dev/') }}
     steps:
       - name: App source
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -36,7 +37,10 @@ jobs:
 
       - name: Backend and core source (rwkv)
         run: |
-          git clone -q --depth 1 -b rwkv https://github.com/Pedrubik2000/kuma3-anki-backend.git Anki-Android-Backend
+          url=https://github.com/Pedrubik2000/kuma3-anki-backend.git
+          branch=rwkv
+          if [ "$DEV" = true ] && git ls-remote --exit-code --heads $url "$GITHUB_REF_NAME" > /dev/null; then branch=$GITHUB_REF_NAME; fi
+          git clone -q --depth 1 -b $branch $url Anki-Android-Backend
           git -C Anki-Android-Backend submodule update -q --init --depth 1 anki
           git -C Anki-Android-Backend/anki submodule update -q --init --depth 1 ftl/core-repo ftl/qt-repo
           echo "APP_SHA=$(git -C Anki-Android rev-parse HEAD)" >> "$GITHUB_ENV"
@@ -130,7 +134,10 @@ jobs:
         if: env.SKIP != '1'
         env:
           KEYSTORE: ${{ secrets.KUMA3_KEYSTORE_BASE64 }}
-        run: base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/kuma3-release.jks"
+          DEBUG_KEYSTORE: ${{ secrets.KUMA3_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ "$DEV" = true ]; then mkdir -p ~/.android && base64 -d <<< "$DEBUG_KEYSTORE" > ~/.android/debug.keystore
+          else base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/kuma3-release.jks"; fi
 
       - name: APKs
         if: env.SKIP != '1'
@@ -143,6 +150,7 @@ jobs:
           KEYALIAS: kuma3
         run: |
           tasks=":AnkiDroid:assembleFullRelease -PabiFilter=arm64-v8a"
+          [ "$DEV" = true ] && tasks=":AnkiDroid:assembleFullDebug :AnkiDroid:lintVitalFullRelease -PabiFilter=arm64-v8a"
           timeout 20m ./gradlew $tasks || { echo "::warning::Gradle hung or failed, building again"; ./gradlew --stop; ./gradlew $tasks; }
 
       - name: Check and name the APK
@@ -150,13 +158,20 @@ jobs:
         run: |
           mkdir out
           apk=out/kuma3-anki-arm64.apk
-          cp Anki-Android/AnkiDroid/build/outputs/apk/full/release/AnkiDroid-full-arm64-v8a-release.apk $apk
+          cert=fb899450de9dfae6350d5147a07bd67f663a673040eb3aca1301ca4d054a0154
+          built=Anki-Android/AnkiDroid/build/outputs/apk/full/release/AnkiDroid-full-arm64-v8a-release.apk
+          if [ "$DEV" = true ]; then
+            apk=out/kuma3-anki-debug-arm64.apk
+            cert=33e879992202debe802aeb31d0f65ea9de3e7568058895c2183738a481e35ed6
+            built=Anki-Android/AnkiDroid/build/outputs/apk/full/debug/AnkiDroid-full-arm64-v8a-debug.apk
+          fi
+          cp $built $apk
           signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           paths=$(unzip -p "$apk" lib/arm64-v8a/librsdroid.so | strings -a | grep -c '/home/' || true)
           echo "$apk: $paths home paths"
           [ "$paths" = 0 ] || { echo "::error::$apk contains /home/ paths"; exit 1; }
           "$signer" verify --print-certs "$apk" | grep -E 'DN|SHA-256'
-          "$signer" verify --print-certs "$apk" | grep -q 'fb899450de9dfae6350d5147a07bd67f663a673040eb3aca1301ca4d054a0154'
+          "$signer" verify --print-certs "$apk" | grep -q "$cert"
           (cd out && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
 
       - name: Forget the signing key
@@ -164,7 +179,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/kuma3-release.jks"
 
       - name: Release notes
-        if: env.SKIP != '1'
+        if: env.SKIP != '1' && env.DEV != 'true'
         run: |
           source_lines() {
             echo "**Source** (exact commits):"
@@ -199,8 +214,16 @@ jobs:
             } > notes.md
           fi
 
+      - name: Test APK for the devices
+        if: env.DEV == 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: debug
+          path: out/
+          retention-days: 7
+
       - name: Hand the APKs to the publish job
-        if: env.SKIP != '1'
+        if: env.SKIP != '1' && env.DEV != 'true'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: release
@@ -211,7 +234,7 @@ jobs:
 
   publish:
     needs: build
-    if: needs.build.outputs.skip != '1'
+    if: needs.build.outputs.skip != '1' && !startsWith(github.ref, 'refs/heads/dev/')
     runs-on: ubuntu-24.04  # pinned: ubuntu-latest moves to Ubuntu 26 from 2026-10-19; v22 built on 24.04
     timeout-minutes: 15
     permissions:
