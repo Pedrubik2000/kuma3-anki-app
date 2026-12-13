@@ -112,6 +112,23 @@ jobs:
         if: env.SKIP != '1'
         uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
+      - name: Maven Central through Google's mirror (dev runs; Central answers 429 to runners)
+        if: env.SKIP != '1' && env.DEV == 'true'
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/central-mirror.gradle << 'EOF'
+          def mirror = { r ->
+              if (r instanceof MavenArtifactRepository && r.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+                  r.url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+              }
+          }
+          beforeSettings { s ->
+              s.pluginManagement.repositories.all(mirror)
+              s.dependencyResolutionManagement.repositories.all(mirror)
+          }
+          allprojects { repositories.all(mirror); buildscript.repositories.all(mirror) }
+          EOF
+
       - name: Backend (Rust and web pages)
         if: env.SKIP != '1'
         working-directory: Anki-Android-Backend
