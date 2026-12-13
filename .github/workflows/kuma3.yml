@@ -5,6 +5,11 @@ on:
     branches: [rwkv, 'dev/**']
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tests:
+        description: also run the core tests and the app unit tests (dev/ branches)
+        type: boolean
+        default: false
   schedule:
     - cron: '17 * * * *'
 
@@ -117,7 +122,7 @@ jobs:
           ./gradlew --stop
 
       - name: Save the Rust cache
-        if: env.SKIP != '1' && steps.rust-cache.outputs.cache-hit != 'true'
+        if: env.SKIP != '1' && env.DEV != 'true' && steps.rust-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: |
@@ -136,7 +141,7 @@ jobs:
           KEYSTORE: ${{ secrets.KUMA3_KEYSTORE_BASE64 }}
           DEBUG_KEYSTORE: ${{ secrets.KUMA3_DEBUG_KEYSTORE_BASE64 }}
         run: |
-          if [ "$DEV" = true ]; then mkdir -p ~/.android && base64 -d <<< "$DEBUG_KEYSTORE" > ~/.android/debug.keystore
+          if [ "$DEV" = true ]; then base64 -d <<< "$DEBUG_KEYSTORE" > "$RUNNER_TEMP/kuma3-debug.keystore"
           else base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/kuma3-release.jks"; fi
 
       - name: APKs
@@ -153,6 +158,17 @@ jobs:
           [ "$DEV" = true ] && tasks=":AnkiDroid:assembleFullDebug :AnkiDroid:lintVitalFullRelease -PabiFilter=arm64-v8a"
           timeout 20m ./gradlew $tasks || { echo "::warning::Gradle hung or failed, building again"; ./gradlew --stop; ./gradlew $tasks; }
 
+      - name: Core tests and app unit tests
+        if: env.SKIP != '1' && env.DEV == 'true' && inputs.tests
+        timeout-minutes: 90
+        run: |
+          (cd Anki-Android-Backend/anki && cargo test -p anki --lib)
+          cd Anki-Android-Backend
+          (unset SKIP_ROBOLECTRIC; RUNNING_FROM_GRADLE=1 cargo run -p build_rust)
+          ./gradlew :rsdroid-testing:jar
+          cd ../Anki-Android
+          ./gradlew :AnkiDroid:testFullDebugUnitTest -PabiFilter=arm64-v8a
+
       - name: Check and name the APK
         if: env.SKIP != '1'
         run: |
@@ -167,6 +183,9 @@ jobs:
           fi
           cp $built $apk
           signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          if [ "$DEV" = true ]; then
+            "$signer" sign --ks "$RUNNER_TEMP/kuma3-debug.keystore" --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android "$apk"
+          fi
           paths=$(unzip -p "$apk" lib/arm64-v8a/librsdroid.so | strings -a | grep -c '/home/' || true)
           echo "$apk: $paths home paths"
           [ "$paths" = 0 ] || { echo "::error::$apk contains /home/ paths"; exit 1; }
@@ -176,7 +195,7 @@ jobs:
 
       - name: Forget the signing key
         if: always()
-        run: rm -f "$RUNNER_TEMP/kuma3-release.jks"
+        run: rm -f "$RUNNER_TEMP/kuma3-release.jks" "$RUNNER_TEMP/kuma3-debug.keystore"
 
       - name: Release notes
         if: env.SKIP != '1' && env.DEV != 'true'
@@ -221,6 +240,21 @@ jobs:
           name: debug
           path: out/
           retention-days: 7
+
+      - name: Commits of the test APK
+        if: env.DEV == 'true'
+        run: printf 'app %s
+backend %s
+core %s
+' "$APP_SHA" "$BACKEND_SHA" "$CORE_SHA" > shas.txt
+
+      - name: Commits for the push gate
+        if: env.DEV == 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: shas
+          path: shas.txt
+          retention-days: 30
 
       - name: Hand the APKs to the publish job
         if: env.SKIP != '1' && env.DEV != 'true'
