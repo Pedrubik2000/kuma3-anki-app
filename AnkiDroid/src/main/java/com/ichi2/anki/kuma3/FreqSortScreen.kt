@@ -126,7 +126,7 @@ class FreqSortScreen : LbScreen() {
                 resources.getQuantityString(R.plurals.kuma3_freq_match, data.matching, java.text.NumberFormat.getInstance().format(data.matching))
             }
         val button =
-            MaterialButton(context, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            MaterialButton(context, null, android.R.attr.borderlessButtonStyle).apply {
                 setText(R.string.kuma3_freq_sort_now)
                 isEnabled = data.matching > 0
                 setOnClickListener { sortNow() }
