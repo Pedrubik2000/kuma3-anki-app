@@ -64,6 +64,10 @@
         android:menuCategory="secondary"
         android:title="@string/kuma3_leaderboard" />
     <item
+        android:id="@id/action_kuma3_freq_sort"
+        android:menuCategory="secondary"
+        android:title="@string/kuma3_freq_menu" />
+    <item
         android:id="@+id/action_import"
         android:menuCategory="secondary"/>
     <item

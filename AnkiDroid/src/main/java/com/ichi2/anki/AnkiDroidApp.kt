@@ -204,6 +204,8 @@ open class AnkiDroidApp :
         if (!isAcraSenderProcess()) {
             com.ichi2.anki.kuma3.CrashLog
                 .install(this)
+            com.ichi2.anki.kuma3.Kuma3Settings
+                .keepForestOnUpdate(this)
         }
 
         applicationScope.launch {

@@ -1223,6 +1223,7 @@ open class DeckPicker :
         menu.findItem(R.id.action_deck_rename)?.title = TR.sentenceCase.renameDeck
         menu.findItem(R.id.action_deck_delete)?.title = TR.sentenceCase.deleteDeck
         menu.findItem(R.id.action_leaderboard)?.isVisible = com.ichi2.anki.kuma3.Kuma3Settings.leaderboard
+        menu.findItem(R.id.action_kuma3_freq_sort)?.isVisible = com.ichi2.anki.kuma3.FreqSort.enabled
         setupMediaSyncMenuItem(menu)
         // redraw menu synchronously to avoid flicker
         updateMenuFromState(menu)
@@ -1424,6 +1425,11 @@ open class DeckPicker :
             R.id.action_import -> {
                 Timber.i("DeckPicker:: Import button pressed")
                 showImportDialog()
+                return true
+            }
+            R.id.action_kuma3_freq_sort -> {
+                com.ichi2.anki.kuma3.FreqSort
+                    .sortFromMenu(this)
                 return true
             }
             R.id.action_leaderboard -> {
@@ -2223,6 +2229,8 @@ open class DeckPicker :
         launchCatchingTask {
             withProgress { viewModel.updateDeckList().join() }
             RwkvOffline.deckListShown()
+            com.ichi2.anki.kuma3.FreqSort
+                .auto()
             com.ichi2.anki.kuma3.Kuma3Update
                 .checkDaily(this@DeckPicker)
         }

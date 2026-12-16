@@ -15,6 +15,7 @@ import com.ichi2.anki.forest.ForestPayload
 import com.ichi2.anki.forest.data.Events
 import com.ichi2.anki.forest.data.ForestState
 import com.ichi2.anki.leaderboard.Leaderboard
+import com.ichi2.anki.leaderboard.open
 import com.ichi2.anki.preferences.SettingsFragment
 import com.ichi2.anki.preferences.requirePreference
 
@@ -41,6 +42,10 @@ class Kuma3SettingsFragment : SettingsFragment() {
     }
 
     override fun initSubscreen() {
+        requirePreference<Preference>(R.string.kuma3_freq_link_key).setOnPreferenceClickListener {
+            requireActivity().open(FreqSortScreen::class)
+            true
+        }
         requirePreference<SwitchPreferenceCompat>(R.string.kuma3_leaderboard_key).apply {
             isChecked = Kuma3Settings.leaderboard
             summary =

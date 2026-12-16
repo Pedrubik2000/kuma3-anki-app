@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="kuma3_freq_title">Orden por frecuencia</string>
+    <string name="kuma3_freq_pref_summary">Las palabras más frecuentes primero entre las tarjetas nuevas</string>
+    <string name="kuma3_freq_switch">Ordenar tarjetas nuevas por frecuencia</string>
+    <string name="kuma3_freq_menu">Ordenar por frecuencia</string>
+    <string name="kuma3_freq_sort_now">Ordenar ahora</string>
+    <string name="kuma3_freq_pick_a_deck">Elige al menos un mazo</string>
+    <string name="kuma3_freq_decks">Mazos</string>
+    <string name="kuma3_freq_no_decks">Aún no hay mazos</string>
+    <string name="kuma3_freq_tags">Etiquetas</string>
+    <string name="kuma3_freq_only_tags">Solo estas etiquetas</string>
+    <string name="kuma3_freq_skip_tags">Omitir estas etiquetas</string>
+    <string name="kuma3_freq_any_tag">Cualquier etiqueta</string>
+    <string name="kuma3_freq_no_tag">Ninguna</string>
+    <string name="kuma3_freq_custom_active">Tu texto de búsqueda elige las tarjetas</string>
+    <string name="kuma3_freq_back_to_pickers">Volver a los selectores</string>
+    <string name="kuma3_freq_when">Cuándo</string>
+    <string name="kuma3_freq_on_arrive">Al llegar tarjetas nuevas</string>
+    <string name="kuma3_freq_on_arrive_summary">Sincronización, Hoshi, AnkiConnect</string>
+    <string name="kuma3_freq_on_open">Al abrir la app</string>
+    <string name="kuma3_freq_advanced">Avanzado</string>
+    <string name="kuma3_freq_field">Campo de frecuencia</string>
+    <string name="kuma3_freq_field_summary">%s · cuenta el primer número; las tarjetas sin número van al final</string>
+    <string name="kuma3_freq_search">Texto de búsqueda</string>
+    <string name="kuma3_freq_search_hint">Búsqueda de Anki (se añade is:new)</string>
+    <plurals name="kuma3_freq_match">
+        <item quantity="one">%s tarjeta nueva coincide</item>
+        <item quantity="many">%s tarjetas nuevas coinciden</item>
+        <item quantity="other">%s tarjetas nuevas coinciden</item>
+    </plurals>
+    <plurals name="kuma3_freq_sorted">
+        <item quantity="one">%d tarjeta nueva ordenada por frecuencia</item>
+        <item quantity="many">%d tarjetas nuevas ordenadas por frecuencia</item>
+        <item quantity="other">%d tarjetas nuevas ordenadas por frecuencia</item>
+    </plurals>
+</resources>

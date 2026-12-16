@@ -219,6 +219,8 @@ abstract class LbScreen : Fragment() {
 
     protected open fun signature(): Any? = null
 
+    protected open fun barAction(context: Context): View? = null
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -235,6 +237,9 @@ abstract class LbScreen : Fragment() {
                 setNavigationIcon(R.drawable.ic_baseline_arrow_back_24)
                 setNavigationIconTint(onBar)
                 setNavigationOnClickListener { requireActivity().finish() }
+                barAction(context)?.let {
+                    addView(it, androidx.appcompat.widget.Toolbar.LayoutParams(-2, -2, android.view.Gravity.END).apply { marginEnd = context.dp(16) })
+                }
             }
         content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         val scroll = ScrollView(context).apply { addView(content) }

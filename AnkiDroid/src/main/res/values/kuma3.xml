@@ -37,6 +37,9 @@
     </string-array>
     <string name="kuma3_deck_times_key" translatable="false">kuma3_deck_times</string>
     <string name="kuma3_leaderboard_key" translatable="false">kuma3_leaderboard</string>
+    <string name="kuma3_freq_link_key" translatable="false">kuma3_freq_link</string>
+    <string name="kuma3_forest_default_key" translatable="false">kuma3_forest_default_v45</string>
+    <item name="action_kuma3_freq_sort" type="id" />
     <string name="kuma3_rwkv_forecast_key" translatable="false">kuma3_rwkv_forecast</string>
     <string name="kuma3_lofi_key" translatable="false">kuma3_lofi</string>
     <item name="action_kuma3_lofi" type="id" />

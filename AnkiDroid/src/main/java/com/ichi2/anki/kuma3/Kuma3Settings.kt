@@ -2,12 +2,27 @@
 
 package com.ichi2.anki.kuma3
 
+import android.content.Context
+import androidx.core.content.edit
+import com.ichi2.anki.InitialActivity
 import com.ichi2.anki.R
+import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.leaderboard.Leaderboard
 import com.ichi2.anki.settings.Prefs
 
 object Kuma3Settings {
-    val forest by Prefs.booleanPref(R.string.kuma3_forest_key, true)
+    val forest by Prefs.booleanPref(R.string.kuma3_forest_key, false)
+
+    fun keepForestOnUpdate(context: Context) {
+        val prefs = context.sharedPrefs()
+        val done = context.getString(R.string.kuma3_forest_default_key)
+        if (prefs.contains(done)) return
+        val forest = context.getString(R.string.kuma3_forest_key)
+        prefs.edit {
+            if (!prefs.contains(forest) && !InitialActivity.wasFreshInstall(prefs)) putBoolean(forest, true)
+            putBoolean(done, true)
+        }
+    }
 
     var forestFrom by Prefs.stringPref(R.string.kuma3_forest_from_key, "")
 

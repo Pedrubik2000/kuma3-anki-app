@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="DuplicateCrowdInStrings">
+    <string name="kuma3_freq_title">Frequency sort</string>
+    <string name="kuma3_freq_pref_summary">Most frequent words first among new cards</string>
+    <string name="kuma3_freq_switch">Sort new cards by frequency</string>
+    <string name="kuma3_freq_menu">Sort by frequency</string>
+    <string name="kuma3_freq_sort_now">Sort now</string>
+    <string name="kuma3_freq_pick_a_deck">Pick at least one deck</string>
+    <string name="kuma3_freq_decks">Decks</string>
+    <string name="kuma3_freq_no_decks">No decks yet</string>
+    <string name="kuma3_freq_tags">Tags</string>
+    <string name="kuma3_freq_only_tags">Only these tags</string>
+    <string name="kuma3_freq_skip_tags">Skip these tags</string>
+    <string name="kuma3_freq_any_tag">Any tag</string>
+    <string name="kuma3_freq_no_tag">None</string>
+    <string name="kuma3_freq_custom_active">Your search text picks the cards</string>
+    <string name="kuma3_freq_back_to_pickers">Back to pickers</string>
+    <string name="kuma3_freq_when">When</string>
+    <string name="kuma3_freq_on_arrive">After new cards arrive</string>
+    <string name="kuma3_freq_on_arrive_summary">Sync, Hoshi, AnkiConnect</string>
+    <string name="kuma3_freq_on_open">When the app opens</string>
+    <string name="kuma3_freq_advanced">Advanced</string>
+    <string name="kuma3_freq_field">Frequency field</string>
+    <string name="kuma3_freq_field_summary">%s · the first number in it counts; cards without one go last</string>
+    <string name="kuma3_freq_search">Search text</string>
+    <string name="kuma3_freq_search_hint">Anki search (is:new is added)</string>
+    <plurals name="kuma3_freq_match">
+        <item quantity="one">%s new card matches</item>
+        <item quantity="other">%s new cards match</item>
+    </plurals>
+    <plurals name="kuma3_freq_sorted">
+        <item quantity="one">Sorted %d new card by frequency</item>
+        <item quantity="other">Sorted %d new cards by frequency</item>
+    </plurals>
+</resources>
