@@ -13,7 +13,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.widget.SwitchCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat.Type.displayCutout
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
@@ -23,6 +22,7 @@ import androidx.fragment.app.FragmentActivity
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.ichi2.anki.R
@@ -128,7 +128,7 @@ internal fun switchRow(
     indent: Boolean = false,
     onChange: (Boolean) -> Unit,
 ): LinearLayout {
-    val toggle = SwitchCompat(context).apply { isChecked = checked }
+    val toggle = MaterialSwitch(context).apply { isChecked = checked }
     return rowView(context, title, subtitle, toggle, indent = indent) { toggle.toggle() }.also {
         toggle.setOnCheckedChangeListener {
             _,
