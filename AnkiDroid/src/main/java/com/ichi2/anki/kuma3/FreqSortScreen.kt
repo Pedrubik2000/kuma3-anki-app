@@ -3,6 +3,7 @@
 package com.ichi2.anki.kuma3
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.View
 import android.widget.CheckBox
@@ -72,6 +73,12 @@ class FreqSortScreen : LbScreen() {
         MaterialSwitch(context).apply {
             isChecked = FreqSort.enabled
             contentDescription = getString(R.string.kuma3_freq_switch)
+            val bar = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, Color.BLUE)
+            val checked = intArrayOf(android.R.attr.state_checked)
+            val states = arrayOf(checked, intArrayOf())
+            thumbTintList = ColorStateList(states, intArrayOf(bar, Color.WHITE))
+            trackTintList = ColorStateList(states, intArrayOf(Color.WHITE, ColorUtils.setAlphaComponent(Color.BLACK, 70)))
+            trackDecorationTintList = ColorStateList(states, intArrayOf(Color.WHITE, Color.WHITE))
             setOnCheckedChangeListener { _, on -> FreqSort.enabled = on }
         }
 

@@ -1544,6 +1544,7 @@ open class DeckPicker :
         super.onResume()
         com.ichi2.anki.kuma3.CrashLog
             .showIfUnseen(this)
+        invalidateOptionsMenu()
         if (navDrawerIsReady() && hasCollectionStoragePermissions()) {
             refreshState()
         }
