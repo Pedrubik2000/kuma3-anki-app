@@ -9,6 +9,7 @@ import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
@@ -57,7 +58,7 @@ class FreqSortScreen : LbScreen() {
                 .flatMap { it.fieldsNames }
                 .plus(FreqSort.field)
                 .distinctBy { it.lowercase() }
-                .sortedBy { it.lowercase() }
+                .sortedWith(compareBy({ !it.contains("freq", ignoreCase = true) }, { it.lowercase() }))
         return Data(
             decks,
             col.tags.all().sortedBy { it.lowercase() },
@@ -73,6 +74,13 @@ class FreqSortScreen : LbScreen() {
             contentDescription = getString(R.string.kuma3_freq_switch)
             setOnCheckedChangeListener { _, on -> FreqSort.enabled = on }
         }
+
+    private var keepY = 0
+
+    private fun refresh() {
+        keepY = (content.parent as View).scrollY
+        rebuild()
+    }
 
     override fun build(context: Context) {
         viewLifecycleOwner.lifecycleScope.launch {
@@ -100,7 +108,7 @@ class FreqSortScreen : LbScreen() {
             content.addView(
                 rowView(context, getString(R.string.kuma3_freq_back_to_pickers), titleColor = accent(context)) {
                     FreqSort.customSearch = ""
-                    rebuild()
+                    refresh()
                 },
             )
         }
@@ -111,6 +119,7 @@ class FreqSortScreen : LbScreen() {
         content.addView(rowView(context, getString(R.string.kuma3_freq_field), getString(R.string.kuma3_freq_field_summary, FreqSort.field)) { pickField(data.fields) })
         val searchText = FreqSort.customSearch.ifBlank { data.pickerSearch.orEmpty() }
         content.addView(rowView(context, getString(R.string.kuma3_freq_search), "$searchText is:new".trim()) { editSearch(searchText) })
+        (content.parent as View).post { (content.parent as View).scrollTo(0, keepY) }
     }
 
     private fun accent(context: Context) = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorAccent, Color.BLUE)
@@ -128,11 +137,12 @@ class FreqSortScreen : LbScreen() {
         val button =
             MaterialButton(context, null, android.R.attr.borderlessButtonStyle).apply {
                 setText(R.string.kuma3_freq_sort_now)
-                isEnabled = data.matching > 0
+                setTextColor(accent(context))
+                visibility = if (data.matching > 0) View.VISIBLE else View.INVISIBLE
                 setOnClickListener { sortNow() }
             }
         return rowView(context, note, trailing = button).apply {
-            setBackgroundColor(MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceVariant, Color.LTGRAY))
+            setBackgroundColor(ColorUtils.setAlphaComponent(MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.BLACK), 15))
         }
     }
 
@@ -173,7 +183,7 @@ class FreqSortScreen : LbScreen() {
         if (!parentPicked) {
             row.setOnClickListener {
                 FreqSort.decks = if (deck.id in picked) picked - deck.id else picked + deck.id
-                rebuild()
+                refresh()
             }
         }
         return row
@@ -197,7 +207,7 @@ class FreqSortScreen : LbScreen() {
                 .setMultiChoiceItems(names.toTypedArray(), checked) { _, i, on -> checked[i] = on }
                 .setPositiveButton(android.R.string.ok) { _, _ ->
                     save(names.filterIndexed { i, _ -> checked[i] }.toSet())
-                    rebuild()
+                    refresh()
                 }.setNegativeButton(android.R.string.cancel, null)
                 .show()
         }
@@ -211,7 +221,7 @@ class FreqSortScreen : LbScreen() {
             .setSingleChoiceItems(fields.toTypedArray(), at) { dialog, i ->
                 FreqSort.field = fields[i]
                 dialog.dismiss()
-                rebuild()
+                refresh()
             }.setNegativeButton(android.R.string.cancel, null)
             .show()
     }
@@ -224,12 +234,12 @@ class FreqSortScreen : LbScreen() {
             .setView(form(requireContext(), input))
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 FreqSort.customSearch = if (input.value == current) FreqSort.customSearch else input.value
-                rebuild()
+                refresh()
             }.setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
     private fun sortNow() {
-        FreqSort.sortFromMenu(requireActivity()) { if (isAdded) rebuild() }
+        FreqSort.sortFromMenu(requireActivity()) { if (isAdded) refresh() }
     }
 }
