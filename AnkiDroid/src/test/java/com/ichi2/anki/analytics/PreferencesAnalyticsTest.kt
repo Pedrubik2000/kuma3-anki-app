@@ -36,6 +36,7 @@ class PreferencesAnalyticsTest : RobolectricTest() {
         setOf(
             R.string.kuma3_screen_key,
             R.string.kuma3_heatmap_key,
+            R.string.kuma3_fold_done_key,
             R.string.kuma3_freq_link_key,
             R.string.kuma3_forest_key,
             R.string.kuma3_forest_from_key,
