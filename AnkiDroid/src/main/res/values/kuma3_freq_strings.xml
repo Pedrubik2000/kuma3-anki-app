@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="DuplicateCrowdInStrings">
-    <string name="kuma3_freq_title">Frequency sort</string>
+    <string name="kuma3_freq_title" maxLength="41">Frequency sort</string>
     <string name="kuma3_freq_pref_summary">Most frequent words first among new cards</string>
     <string name="kuma3_freq_switch">Sort new cards by frequency</string>
-    <string name="kuma3_freq_menu">Sort by frequency</string>
+    <string name="kuma3_freq_menu" maxLength="28">Sort by frequency</string>
     <string name="kuma3_freq_sort_now">Sort now</string>
     <string name="kuma3_freq_pick_a_deck">Pick at least one deck</string>
     <string name="kuma3_freq_decks">Decks</string>

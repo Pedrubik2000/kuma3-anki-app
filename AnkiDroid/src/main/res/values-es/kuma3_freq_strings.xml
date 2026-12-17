@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
-    <string name="kuma3_freq_title">Orden por frecuencia</string>
+    <string name="kuma3_freq_title" maxLength="41">Orden por frecuencia</string>
     <string name="kuma3_freq_pref_summary">Las palabras más frecuentes primero entre las tarjetas nuevas</string>
     <string name="kuma3_freq_switch">Ordenar tarjetas nuevas por frecuencia</string>
-    <string name="kuma3_freq_menu">Ordenar por frecuencia</string>
+    <string name="kuma3_freq_menu" maxLength="28">Ordenar por frecuencia</string>
     <string name="kuma3_freq_sort_now">Ordenar ahora</string>
     <string name="kuma3_freq_pick_a_deck">Elige al menos un mazo</string>
     <string name="kuma3_freq_decks">Mazos</string>
