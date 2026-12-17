@@ -36,6 +36,7 @@
         <item>5</item>
     </string-array>
     <string name="kuma3_deck_times_key" translatable="false">kuma3_deck_times</string>
+    <string name="kuma3_fold_done_key" translatable="false">kuma3_fold_done</string>
     <string name="kuma3_leaderboard_key" translatable="false">kuma3_leaderboard</string>
     <string name="kuma3_freq_link_key" translatable="false">kuma3_freq_link</string>
     <string name="kuma3_forest_default_key" translatable="false">kuma3_forest_default_v45</string>

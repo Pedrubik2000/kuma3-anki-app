@@ -67,6 +67,11 @@
             android:summary="@string/kuma3_pref_heatmap_summary"
             android:defaultValue="true" />
         <SwitchPreferenceCompat
+            android:key="@string/kuma3_fold_done_key"
+            android:title="@string/kuma3_pref_fold_done"
+            android:summary="@string/kuma3_pref_fold_done_summary"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
             android:key="@string/kuma3_deck_times_key"
             android:title="@string/kuma3_pref_deck_times"
             android:summary="@string/kuma3_pref_deck_times_summary"

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="kuma3_pref_fold_done">Fold decks done for today</string>
+    <string name="kuma3_pref_fold_done_summary">Decks with nothing to study go under one row at the end of the list. Off: every deck stays in the list</string>
+</resources>

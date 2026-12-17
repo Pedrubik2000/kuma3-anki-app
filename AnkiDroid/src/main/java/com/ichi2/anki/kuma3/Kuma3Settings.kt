@@ -42,6 +42,8 @@ object Kuma3Settings {
 
     val heatmap by Prefs.booleanPref(R.string.kuma3_heatmap_key, true)
 
+    val foldDone by Prefs.booleanPref(R.string.kuma3_fold_done_key, true)
+
     val deckTimes by Prefs.booleanPref(R.string.kuma3_deck_times_key, true)
 
     val leaderboard: Boolean get() = Prefs.getBoolean(R.string.kuma3_leaderboard_key, Leaderboard.isSignedIn)

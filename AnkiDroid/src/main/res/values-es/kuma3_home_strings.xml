@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="kuma3_pref_fold_done">Agrupar mazos terminados hoy</string>
+    <string name="kuma3_pref_fold_done_summary">Los mazos sin nada que estudiar van bajo una fila al final de la lista. Desactivado: todos los mazos quedan en la lista</string>
+</resources>

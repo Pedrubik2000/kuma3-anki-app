@@ -79,7 +79,7 @@ object HomeList {
         private var hidden = 0
 
         fun resubmit() {
-            val (shown, count) = visible(last, open, searching) { due(it) }
+            val (shown, count) = visible(last, open, searching || !Kuma3Settings.foldDone) { due(it) }
             val was = hidden
             hidden = count
             decks.submit(shown, hasSubDecks)
