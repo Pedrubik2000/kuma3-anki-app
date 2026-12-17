@@ -7,6 +7,7 @@
     <string name="kuma3_freq_menu" maxLength="28">Sort by frequency</string>
     <string name="kuma3_freq_sort_now">Sort now</string>
     <string name="kuma3_freq_pick_a_deck">Pick at least one deck</string>
+    <string name="kuma3_freq_search_error">The search text has an error: fix it under Advanced</string>
     <string name="kuma3_freq_decks">Decks</string>
     <string name="kuma3_freq_no_decks">No decks yet</string>
     <string name="kuma3_freq_tags">Tags</string>

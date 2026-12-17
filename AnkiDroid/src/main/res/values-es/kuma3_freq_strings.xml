@@ -7,6 +7,7 @@
     <string name="kuma3_freq_menu" maxLength="28">Ordenar por frecuencia</string>
     <string name="kuma3_freq_sort_now">Ordenar ahora</string>
     <string name="kuma3_freq_pick_a_deck">Elige al menos un mazo</string>
+    <string name="kuma3_freq_search_error">El texto de búsqueda tiene un error: corrígelo en Avanzado</string>
     <string name="kuma3_freq_decks">Mazos</string>
     <string name="kuma3_freq_no_decks">Aún no hay mazos</string>
     <string name="kuma3_freq_tags">Etiquetas</string>

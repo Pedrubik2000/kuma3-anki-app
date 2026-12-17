@@ -89,9 +89,10 @@ object FreqSort {
     }
 
     fun number(value: String): Long? =
-        Regex("""\d+""")
+        Regex("""\d+(,\d{3})*""")
             .find(value.replace(Regex("<[^>]*>"), " "))
             ?.value
+            ?.replace(",", "")
             ?.toLongOrNull()
 
     private class Row(
@@ -128,10 +129,18 @@ object FreqSort {
         return rows
     }
 
+    private fun noteMod(
+        col: Collection,
+        ids: List<Long>,
+    ) = ids.chunked(500).maxOfOrNull { chunk ->
+        col.db.queryLongScalar("select max(n.mod) from cards c join notes n on n.id = c.nid where c.id in ${Utils.ids2str(chunk.toLongArray())}")
+    } ?: 0
+
     private fun signature(
+        col: Collection,
         search: String,
         ids: List<Long>,
-    ) = "$field|$search|${ids.size}|${ids.maxOrNull()}"
+    ) = "$field|$search|${ids.size}|${ids.maxOrNull()}|${noteMod(col, ids)}"
 
     fun sort(
         col: Collection,
@@ -139,14 +148,14 @@ object FreqSort {
     ): Int {
         val search = search(col) ?: return 0
         val ids = col.findCards(search)
-        val signature = signature(search, ids)
+        val signature = signature(col, search, ids)
         if (onlyIfChanged && signature == lastRun) return 0
-        if (ids.isNotEmpty()) {
-            val order = rows(col, ids).sortedWith(compareBy<Row>({ it.number ?: Long.MAX_VALUE }, { it.due }, { it.id }))
-            col.sched.sortCards(order.map { it.id }, start = 0)
-        }
+        val rows = rows(col, ids)
+        val order = rows.sortedWith(compareBy<Row>({ it.number ?: Long.MAX_VALUE }, { it.due }, { it.id })).map { it.id }
+        val moved = order != rows.sortedWith(compareBy<Row>({ it.due }, { it.id })).map { it.id }
+        if (moved) col.sched.sortCards(order, start = 0)
         lastRun = signature
-        Timber.i("kuma3: frequency sort placed %d new cards (field %s)", ids.size, field)
+        Timber.i("kuma3: frequency sort checked %d new cards, moved=%b (field %s)", ids.size, moved, field)
         return ids.size
     }
 

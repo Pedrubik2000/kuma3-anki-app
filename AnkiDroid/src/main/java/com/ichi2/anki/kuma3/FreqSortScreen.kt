@@ -64,7 +64,7 @@ class FreqSortScreen : LbScreen() {
             col.tags.all().sortedBy { it.lowercase() },
             fields,
             FreqSort.pickerSearch(col),
-            FreqSort.search(col)?.let { col.findCards(it).size } ?: 0,
+            runCatching { FreqSort.search(col)?.let { col.findCards(it).size } ?: 0 }.getOrDefault(-1),
         )
     }
 
@@ -129,7 +129,9 @@ class FreqSortScreen : LbScreen() {
         data: Data,
     ): View {
         val note =
-            if (data.pickerSearch == null && FreqSort.customSearch.isBlank()) {
+            if (data.matching < 0) {
+                getString(R.string.kuma3_freq_search_error)
+            } else             if (data.pickerSearch == null && FreqSort.customSearch.isBlank()) {
                 getString(R.string.kuma3_freq_pick_a_deck)
             } else {
                 resources.getQuantityString(R.plurals.kuma3_freq_match, data.matching, java.text.NumberFormat.getInstance().format(data.matching))

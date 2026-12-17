@@ -17,6 +17,7 @@ class FreqSortTest : RobolectricTest() {
         assertEquals(9999999L, FreqSort.number("9999999"))
         assertNull(FreqSort.number(""))
         assertNull(FreqSort.number("<b>none</b>"))
+        assertEquals(1234L, FreqSort.number("1,234 / 12"))
     }
 
     @Test
@@ -35,6 +36,8 @@ class FreqSortTest : RobolectricTest() {
         assertEquals(4, FreqSort.sort(col))
         assertEquals(listOf(0, 1, 2, 3), listOf(common, rare, unknown, empty).map { it.firstCard().due })
         assertEquals(0, FreqSort.sort(col, onlyIfChanged = true))
+        assertEquals(4, FreqSort.sort(col))
+        assertEquals(listOf(0, 1, 2, 3), listOf(common, rare, unknown, empty).map { it.firstCard().due })
         addBasicNote("new", "1")
         assertEquals(5, FreqSort.sort(col, onlyIfChanged = true))
     }
@@ -47,7 +50,7 @@ class FreqSortTest : RobolectricTest() {
         FreqSort.decks = setOf(1L)
         FreqSort.skipTags = setOf("leech")
         assertEquals(1, FreqSort.sort(col))
-        assertEquals(0, kept.firstCard().due)
+        assertEquals(listOf(kept.id), col.findNotes(FreqSort.search(col)!!))
         FreqSort.decks = emptySet()
         assertEquals(0, FreqSort.sort(col))
     }
