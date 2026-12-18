@@ -361,9 +361,7 @@ object RwkvOffline {
 
     private fun toastEnabled(context: Context) = kuma3Prefs(context).getBoolean("kuma3_rwkv_toast", true)
 
-    private fun statePrecision(context: Context) =
-        (kuma3Prefs(context).getString("kuma3_rwkv_precision", null) ?: "compact_lowrank")
-            .takeIf { it == "f32" || it == "int4" || it == "compact_lowrank" } ?: ""
+    private fun statePrecision(context: Context) = RwkvPrecision.state(kuma3Prefs(context))
 
     private fun size(context: Context): Size {
         val key = kuma3Prefs(context).getString("kuma3_rwkv_model", null)
@@ -377,10 +375,7 @@ object RwkvOffline {
             .newBuilder()
             .setModel(size(context).desktopKey)
             .setStatePrecision(
-                when (val precision = statePrecision(context)) {
-                    "int4" -> "cards_int4_notes_int8"
-                    else -> precision.ifEmpty { "int8" }
-                },
+                statePrecision(context).ifEmpty { "int8" },
             ).setSingleModel(singleModel(context))
             .build()
 

@@ -62,7 +62,6 @@
         <item>compact_lowrank</item>
         <item>int8</item>
         <item>f32</item>
-        <item>int4</item>
     </string-array>
 
 </resources>

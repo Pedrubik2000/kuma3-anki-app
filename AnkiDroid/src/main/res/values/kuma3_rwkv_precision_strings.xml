@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="kuma3_pref_rwkv_precision" maxLength="41">RWKV state precision</string>
-    <string name="kuma3_pref_rwkv_precision_summary">%s. This choice is local. The desktop fork uses low-rank by default, so low-rank gives the same predicted recall as the desktop. int8 uses about a third of f32\'s memory; int4 cards / int8 notes a quarter less than int8. A change rebuilds the RWKV state from the review history</string>
+    <string name="kuma3_pref_rwkv_precision_summary">%s. This choice is local. The desktop fork uses low-rank by default; with it, predicted recall stays within about 0.01 of the desktop\'s. int8 uses about a third of f32\'s memory, and low-rank less than int8. A change rebuilds the RWKV state from the review history</string>
     <string-array name="kuma3_rwkv_precision_labels">
         <item>Low-rank (default, as on the desktop)</item>
         <item>int8</item>
         <item>f32 (full precision)</item>
-        <item>int4 cards, int8 notes (less memory)</item>
     </string-array>
 </resources>

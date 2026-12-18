@@ -62,8 +62,10 @@ when both devices have the same reviews.
 With both defaults on the same collection of 10,923 cards, the phone and the desktop
 gave each card the same predicted recall to within 0.014, and 99.7% of the cards got
 the same due decision. Desktop state precision is a hidden profile setting, and an
-existing profile can keep an older value. Desktop's all-int4 state precision has no
-phone setting.
+existing profile can keep an older value. The phone offers low-rank, int8 and f32.
+As on the desktop, a saved int8 (the old phone default) or int4 cards / int8 notes
+(retired on the desktop because it overflowed on cards with thousands of answers)
+moves to low-rank once, with one rebuild.
 
 Changing either phone setting rebuilds its RWKV state from review history.
 Desktop model changes take effect after reopening the profile. Matching these
