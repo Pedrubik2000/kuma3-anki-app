@@ -66,9 +66,9 @@ class StudyOptionsViewModel : ViewModel() {
         }
 
     @StringRes
-    private fun Collection.rwkvInstantNotReady(configId: Long): Int? =
+    private fun Collection.rwkvInstantNotReady(deckId: Long): Int? =
         try {
-            if (!backend.getDeckConfig(configId).config.rwkvReviewInstantOrderEnabled) {
+            if (deckId !in com.ichi2.anki.kuma3.RwkvWait.instantDecks(this)) {
                 null
             } else {
                 val status =
@@ -113,7 +113,7 @@ class StudyOptionsViewModel : ViewModel() {
             buriedLearning = tree.learnCount - counts.lrn
             buriedReview = tree.reviewCount - counts.rev
         }
-        val rwkvReviewsNote = if (buriedReview > 0 && !deck.isFiltered) rwkvInstantNotReady(deck.conf) else null
+        val rwkvReviewsNote = if (buriedReview > 0 && !deck.isFiltered) rwkvInstantNotReady(deckId) else null
         if (rwkvReviewsNote != null) buriedReview = 0
         if (buriedReview > 0 && !deck.isFiltered && rwkvInstantDriftNotBurying(deck.conf)) buriedReview = 0
         val isDynamic = deck.isFiltered

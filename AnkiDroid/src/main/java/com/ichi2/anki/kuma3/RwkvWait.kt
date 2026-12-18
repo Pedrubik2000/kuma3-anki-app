@@ -23,29 +23,37 @@ object RwkvWait {
                 return emptySet()
             }
         if (status.available || status.buildError.isNotEmpty() || RwkvOffline.gaveUp) return emptySet()
-        val names = col.decks.allNamesAndIds(skipEmptyDefault = false, includeFiltered = false)
-        val idByName = names.associate { it.name to it.id }
-        val instantByConfig = HashMap<Long, Boolean>()
-        val waiting = HashSet<Long>()
-        for (deck in names) {
-            val config = col.decks.get(deck.id, default = false)?.conf ?: continue
-            val instant =
-                instantByConfig.getOrPut(config) {
-                    col.backend
-                        .getDeckConfig(config)
-                        .config.rwkvReviewInstantOrderEnabled
-                }
-            if (!instant) continue
-            var name = deck.name
-            while (true) {
-                idByName[name]?.let(waiting::add)
-                val cut = name.lastIndexOf("::")
-                if (cut < 0) break
-                name = name.substring(0, cut)
-            }
-        }
-        return waiting
+        return instantDecks(col)
     }
+
+    fun instantDecks(col: Collection): Set<Long> =
+        try {
+            val names = col.decks.allNamesAndIds(skipEmptyDefault = false, includeFiltered = false)
+            val idByName = names.associate { it.name to it.id }
+            val instantByConfig = HashMap<Long, Boolean>()
+            val waiting = HashSet<Long>()
+            for (deck in names) {
+                val config = col.decks.get(deck.id, default = false)?.conf ?: continue
+                val instant =
+                    instantByConfig.getOrPut(config) {
+                        col.backend
+                            .getDeckConfig(config)
+                            .config.rwkvReviewInstantOrderEnabled
+                    }
+                if (!instant) continue
+                var name = deck.name
+                while (true) {
+                    idByName[name]?.let(waiting::add)
+                    val cut = name.lastIndexOf("::")
+                    if (cut < 0) break
+                    name = name.substring(0, cut)
+                }
+            }
+            waiting
+        } catch (e: Exception) {
+            Timber.w(e, "RWKV-Instant decks not read for the deck list")
+            emptySet()
+        }
 
     class Banner : FrameAdapter() {
         var shown = false

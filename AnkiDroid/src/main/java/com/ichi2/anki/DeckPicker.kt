@@ -967,8 +967,13 @@ open class DeckPicker :
         viewModel.flowOfDeckList.launchCollectionInLifecycleScope(::onDeckListChanged)
         viewModel.flowOfRwkvWaiting.launchCollectionInLifecycleScope { waiting ->
             deckListAdapter.rwkvWaiting = waiting
+            val atTop = !deckPickerBinding.decks.canScrollVertically(-1)
             com.ichi2.anki.kuma3.HomeList
                 .rwkvWaiting(waiting.isNotEmpty())
+            if (waiting.isNotEmpty()) {
+                if (atTop) deckPickerBinding.decks.scrollToPosition(0)
+                RwkvOffline.watchIfIdle(this)
+            }
         }
         viewModel.flowOfFocusedDeck.launchCollectionInLifecycleScope(::onFocusedDeckChanged)
         viewModel.flowOfResizingDividerVisible.launchCollectionInLifecycleScope(::onResizingDividerVisibilityChanged)
