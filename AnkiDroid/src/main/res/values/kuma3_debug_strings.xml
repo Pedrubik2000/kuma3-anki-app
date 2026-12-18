@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kuma3_debug_release">Release</string>
+    <string name="kuma3_debug_fork">Desktop fork</string>
+    <string name="kuma3_debug_fork_build">build %d</string>
+    <string name="kuma3_debug_rwkv_state">RWKV state</string>
+    <string name="kuma3_debug_device">Device</string>
+    <string name="kuma3_debug_one_model">one model</string>
+    <string name="kuma3_debug_two_models">two models</string>
+    <string name="kuma3_debug_state_ready">ready · %s reviews</string>
+    <string name="kuma3_debug_state_building">rebuilding · %1$d of %2$d reviews</string>
+    <string name="kuma3_debug_state_error">error: %s</string>
+    <string name="kuma3_debug_state_off">not loaded</string>
+</resources>

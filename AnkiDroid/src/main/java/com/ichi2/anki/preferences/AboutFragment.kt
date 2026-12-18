@@ -73,6 +73,10 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
                 )
             }
 
+        launchCatchingTask {
+            binding.kuma3Info.text = com.ichi2.anki.kuma3.Kuma3DebugInfo.text(requireContext())
+        }
+
         // Logo secret
         binding.appLogo.setOnClickListener(DeveloperOptionsSecretClickListener(this))
 

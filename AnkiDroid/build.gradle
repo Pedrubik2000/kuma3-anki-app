@@ -87,6 +87,7 @@ android {
         buildConfigField "String", "BACKEND_VERSION", "\"${libs.versions.ankiBackend.get()}\""
         buildConfigField "Boolean", "ENABLE_LEAK_CANARY", "false"
         buildConfigField "String", "GIT_COMMIT_HASH", "\"${gitCommitHash.get()}\""
+        buildConfigField "String", "KUMA3_RELEASE", "\"${System.getenv("KUMA3_RELEASE") ?: ""}\""
         buildConfigField "long", "BUILD_TIME", buildTimeMillis.get()
         // whether UI elements linking to external donation pages are shown ('play' hides them)
         buildConfigField "Boolean", "SHOW_DONATE_LINKS", "true"

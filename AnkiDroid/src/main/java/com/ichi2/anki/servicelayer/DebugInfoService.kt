@@ -34,6 +34,7 @@ object DebugInfoService {
             FSRS = ${BackendBuildConfig.FSRS_VERSION} (Enabled: $isFSRSEnabled)
             Crash Reports Enabled = ${isSendingCrashReports(info)}
             """.trimIndent()
+            .plus("\n" + com.ichi2.anki.kuma3.Kuma3DebugInfo.text(info))
             // A Markdown newline is two spaces followed by '\n', this avoids the need for
             // code fences
             .replace("\n", "  \n")

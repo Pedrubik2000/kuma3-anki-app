@@ -91,6 +91,25 @@
                     tools:text="RWKV models\nSmall (in use): SM118 two-head, SM113 Instant-Only" />
 
                 <TextView
+                    android:id="@+id/about_kuma3_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text="kuma3"
+                    android:textSize="16sp"
+                    tools:ignore="HardcodedText" />
+
+                <TextView
+                    android:id="@+id/kuma3_info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="4dp"
+                    android:layout_marginBottom="14dp"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textIsSelectable="true"
+                    tools:text="Release: kuma3 v45-pre7 (test release)" />
+
+                <TextView
                     android:id="@+id/about_contributors_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

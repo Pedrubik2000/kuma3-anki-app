@@ -363,6 +363,8 @@ object RwkvOffline {
 
     private fun statePrecision(context: Context) = RwkvPrecision.state(kuma3Prefs(context))
 
+    fun settings(context: Context) = Triple(size(context).key, statePrecision(context).ifEmpty { "int8" }, singleModel(context))
+
     private fun size(context: Context): Size {
         val key = kuma3Prefs(context).getString("kuma3_rwkv_model", null)
         return SIZES.firstOrNull { it.key == key } ?: SIZES.first { it.key == DEFAULT_SIZE }
