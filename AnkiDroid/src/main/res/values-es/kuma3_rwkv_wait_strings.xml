@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="kuma3_rwkv_wait_title">RWKV se está preparando</string>
+    <string name="kuma3_rwkv_wait_text">Los repasos muestran … hasta que termine</string>
+</resources>

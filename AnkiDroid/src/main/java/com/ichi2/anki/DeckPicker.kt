@@ -965,6 +965,11 @@ open class DeckPicker :
         viewModel.flowOfCardsDue.launchCollectionInLifecycleScope(::onCardsDueChanged)
         viewModel.flowOfCollectionHasNoCards.launchCollectionInLifecycleScope(::onStudyOptionsVisibilityChanged)
         viewModel.flowOfDeckList.launchCollectionInLifecycleScope(::onDeckListChanged)
+        viewModel.flowOfRwkvWaiting.launchCollectionInLifecycleScope { waiting ->
+            deckListAdapter.rwkvWaiting = waiting
+            com.ichi2.anki.kuma3.HomeList
+                .rwkvWaiting(waiting.isNotEmpty())
+        }
         viewModel.flowOfFocusedDeck.launchCollectionInLifecycleScope(::onFocusedDeckChanged)
         viewModel.flowOfResizingDividerVisible.launchCollectionInLifecycleScope(::onResizingDividerVisibilityChanged)
         viewModel.flowOfDecksReloaded.launchCollectionInLifecycleScope(::onDecksReloaded)
@@ -2208,6 +2213,10 @@ open class DeckPicker :
 
         // TODO: Reuse dueTree from ViewModel instead of recalculating for better performance.
         val deck = withCol { sched.deckDueTree().find(did) }
+        if (did in viewModel.flowOfRwkvWaiting.value) {
+            openStudyOptions()
+            return
+        }
         if (deck?.hasCardsReadyToStudy() == true) {
             openReviewerOrStudyOptions(selectionType)
             return

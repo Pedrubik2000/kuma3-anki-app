@@ -15,6 +15,11 @@ import com.ichi2.anki.widgets.DeckAdapter
 object HomeList {
     private var done: Done? = null
     private var today: Today? = null
+    private var banner: RwkvWait.Banner? = null
+
+    fun rwkvWaiting(shown: Boolean) {
+        banner?.shown = shown
+    }
 
     var searching = false
         set(v) {
@@ -30,9 +35,11 @@ object HomeList {
     ): RecyclerView.Adapter<*> {
         done = null
         today = null
+        banner = null
         searching = false
         val d = Done(decks).also { done = it }
         val t = Today().also { today = it }
+        val b = RwkvWait.Banner().also { banner = it }
         picker.deckPickerBinding.decks.itemAnimator =
             DefaultItemAnimator().apply {
                 addDuration = 0
@@ -40,7 +47,7 @@ object HomeList {
                 moveDuration = 0
                 changeDuration = 0
             }
-        return ConcatAdapter(listOf(decks, d, t) + footers)
+        return ConcatAdapter(listOf(b, decks, d, t) + footers)
     }
 
     fun submit(

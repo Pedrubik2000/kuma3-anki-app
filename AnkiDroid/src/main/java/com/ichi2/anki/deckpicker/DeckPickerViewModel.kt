@@ -158,9 +158,11 @@ class DeckPickerViewModel :
 
     // Sum the top-level decks rather than the root, whose aggregate the backend
     // caps at 9999 (issue #17605). See DeckNode.totalCardsDue.
+    val flowOfRwkvWaiting = MutableStateFlow<Set<Long>>(emptySet())
+
     val flowOfCardsDue =
-        combine(flowOfDeckDueTree, flowOfDeckListInInitialState) { tree, inInitialState ->
-            if (tree == null || inInitialState != false) return@combine null
+        combine(flowOfDeckDueTree, flowOfDeckListInInitialState, flowOfRwkvWaiting) { tree, inInitialState, waiting ->
+            if (tree == null || inInitialState != false || waiting.isNotEmpty()) return@combine null
             tree.totalCardsDue()
         }
 
@@ -412,6 +414,7 @@ class DeckPickerViewModel :
                     withCol {
                         Pair(sched.deckDueTree(), isEmpty)
                     }
+                flowOfRwkvWaiting.value = withCol { com.ichi2.anki.kuma3.RwkvWait.decks(this) }
                 dueTree = deckDueTree
 
                 flowOfCollectionHasNoCards.value = collectionHasNoCards

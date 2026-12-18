@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="kuma3_rwkv_wait_title">RWKV is getting ready</string>
+    <string name="kuma3_rwkv_wait_text">Review counts show … until it is done</string>
+</resources>

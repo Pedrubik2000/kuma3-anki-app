@@ -98,6 +98,14 @@ class DeckAdapter(
             }
         }
 
+    var rwkvWaiting: Set<Long> = emptySet()
+        set(value) {
+            if (field != value) {
+                field = value
+                notifyDataSetChanged()
+            }
+        }
+
     class ViewHolder(
         val binding: ItemDeckBinding,
     ) : RecyclerView.ViewHolder(binding.root)
@@ -185,8 +193,13 @@ class DeckAdapter(
         binding.deckNew.setTextColor(if (node.newCount == 0) zeroCountColor else newCountColor)
         binding.deckLearn.text = node.lrnCount.toString()
         binding.deckLearn.setTextColor(if (node.lrnCount == 0) zeroCountColor else learnCountColor)
-        binding.deckReview.text = node.revCount.toString()
-        binding.deckReview.setTextColor(if (node.revCount == 0) zeroCountColor else reviewCountColor)
+        if (node.did in rwkvWaiting) {
+            binding.deckReview.setText(R.string.kuma3_rwkv_wait_count)
+            binding.deckReview.setTextColor(zeroCountColor)
+        } else {
+            binding.deckReview.text = node.revCount.toString()
+            binding.deckReview.setTextColor(if (node.revCount == 0) zeroCountColor else reviewCountColor)
+        }
 
         holder.binding.deckLayout.setOnClickListener { onDeckSelected(node.did) }
         holder.binding.deckLayout.setOnLongClickListener {

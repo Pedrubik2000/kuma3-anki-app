@@ -46,6 +46,7 @@
     <item name="action_kuma3_lofi" type="id" />
     <string name="kuma3_rwkv_forecast_graph_key" translatable="false">kuma3_rwkv_forecast_graph</string>
     <string name="kuma3_rwkv_toast_key" translatable="false">kuma3_rwkv_toast</string>
+    <string name="kuma3_rwkv_wait_count" translatable="false">…</string>
     <string name="kuma3_rwkv_precision_key" translatable="false">kuma3_rwkv_precision</string>
     <string name="kuma3_rwkv_model_key" translatable="false">kuma3_rwkv_model</string>
     <string name="kuma3_rwkv_single_model_key" translatable="false">kuma3_rwkv_single_model</string>
