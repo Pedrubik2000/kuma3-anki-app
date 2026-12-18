@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kuma3_pref_rwkv_precision">Precisión del estado de RWKV</string>
+    <string name="kuma3_pref_rwkv_precision_summary">%s. Esta elección es local. El fork de escritorio usa rango bajo por defecto, así que rango bajo da el mismo recuerdo previsto que el escritorio. int8 usa cerca de un tercio de la memoria de f32; int4 en tarjetas / int8 en notas una cuarta parte menos que int8. Un cambio reconstruye el estado de RWKV a partir del historial de repasos</string>
+    <string-array name="kuma3_rwkv_precision_labels">
+        <item>Rango bajo (predeterminado, como en escritorio)</item>
+        <item>int8</item>
+        <item>f32 (precisión completa)</item>
+        <item>int4 en tarjetas, int8 en notas (menos memoria)</item>
+    </string-array>
+</resources>

@@ -59,6 +59,7 @@
         <item>tiny</item>
     </string-array>
     <string-array name="kuma3_rwkv_precision_values" translatable="false">
+        <item>compact_lowrank</item>
         <item>int8</item>
         <item>f32</item>
         <item>int4</item>

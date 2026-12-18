@@ -54,21 +54,15 @@ sync either choice or the reconstructed RWKV state. Different choices can
 produce different predicted recall, review order, and Curve intervals, even
 when both devices have the same reviews.
 
-| Setting | Kuma 30 default | Desktop fork builds 107/108 default |
+| Setting | kuma3 default | Desktop fork build 124 default |
 |---|---|---|
-| Model | Big (legacy) | Small (SM56) |
-| State precision | int8 | int4 cards / int8 notes |
+| Model | Small: SM118 two-head, SM113 Instant | Small: SM118 two-head, SM113 Instant |
+| State precision | Low-rank (`compact_lowrank`) | Low-rank (`compact_lowrank`) |
 
-For desktop builds 107/108, choose **Small** and **int4 cards, int8 notes**
-under Settings → kuma3 on a Kuma 30 phone to match their default model and
-precision. Desktop Deck Options → RWKV → Advanced → **Use Smaller Model**
-selects SM56 when on and the legacy model when off; choose **Big** on the phone
-to match the legacy model. Desktop's newer source switches the small model to
-SM72, which Kuma 30 cannot match; [app](https://github.com/Pedrubik2000/kuma3-anki-app/pull/3)
-and [core](https://github.com/Pedrubik2000/kuma3-anki-core/pull/8) changes
-propose updating it. Desktop state precision is a hidden profile
-setting, and an existing profile can retain a non-default value. Older desktop
-models SM40, SM36 and SM55 and desktop's all-int4 state precision have no exact
+With both defaults on the same collection of 10,923 cards, the phone and the desktop
+gave each card the same predicted recall to within 0.014, and 99.7% of the cards got
+the same due decision. Desktop state precision is a hidden profile setting, and an
+existing profile can keep an older value. Desktop's all-int4 state precision has no
 phone setting.
 
 Changing either phone setting rebuilds its RWKV state from review history.

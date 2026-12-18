@@ -125,7 +125,7 @@
             android:title="@string/kuma3_pref_rwkv_precision"
             android:entries="@array/kuma3_rwkv_precision_labels"
             android:entryValues="@array/kuma3_rwkv_precision_values"
-            android:defaultValue="int8"
+            android:defaultValue="compact_lowrank"
             android:summary="@string/kuma3_pref_rwkv_precision_summary" />
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/kuma3_pref_reviewer">

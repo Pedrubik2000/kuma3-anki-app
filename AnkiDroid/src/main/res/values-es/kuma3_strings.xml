@@ -116,8 +116,6 @@
     <string name="kuma3_pref_rwkv_model_summary">%s. Los tamaños de modelo del fork de escritorio, también en Opciones del mazo > RWKV > Avanzado. Esta elección es local. Al cambiarla se reconstruye el estado de RWKV a partir del historial de repasos</string>
     <string name="kuma3_pref_rwkv_single_model">Usar un solo modelo para RWKV</string>
     <string name="kuma3_pref_rwkv_single_model_summary">Cuando tus ajustes usan RWKV-Instant y RWKV-Curve, cada uno usa normalmente su propio modelo del tamaño elegido. Activado: el modelo Curve del tamaño para ambos, menos memoria, predicciones Instant un poco menos precisas</string>
-    <string name="kuma3_pref_rwkv_precision">Precisión del estado de RWKV</string>
-    <string name="kuma3_pref_rwkv_precision_summary">%s. Esta elección es local; el fork de escritorio usa int4 en tarjetas / int8 en notas por defecto. int8 usa cerca de un tercio de la memoria de f32 con la misma precisión; int4 en tarjetas / int8 en notas usa una cuarta parte menos que int8 y es un poco menos preciso. Un cambio reconstruye el estado de RWKV a partir del historial de repasos</string>
     <string name="kuma3_about_rwkv_models">Modelos RWKV</string>
     <string name="kuma3_about_rwkv_size">%1$s: %2$s de dos cabezas, %3$s solo Instant</string>
     <string name="kuma3_about_rwkv_size_in_use">%1$s (en uso): %2$s de dos cabezas, %3$s solo Instant</string>
@@ -125,11 +123,6 @@
         <item>Grande (más preciso, más memoria)</item>
         <item>Pequeño (predeterminado)</item>
         <item>Diminuto (menos memoria)</item>
-    </string-array>
-    <string-array name="kuma3_rwkv_precision_labels">
-        <item>int8 (predeterminado)</item>
-        <item>f32 (precisión completa)</item>
-        <item>int4 en tarjetas, int8 en notas (menos memoria)</item>
     </string-array>
     <string name="kuma3_pref_reviewer">Repaso</string>
     <string name="kuma3_pref_answer_fade">Botones de respuesta graduales</string>
