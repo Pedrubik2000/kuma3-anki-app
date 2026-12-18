@@ -76,8 +76,9 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
             }
 
         val context = requireContext()
+        val kuma3Info = binding.kuma3Info
         viewLifecycleOwner.lifecycleScope.launch {
-            binding.kuma3Info.text = com.ichi2.anki.kuma3.Kuma3DebugInfo.text(context)
+            kuma3Info.text = com.ichi2.anki.kuma3.Kuma3DebugInfo.text(context)
         }
 
         // Logo secret
