@@ -42,6 +42,7 @@ class AcraBuildConfigTest {
                 "ENABLE_LEAK_CANARY",
                 "FLAVOR",
                 "GIT_COMMIT_HASH",
+                "KUMA3_RELEASE",
                 "SHOW_DONATE_LINKS",
                 "VERSION_CODE",
                 "VERSION_NAME",
