@@ -5,6 +5,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import com.ichi2.anki.BuildConfig
+import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.R
 import com.ichi2.anki.RwkvOffline
@@ -40,6 +41,7 @@ object Kuma3DebugInfo {
     suspend fun text(context: Context): String = lines(context).joinToString("\n") { (label, value) -> "$label: $value" }
 
     private suspend fun state(context: Context): String {
+        if (!CollectionManager.isOpenUnsafe()) return context.getString(R.string.kuma3_debug_state_off)
         val status =
             try {
                 withCol { backend.rwkvOfflineInstantPassStep(restart = false, statusOnly = true) }
