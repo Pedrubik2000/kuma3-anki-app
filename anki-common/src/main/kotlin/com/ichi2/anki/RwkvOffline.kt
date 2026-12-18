@@ -188,10 +188,6 @@ object RwkvOffline {
     }
 
     fun historyChanged(context: Context) {
-        if (prepared && !gaveUp) refreshWhenReady(context, replayed = 0, announced = false)
-    }
-
-    fun watchIfIdle(context: Context) {
         if (prepared && !gaveUp && watcher?.isActive != true) refreshWhenReady(context, replayed = 0, announced = false)
     }
 

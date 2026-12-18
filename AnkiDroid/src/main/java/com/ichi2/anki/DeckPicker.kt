@@ -972,7 +972,7 @@ open class DeckPicker :
                 .rwkvWaiting(waiting.isNotEmpty())
             if (waiting.isNotEmpty()) {
                 if (atTop) deckPickerBinding.decks.scrollToPosition(0)
-                RwkvOffline.watchIfIdle(this)
+                RwkvOffline.historyChanged(this)
             }
         }
         viewModel.flowOfFocusedDeck.launchCollectionInLifecycleScope(::onFocusedDeckChanged)
