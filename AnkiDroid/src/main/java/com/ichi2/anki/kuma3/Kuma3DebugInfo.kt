@@ -8,6 +8,7 @@ import com.ichi2.anki.BuildConfig
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.R
 import com.ichi2.anki.RwkvOffline
+import kotlinx.coroutines.CancellationException
 import java.util.Locale
 
 object Kuma3DebugInfo {
@@ -40,8 +41,13 @@ object Kuma3DebugInfo {
 
     private suspend fun state(context: Context): String {
         val status =
-            runCatching { withCol { backend.rwkvOfflineInstantPassStep(restart = false, statusOnly = true) } }
-                .getOrElse { return context.getString(R.string.kuma3_debug_state_error, it.message ?: "") }
+            try {
+                withCol { backend.rwkvOfflineInstantPassStep(restart = false, statusOnly = true) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                return context.getString(R.string.kuma3_debug_state_error, e.message ?: "")
+            }
         return when {
             status.available -> context.getString(R.string.kuma3_debug_state_ready, String.format(Locale.getDefault(), "%,d", status.reviewsAbsorbed))
             status.buildError.isNotEmpty() -> context.getString(R.string.kuma3_debug_state_error, status.buildError)

@@ -12,6 +12,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.ichi2.anki.AnkiDroidApp
 import com.ichi2.anki.BuildConfig
 import com.ichi2.anki.CollectionManager.TR
@@ -34,6 +35,7 @@ import com.ichi2.utils.copyToClipboard
 import com.ichi2.utils.show
 import dev.androidbroadcast.vbpd.viewBinding
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -73,8 +75,9 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
                 )
             }
 
-        launchCatchingTask {
-            binding.kuma3Info.text = com.ichi2.anki.kuma3.Kuma3DebugInfo.text(requireContext())
+        val context = requireContext()
+        viewLifecycleOwner.lifecycleScope.launch {
+            binding.kuma3Info.text = com.ichi2.anki.kuma3.Kuma3DebugInfo.text(context)
         }
 
         // Logo secret
