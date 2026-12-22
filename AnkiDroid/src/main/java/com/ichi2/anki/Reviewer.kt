@@ -233,6 +233,13 @@ open class Reviewer :
     @VisibleForTesting
     protected open lateinit var processor: BindingMap<ReviewerBinding, ViewerCommand>
 
+    private val privacyCoverPicker =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri != null && com.ichi2.anki.kuma3.privacy.ImagePrivacy.saveCover(this, uri)) {
+                webView?.evaluateJavascript(com.ichi2.anki.kuma3.privacy.ImagePrivacy.modeScript(this), null)
+            }
+        }
+
     private val addNoteLauncher =
         registerForActivityResult(
             ActivityResultContracts.StartActivityForResult(),
@@ -1385,6 +1392,9 @@ open class Reviewer :
         increaseHorizontalPaddingOfOverflowMenuIcons(menu)
         tintOverflowMenuIcons(menu, skipIf = { isFlagItem(it) })
 
+        com.ichi2.anki.kuma3.privacy.ImagePrivacy.addMenuItem(this, menu, onPickCover = { privacyCoverPicker.launch("image/*") }) {
+            webView?.evaluateJavascript(com.ichi2.anki.kuma3.privacy.ImagePrivacy.modeScript(this), null)
+        }
         return super.onCreateOptionsMenu(menu)
     }
 
