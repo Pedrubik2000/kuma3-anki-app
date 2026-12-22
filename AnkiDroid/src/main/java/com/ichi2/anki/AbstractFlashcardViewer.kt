@@ -1594,9 +1594,18 @@ abstract class AbstractFlashcardViewer :
 
     private fun loadContentIntoCard(
         card: WebView?,
-        content: String,
+        rawContent: String,
     ) {
         if (card != null) {
+            val content =
+                if (this is Reviewer) {
+                    com.ichi2.anki.kuma3.privacy.ImagePrivacy.decorate(
+                        rawContent,
+                        this,
+                    )
+                } else {
+                    rawContent
+                }
             card.settings.mediaPlaybackRequiresUserGesture = cardMediaPlayer.config?.autoplay != true
             val bodyAt = content.indexOf(BODY_OPEN)
             val classEnd = if (bodyAt < 0) -1 else content.indexOf('"', bodyAt + BODY_OPEN.length)
@@ -1617,7 +1626,7 @@ abstract class AbstractFlashcardViewer :
                     } else {
                         Timber.w("card swap failed (%s): full load", result)
                         loadedHead = null
-                        loadContentIntoCard(card, content)
+                        loadContentIntoCard(card, rawContent)
                     }
                 }
                 return
