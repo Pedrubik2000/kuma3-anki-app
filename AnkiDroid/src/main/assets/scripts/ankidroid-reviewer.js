@@ -170,6 +170,8 @@ globalThis.ankidroid.onTypeAnswerKeyDown = function (event) {
         while (node && node !== document) {
             if (
                 node.nodeName === "A" ||
+                (node.nodeName === "IMG" &&
+                    ["blur", "hide"].includes(document.documentElement.dataset.kuma3Privacy)) ||
                 node.onclick ||
                 node.nodeName === "BUTTON" ||
                 node.nodeName === "VIDEO" ||

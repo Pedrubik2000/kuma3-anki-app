@@ -14,7 +14,6 @@ import com.ichi2.anki.common.utils.android.showThemedToast
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
-/** Local reviewer-only presentation preference; never changes card data. */
 object ImagePrivacy {
     private const val PREFS = "kuma3_image_privacy"
     private const val KEY = "mode"
@@ -31,13 +30,17 @@ object ImagePrivacy {
         return Mode.entries.firstOrNull { it.name == name } ?: Mode.OFF
     }
 
+    fun isActive(context: Context): Boolean = mode(context) != Mode.OFF
+
     private fun cover(context: Context): String =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(COVER, "") ?: ""
 
-    fun modeScript(context: Context): String =
-        "window.kuma3PrivacySetMode && window.kuma3PrivacySetMode('${mode(context).name.lowercase()}', ${JSONObject.quote(cover(context))});"
+    fun modeScript(context: Context): String {
+        val current = mode(context)
+        val image = if (current == Mode.HIDE) cover(context) else ""
+        return "window.kuma3PrivacySetMode && window.kuma3PrivacySetMode('${current.name.lowercase()}', ${JSONObject.quote(image)});"
+    }
 
-    /** Downsample before decoding to keep imported pictures small. */
     fun saveCover(context: Context, uri: Uri): Boolean =
         try {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -93,7 +96,11 @@ object ImagePrivacy {
                         .setTitle(R.string.kuma3_privacy_cover_options)
                         .setItems(arrayOf(context.getString(R.string.kuma3_privacy_choose_cover), context.getString(R.string.kuma3_privacy_black_cover))) { _, choice ->
                             if (choice == 0) {
-                                onPickCover()
+                                AlertDialog.Builder(context)
+                                    .setMessage(R.string.kuma3_privacy_warning)
+                                    .setPositiveButton(R.string.kuma3_privacy_choose_cover) { _, _ -> onPickCover() }
+                                    .setNegativeButton(android.R.string.cancel, null)
+                                    .show()
                             } else {
                                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(COVER).apply()
                                 onChanged()
@@ -107,7 +114,6 @@ object ImagePrivacy {
         }
     }
 
-    /** Install before the body is parsed; the same stylesheet survives Kuma3's fast body swaps. */
     fun decorate(html: String, context: Context): String {
         if (!html.contains("</head>", ignoreCase = true)) return html
         val index = html.indexOf("</head>", ignoreCase = true)
@@ -138,6 +144,7 @@ object ImagePrivacy {
         (function() {
           'use strict';
           var root = document.documentElement;
+          if (document.currentScript) document.currentScript.remove();
           if (window.kuma3PrivacySetMode) return;
           window.kuma3PrivacySetMode = function(mode, cover) {
             root.setAttribute('data-kuma3-privacy', mode);
@@ -152,7 +159,7 @@ object ImagePrivacy {
               img.removeAttribute('data-kuma3-revealed');
             });
           };
-          window.kuma3PrivacySetMode('${mode(context).name.lowercase()}', ${JSONObject.quote(cover(context))});
+          ${modeScript(context)}
           document.addEventListener('click', function(event) {
             var target = event.target;
             if (!(target instanceof Element)) return;

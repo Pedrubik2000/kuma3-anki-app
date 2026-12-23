@@ -447,11 +447,11 @@ class ReviewerFragment :
 
     private fun setupMenu() {
         binding.reviewerMenuView.apply {
-            setup(lifecycle, viewModel)
-            setOnMenuItemClickListener(this@ReviewerFragment)
             addImagePrivacy(onPickCover = { privacyCoverPicker.launch("image/*") }) {
                 webViewLayout.evaluateJavascript(com.ichi2.anki.kuma3.privacy.ImagePrivacy.modeScript(requireContext()))
             }
+            setup(lifecycle, viewModel)
+            setOnMenuItemClickListener(this@ReviewerFragment)
         }
     }
 

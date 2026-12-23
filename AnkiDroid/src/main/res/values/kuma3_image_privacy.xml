@@ -7,6 +7,7 @@
     <string name="kuma3_privacy_hide">Hide (tap image to reveal)</string>
     <string name="kuma3_privacy_cover_options">Cover options</string>
     <string name="kuma3_privacy_choose_cover">Choose cover image</string>
+    <string name="kuma3_privacy_warning">In Hide mode, scripts on cards can read and save your cover image. Choose a picture you are comfortable sharing.</string>
     <string name="kuma3_privacy_black_cover">Use black cover</string>
     <string name="kuma3_privacy_cover_error">Could not load cover image</string>
 </resources>

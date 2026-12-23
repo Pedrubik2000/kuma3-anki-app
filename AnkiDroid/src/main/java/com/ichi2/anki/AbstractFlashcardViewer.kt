@@ -2343,6 +2343,12 @@ abstract class AbstractFlashcardViewer :
                         Timber.w(e, "Cannot obtain HitTest result")
                         return@setOnTouchListener true
                     }
+                if (result.type == HitTestResult.IMAGE_TYPE &&
+                    this@AbstractFlashcardViewer is Reviewer &&
+                    com.ichi2.anki.kuma3.privacy.ImagePrivacy.isActive(cardWebView.context)
+                ) {
+                    return@setOnTouchListener true
+                }
                 if (isLinkClick(result)) {
                     Timber.v("Detected link click - ignoring gesture dispatch")
                     return@setOnTouchListener true
