@@ -1,0 +1,169 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package com.ichi2.anki.kuma3.privacy
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.util.Base64
+import android.view.Menu
+import android.view.MenuItem
+import androidx.appcompat.app.AlertDialog
+import com.ichi2.anki.R
+import com.ichi2.anki.common.utils.android.showThemedToast
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+
+/** Local reviewer-only presentation preference; never changes card data. */
+object ImagePrivacy {
+    private const val PREFS = "kuma3_image_privacy"
+    private const val KEY = "mode"
+    private const val COVER = "cover"
+
+    enum class Mode(val label: Int) {
+        OFF(R.string.full_screen_off),
+        BLUR(R.string.kuma3_privacy_blur),
+        HIDE(R.string.kuma3_privacy_hide),
+    }
+
+    fun mode(context: Context): Mode {
+        val name = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
+        return Mode.entries.firstOrNull { it.name == name } ?: Mode.OFF
+    }
+
+    private fun cover(context: Context): String =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(COVER, "") ?: ""
+
+    fun modeScript(context: Context): String =
+        "window.kuma3PrivacySetMode && window.kuma3PrivacySetMode('${mode(context).name.lowercase()}', ${JSONObject.quote(cover(context))});"
+
+    /** Downsample before decoding to keep imported pictures small. */
+    fun saveCover(context: Context, uri: Uri): Boolean =
+        try {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+            require(bounds.outWidth > 0 && bounds.outHeight > 0)
+            var sample = 1
+            while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 768) sample *= 2
+            val options = BitmapFactory.Options().apply { inSampleSize = sample }
+            val bitmap = context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+                ?: error("Unable to decode cover")
+            val output = ByteArrayOutputStream()
+            try {
+                check(bitmap.compress(Bitmap.CompressFormat.JPEG, 82, output))
+            } finally {
+                bitmap.recycle()
+            }
+            val data = "data:image/jpeg;base64," + Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP)
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(COVER, data).apply()
+            true
+        } catch (_: Exception) {
+            showThemedToast(context, R.string.kuma3_privacy_cover_error, true)
+            false
+        }
+
+    fun addMenuItem(context: Context, menu: Menu, alwaysShow: Boolean = false, onPickCover: () -> Unit, onChanged: () -> Unit) {
+        val item = menu.add(
+            Menu.NONE,
+            R.id.action_kuma3_image_privacy,
+            Menu.NONE,
+            context.getString(R.string.kuma3_privacy_title),
+        )
+        item.setIcon(R.drawable.ic_kuma3_image_privacy)
+        item.setShowAsAction(if (alwaysShow) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_IF_ROOM)
+        fun refresh() {
+            val current = mode(context)
+            item.title = context.getString(R.string.kuma3_privacy_status, context.getString(current.label))
+            item.icon?.mutate()?.alpha = if (current == Mode.OFF) 145 else 255
+        }
+        refresh()
+        item.setOnMenuItemClickListener {
+            val options = Mode.entries
+            AlertDialog.Builder(context)
+                .setTitle(R.string.kuma3_privacy_title)
+                .setSingleChoiceItems(options.map { context.getString(it.label) }.toTypedArray(), options.indexOf(mode(context))) { dialog, index ->
+                    val selected = options[index]
+                    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, selected.name).apply()
+                    onChanged()
+                    refresh()
+                    dialog.dismiss()
+                }
+                .setNeutralButton(R.string.kuma3_privacy_cover_options) { _, _ ->
+                    AlertDialog.Builder(context)
+                        .setTitle(R.string.kuma3_privacy_cover_options)
+                        .setItems(arrayOf(context.getString(R.string.kuma3_privacy_choose_cover), context.getString(R.string.kuma3_privacy_black_cover))) { _, choice ->
+                            if (choice == 0) {
+                                onPickCover()
+                            } else {
+                                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(COVER).apply()
+                                onChanged()
+                            }
+                        }
+                        .show()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+            true
+        }
+    }
+
+    /** Install before the body is parsed; the same stylesheet survives Kuma3's fast body swaps. */
+    fun decorate(html: String, context: Context): String {
+        if (!html.contains("</head>", ignoreCase = true)) return html
+        val index = html.indexOf("</head>", ignoreCase = true)
+        return html.substring(0, index) + head(context) + html.substring(index)
+    }
+
+    private fun head(context: Context): String = """
+        <style id="kuma3-image-privacy">
+          html[data-kuma3-privacy="blur"] img:not([data-kuma3-revealed]) {
+            filter: blur(28px) !important;
+            cursor: pointer !important;
+          }
+          html[data-kuma3-privacy="hide"] img:not([data-kuma3-revealed]) {
+            filter: brightness(0) !important;
+            box-shadow: inset 0 0 0 9999px #000 !important;
+            background-color: #222 !important;
+            cursor: pointer !important;
+          }
+          html[data-kuma3-privacy="hide"][data-kuma3-cover] img:not([data-kuma3-revealed]) {
+            content: var(--kuma3-cover) !important;
+            object-fit: contain !important;
+            filter: none !important;
+            box-shadow: none !important;
+            background-color: #000 !important;
+          }
+        </style>
+        <script>
+        (function() {
+          'use strict';
+          var root = document.documentElement;
+          if (window.kuma3PrivacySetMode) return;
+          window.kuma3PrivacySetMode = function(mode, cover) {
+            root.setAttribute('data-kuma3-privacy', mode);
+            if (cover) {
+              root.style.setProperty('--kuma3-cover', 'url("' + cover + '")');
+              root.setAttribute('data-kuma3-cover', '');
+            } else {
+              root.style.removeProperty('--kuma3-cover');
+              root.removeAttribute('data-kuma3-cover');
+            }
+            document.querySelectorAll('[data-kuma3-revealed]').forEach(function(img) {
+              img.removeAttribute('data-kuma3-revealed');
+            });
+          };
+          window.kuma3PrivacySetMode('${mode(context).name.lowercase()}', ${JSONObject.quote(cover(context))});
+          document.addEventListener('click', function(event) {
+            var target = event.target;
+            if (!(target instanceof Element)) return;
+            var img = target.closest('img');
+            if (!img || root.getAttribute('data-kuma3-privacy') === 'off'
+                || img.hasAttribute('data-kuma3-revealed')) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            img.setAttribute('data-kuma3-revealed', '');
+          }, true);
+        })();
+        </script>
+        """.trimIndent()
+}
