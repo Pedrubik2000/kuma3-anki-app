@@ -6,11 +6,11 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
-import android.widget.Toast
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
 import com.ichi2.anki.R
+import com.ichi2.anki.common.utils.android.showThemedToast
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
@@ -21,7 +21,7 @@ object ImagePrivacy {
     private const val COVER = "cover"
 
     enum class Mode(val label: Int) {
-        OFF(R.string.kuma3_privacy_off),
+        OFF(R.string.full_screen_off),
         BLUR(R.string.kuma3_privacy_blur),
         HIDE(R.string.kuma3_privacy_hide),
     }
@@ -58,7 +58,7 @@ object ImagePrivacy {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(COVER, data).apply()
             true
         } catch (_: Exception) {
-            Toast.makeText(context, R.string.kuma3_privacy_cover_error, Toast.LENGTH_SHORT).show()
+            showThemedToast(context, R.string.kuma3_privacy_cover_error, true)
             false
         }
 

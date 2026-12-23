@@ -3,7 +3,6 @@
     <item type="id" name="action_kuma3_image_privacy"/>
     <string name="kuma3_privacy_title">Image privacy</string>
     <string name="kuma3_privacy_status">Image privacy: %1$s</string>
-    <string name="kuma3_privacy_off">Off</string>
     <string name="kuma3_privacy_blur">Blur (tap image to reveal)</string>
     <string name="kuma3_privacy_hide">Hide (tap image to reveal)</string>
     <string name="kuma3_privacy_cover_options">Cover options</string>
