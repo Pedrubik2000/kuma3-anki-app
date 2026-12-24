@@ -253,6 +253,15 @@ class ReviewerTest : RobolectricTest() {
     }
 
     @Test
+    fun imagePrivacyIsPinnedWithAnIcon() {
+        val reviewer = startReviewer(ReviewerForMenuItems::class.java)
+        val eye = reviewer.menu!!.findItem(R.id.action_kuma3_image_privacy) as androidx.appcompat.view.menu.MenuItemImpl
+        assertTrue(eye.isVisible)
+        assertTrue(eye.requiresActionButton())
+        assertTrue(eye.icon != null)
+    }
+
+    @Test
     @Flaky(os = OS.WINDOWS, "Issue 14308")
     fun nothingAppearsInAppBarIfAllAppBarButtonsAreDisabled() {
         disableAllReviewerAppBarButtons()

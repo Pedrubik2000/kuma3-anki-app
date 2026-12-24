@@ -52,7 +52,7 @@ class ReviewerMenuView : LinearLayout {
 
     fun addImagePrivacy(onPickCover: () -> Unit, onChanged: () -> Unit) {
         if (isEmpty()) return
-        com.ichi2.anki.kuma3.privacy.ImagePrivacy.addMenuItem(context, frontMenu, alwaysShow = true, onPickCover = onPickCover, onChanged = onChanged)
+        com.ichi2.anki.kuma3.privacy.ImagePrivacy.addMenuItem(context, frontMenu, onPickCover, onChanged)
     }
 
     fun clear() {

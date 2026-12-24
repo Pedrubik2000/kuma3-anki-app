@@ -2,9 +2,11 @@
 <resources>
     <string name="kuma3_privacy_title">Privacidad de las imágenes</string>
     <string name="kuma3_privacy_status">Privacidad de las imágenes: %1$s</string>
-    <string name="kuma3_privacy_blur">Desenfocar (toca la imagen para verla)</string>
-    <string name="kuma3_privacy_hide">Ocultar (toca la imagen para verla)</string>
-    <string name="kuma3_privacy_cover_options">Opciones de cubierta</string>
+    <string name="kuma3_privacy_blur">Desenfocar imágenes</string>
+    <string name="kuma3_privacy_hide">Ocultar imágenes</string>
+    <string name="kuma3_privacy_reveal">Toca una imagen desenfocada u oculta para verla.</string>
+    <string name="kuma3_privacy_pick">Elegir imagen</string>
+    <string name="kuma3_privacy_cover_options">Cubierta</string>
     <string name="kuma3_privacy_choose_cover">Elegir imagen de cubierta</string>
     <string name="kuma3_privacy_warning">En el modo Ocultar, los scripts de las tarjetas pueden leer y guardar la imagen de cubierta. Elige una imagen que puedas compartir.</string>
     <string name="kuma3_privacy_black_cover">Usar cubierta negra</string>

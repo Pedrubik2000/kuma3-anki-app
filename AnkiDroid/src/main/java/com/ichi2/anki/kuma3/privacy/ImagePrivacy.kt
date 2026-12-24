@@ -8,6 +8,7 @@ import android.net.Uri
 import android.util.Base64
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import com.ichi2.anki.R
 import com.ichi2.anki.common.utils.android.showThemedToast
@@ -65,7 +66,13 @@ object ImagePrivacy {
             false
         }
 
-    fun addMenuItem(context: Context, menu: Menu, alwaysShow: Boolean = false, onPickCover: () -> Unit, onChanged: () -> Unit) {
+    private fun dialog(context: Context, title: Int) =
+        AlertDialog.Builder(context)
+            .setIcon(R.drawable.ic_kuma3_image_privacy)
+            .setTitle(title)
+            .setNegativeButton(android.R.string.cancel, null)
+
+    fun addMenuItem(context: Context, menu: Menu, onPickCover: () -> Unit, onChanged: () -> Unit) {
         val item = menu.add(
             Menu.NONE,
             R.id.action_kuma3_image_privacy,
@@ -73,7 +80,7 @@ object ImagePrivacy {
             context.getString(R.string.kuma3_privacy_title),
         )
         item.setIcon(R.drawable.ic_kuma3_image_privacy)
-        item.setShowAsAction(if (alwaysShow) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_IF_ROOM)
+        item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         fun refresh() {
             val current = mode(context)
             item.title = context.getString(R.string.kuma3_privacy_status, context.getString(current.label))
@@ -82,8 +89,14 @@ object ImagePrivacy {
         refresh()
         item.setOnMenuItemClickListener {
             val options = Mode.entries
-            AlertDialog.Builder(context)
-                .setTitle(R.string.kuma3_privacy_title)
+            val picker = dialog(context, R.string.kuma3_privacy_title)
+            val hint = TextView(picker.context).apply {
+                val inset = (24 * resources.displayMetrics.density).toInt()
+                setPaddingRelative(inset, inset / 3, inset, inset / 3)
+                setText(R.string.kuma3_privacy_reveal)
+            }
+            picker
+                .setView(hint)
                 .setSingleChoiceItems(options.map { context.getString(it.label) }.toTypedArray(), options.indexOf(mode(context))) { dialog, index ->
                     val selected = options[index]
                     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, selected.name).apply()
@@ -92,14 +105,12 @@ object ImagePrivacy {
                     dialog.dismiss()
                 }
                 .setNeutralButton(R.string.kuma3_privacy_cover_options) { _, _ ->
-                    AlertDialog.Builder(context)
-                        .setTitle(R.string.kuma3_privacy_cover_options)
+                    dialog(context, R.string.kuma3_privacy_cover_options)
                         .setItems(arrayOf(context.getString(R.string.kuma3_privacy_choose_cover), context.getString(R.string.kuma3_privacy_black_cover))) { _, choice ->
                             if (choice == 0) {
-                                AlertDialog.Builder(context)
+                                dialog(context, R.string.kuma3_privacy_choose_cover)
                                     .setMessage(R.string.kuma3_privacy_warning)
-                                    .setPositiveButton(R.string.kuma3_privacy_choose_cover) { _, _ -> onPickCover() }
-                                    .setNegativeButton(android.R.string.cancel, null)
+                                    .setPositiveButton(R.string.kuma3_privacy_pick) { _, _ -> onPickCover() }
                                     .show()
                             } else {
                                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(COVER).apply()
@@ -108,7 +119,6 @@ object ImagePrivacy {
                         }
                         .show()
                 }
-                .setNegativeButton(android.R.string.cancel, null)
                 .show()
             true
         }
