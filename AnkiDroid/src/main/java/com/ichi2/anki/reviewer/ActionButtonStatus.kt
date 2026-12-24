@@ -71,6 +71,8 @@ class ActionButtonStatus {
                 .toInt()
     }
 
+    fun allButtonsDisabled(): Boolean = customButtons.isNotEmpty() && customButtons.values.all { it == MENU_DISABLED }
+
     fun setCustomButtons(menu: Menu) {
         for ((itemId, value) in customButtons) {
             if (value != MENU_DISABLED) {
