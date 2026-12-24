@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'Pedrubik2000/kuma3-anki-app'
+    if: github.repository == 'Pedrubik2000/kuma3-anki-app' && github.ref == 'refs/heads/trial/eye-tablet' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04  # pinned: ubuntu-latest moves to Ubuntu 26 from 2026-10-19; v22 built on 24.04
     timeout-minutes: 180
     outputs:
@@ -268,7 +268,7 @@ jobs:
           retention-days: 30
 
       - name: Core tests and app unit tests
-        if: env.SKIP != '1' && env.DEV == 'true' && inputs.tests
+        if: env.SKIP != '1' && inputs.tests
         timeout-minutes: 90
         env:
           ONLY: ${{ inputs.only }}
@@ -294,7 +294,7 @@ jobs:
 
   publish:
     needs: build
-    if: needs.build.outputs.skip != '1' && !startsWith(github.ref, 'refs/heads/dev/')
+    if: false
     runs-on: ubuntu-24.04  # pinned: ubuntu-latest moves to Ubuntu 26 from 2026-10-19; v22 built on 24.04
     timeout-minutes: 15
     permissions:
