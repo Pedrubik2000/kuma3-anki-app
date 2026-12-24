@@ -122,6 +122,10 @@ object ImagePrivacy {
 
     private fun head(context: Context): String = """
         <style id="kuma3-image-privacy">
+          html[data-kuma3-privacy="blur"] img,
+          html[data-kuma3-privacy="hide"] img {
+            transition: none !important;
+          }
           html[data-kuma3-privacy="blur"] img:not([data-kuma3-revealed]) {
             filter: blur(28px) !important;
             cursor: pointer !important;
@@ -146,6 +150,30 @@ object ImagePrivacy {
           var root = document.documentElement;
           if (document.currentScript) document.currentScript.remove();
           if (window.kuma3PrivacySetMode) return;
+          var selector = 'kiku-host-anki';
+          var rules = document.getElementById('kuma3-image-privacy').textContent
+            .replace(/html(\[data-kuma3-privacy[^ ]*) img/g, ':host-context(html$1) img');
+          function installKikuStyle() {
+            document.querySelectorAll(selector).forEach(function(host) {
+              var shadow = host.shadowRoot;
+              if (!shadow || shadow.getElementById('kuma3-image-privacy')) return;
+              var style = document.createElement('style');
+              style.id = 'kuma3-image-privacy';
+              style.textContent = rules;
+              shadow.appendChild(style);
+            });
+          }
+          if (window.customElements) {
+            customElements.whenDefined(selector).then(function() {
+              installKikuStyle();
+              new MutationObserver(installKikuStyle).observe(root, {childList: true, subtree: true});
+            });
+          }
+          function resetImages(scope) {
+            scope.querySelectorAll('[data-kuma3-revealed]').forEach(function(img) {
+              img.removeAttribute('data-kuma3-revealed');
+            });
+          }
           window.kuma3PrivacySetMode = function(mode, cover) {
             root.setAttribute('data-kuma3-privacy', mode);
             if (cover) {
@@ -155,13 +183,14 @@ object ImagePrivacy {
               root.style.removeProperty('--kuma3-cover');
               root.removeAttribute('data-kuma3-cover');
             }
-            document.querySelectorAll('[data-kuma3-revealed]').forEach(function(img) {
-              img.removeAttribute('data-kuma3-revealed');
+            resetImages(document);
+            document.querySelectorAll(selector).forEach(function(host) {
+              if (host.shadowRoot) resetImages(host.shadowRoot);
             });
           };
           ${modeScript(context)}
           document.addEventListener('click', function(event) {
-            var target = event.target;
+            var target = event.composedPath ? event.composedPath()[0] : event.target;
             if (!(target instanceof Element)) return;
             var img = target.closest('img');
             if (!img || root.getAttribute('data-kuma3-privacy') === 'off'
