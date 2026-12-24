@@ -167,11 +167,11 @@ globalThis.ankidroid.onTypeAnswerKeyDown = function (event) {
      */
     function isInteractable(event) {
         let node = event.target;
+        if (["blur", "hide"].includes(document.documentElement.dataset.kuma3Privacy) &&
+            (event.composedPath ? event.composedPath()[0] : node).nodeName === "IMG") return true;
         while (node && node !== document) {
             if (
                 node.nodeName === "A" ||
-                (node.nodeName === "IMG" &&
-                    ["blur", "hide"].includes(document.documentElement.dataset.kuma3Privacy)) ||
                 node.onclick ||
                 node.nodeName === "BUTTON" ||
                 node.nodeName === "VIDEO" ||
