@@ -23,6 +23,8 @@ import com.ichi2.anki.introduction.SetupCollectionFragment.CollectionSetupOption
 import com.ichi2.anki.introduction.SetupCollectionFragment.Companion.FRAGMENT_KEY
 import com.ichi2.anki.introduction.SetupCollectionFragment.Companion.RESULT_KEY
 import com.ichi2.anki.introduction.hasCollectionStoragePermissions
+import com.ichi2.anki.kuma3.SyncServer
+import com.ichi2.anki.kuma3.SyncServerFragment
 import com.ichi2.anki.utils.ext.setFragmentResultListener
 import timber.log.Timber
 
@@ -68,9 +70,14 @@ class IntroductionActivity :
                 BundleCompat.getParcelable(bundle, RESULT_KEY, CollectionSetupOption::class.java) ?: error("Missing introduction option!")
             when (option) {
                 CollectionSetupOption.DeckPickerWithNewCollection -> startDeckPicker()
-                CollectionSetupOption.SyncFromExistingAccount -> openLoginDialog()
+                CollectionSetupOption.SyncFromExistingAccount -> {
+                    SyncServer.useAnkiWeb()
+                    openLoginDialog()
+                }
+                CollectionSetupOption.SyncFromOwnServer -> SyncServerFragment.open(supportFragmentManager)
             }
         }
+        setFragmentResultListener(SyncServerFragment.REQUEST_KEY) { _, _ -> openLoginDialog() }
     }
 
     private fun openLoginDialog() {

@@ -15,6 +15,7 @@ import com.ichi2.anki.R
 import com.ichi2.anki.databinding.FragmentIntroductionBinding
 import com.ichi2.anki.introduction.SetupCollectionFragment.CollectionSetupOption.DeckPickerWithNewCollection
 import com.ichi2.anki.introduction.SetupCollectionFragment.CollectionSetupOption.SyncFromExistingAccount
+import com.ichi2.anki.introduction.SetupCollectionFragment.CollectionSetupOption.SyncFromOwnServer
 import com.ichi2.anki.utils.bottomCornerClearance
 import dev.androidbroadcast.vbpd.viewBinding
 import kotlinx.parcelize.Parcelize
@@ -43,6 +44,7 @@ class SetupCollectionFragment : Fragment(R.layout.fragment_introduction) {
 
         binding.getStarted.setOnClickListener { setResult(DeckPickerWithNewCollection) }
         binding.syncProfile.setOnClickListener { setResult(SyncFromExistingAccount) }
+        binding.syncOwnServer.setOnClickListener { setResult(SyncFromOwnServer) }
     }
 
     /** Applies edge-to-edge insets for the screen */
@@ -74,6 +76,9 @@ class SetupCollectionFragment : Fragment(R.layout.fragment_introduction) {
 
         /** Syncs an existing profile from AnkiWeb */
         SyncFromExistingAccount,
+
+        /** As [SyncFromExistingAccount], but from the user's own sync server: its address is asked for first */
+        SyncFromOwnServer,
     }
 
     companion object {
