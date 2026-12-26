@@ -78,8 +78,7 @@
         app:layout_constraintTop_toBottomOf="@id/subtitle"
         app:layout_constraintStart_toEndOf="@id/barrier"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        android:layout_marginBottom="20dp"
+        app:layout_constraintBottom_toTopOf="@+id/sync_own_server"
         android:layout_marginTop="10dp">
 
             <com.google.android.material.button.MaterialButton
@@ -103,6 +102,21 @@
             android:layout_marginEnd="20dp"/>
 
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+        android:id="@+id/sync_own_server"
+        style="?attr/materialButtonOutlinedStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintTop_toBottomOf="@id/btn_container"
+        app:layout_constraintStart_toEndOf="@id/barrier"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginBottom="20dp"
+        android:minWidth="200dp"
+        android:text="@string/kuma3_sync_server_button"
+        android:textColor="?android:attr/textColorPrimary"/>
 
         <com.ichi2.ui.FixedTextView
         android:id="@+id/subtitle"
@@ -158,7 +172,7 @@
         app:layout_constraintStart_toEndOf="@id/ankidroid_logo"
         app:layout_constraintEnd_toStartOf="@id/subtitle"
         android:layout_marginStart="50dp"
-        app:constraint_referenced_ids="study_less,title_divider,remember_more,subtitle,btn_container"
+        app:constraint_referenced_ids="study_less,title_divider,remember_more,subtitle,btn_container,sync_own_server"
         android:layout_height="wrap_content" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

@@ -99,10 +99,23 @@
             android:id="@+id/sync_profile"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="62dp"
+            android:layout_marginBottom="12dp"
             android:backgroundTint="@color/material_blue_500"
             android:minWidth="200dp"
             android:text="@string/intro_sync_from_ankiweb"
+            app:layout_constraintBottom_toTopOf="@+id/sync_own_server"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sync_own_server"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:minWidth="200dp"
+            android:text="@string/kuma3_sync_server_button"
+            android:textColor="?android:attr/textColorPrimary"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />

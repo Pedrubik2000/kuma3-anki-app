@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <item type="id" name="kuma3_sync_server"/>
+    <string name="kuma3_sync_server_button">Sync from my own server</string>
+    <string name="kuma3_sync_server_title">Your sync server</string>
+    <string name="kuma3_sync_server_text">Enter the address of your own Anki sync server. You log in there next, not to AnkiWeb.</string>
+    <string name="kuma3_sync_server_address">Server address</string>
+    <string name="kuma3_sync_server_example" translatable="false">https://anki.example.com</string>
+    <string name="kuma3_sync_server_helper">https:// is added if you leave it out</string>
+    <string name="kuma3_sync_server_later">You can change it or switch it off later in the sync settings, under “%1$s”.</string>
+    <string name="kuma3_sync_server_error_empty">Enter the address of your server</string>
+    <string name="kuma3_sync_server_error_scheme">The address has to start with https:// or http://</string>
+    <string name="kuma3_sync_server_error_address">This is not a web address. It should look like https://anki.example.com</string>
+    <string name="kuma3_sync_server_login">Server: %1$s</string>
+</resources>
