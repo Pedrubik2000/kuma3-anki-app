@@ -172,9 +172,9 @@ object Nature {
         if (stagnation != 0.0 && !reader.hasNewCards()) stagnation = 0.0
         val (overdue, counts) = reader.backlog(today, Events.REVIEW_HELL_USUAL_DAYS)
         val usual = Events.usualReviews(counts)
-        val hell = Events.reviewHell(overdue, usual)
+        val hell = if (reader.backlogKnown) Events.reviewHell(overdue, usual) else 0.0
         val dayOf = { k: String -> (st[k] as? Number)?.takeIf { it.toDouble() == Math.floor(it.toDouble()) }?.toInt() }
-        val cleared = Events.backlogCleared(overdue, today, dayOf("hell_day"), dayOf("backlog_cleared"))
+        val cleared = reader.backlogKnown && Events.backlogCleared(overdue, today, dayOf("hell_day"), dayOf("backlog_cleared"))
         var changed = false
         for ((k, on) in listOf("hell_day" to (hell > 0), "backlog_cleared" to cleared)) {
             if (on && st[k] != today) {

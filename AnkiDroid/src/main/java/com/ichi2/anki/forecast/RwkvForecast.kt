@@ -28,6 +28,8 @@ import com.ichi2.anki.kuma3.Kuma3Cache
 import com.ichi2.anki.kuma3.Kuma3Settings
 import com.ichi2.anki.kuma3.quietly
 import com.ichi2.anki.utils.ext.launchCollectionInLifecycleScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 object RwkvForecast {
     private val OFFSETS = listOf(0L, 3600L, 3 * 3600L, -1L)
@@ -60,7 +62,7 @@ object RwkvForecast {
             viewModel.flowOfDecksReloaded.launchCollectionInLifecycleScope {
                 forecast =
                     quietly("RWKV forecast") {
-                        if (Kuma3Settings.rwkvForecast) Kuma3Cache.get("forecast", 60_000) { load() } else null
+                        if (Kuma3Settings.rwkvForecast) latest() else null
                     }
                 show(deckPicker, viewModel.flowOfStudiedTodayStats.value)
             }
@@ -68,6 +70,17 @@ object RwkvForecast {
     }
 
     private const val MAX_REVIEW_CARDS = 3000
+
+    private val gate = Mutex()
+
+    private var unscored = true
+
+    /** The text and the forest both ask on a reload: one computes it, the other waits for the result. */
+    suspend fun latest(): RwkvOfflineForecastResponse? =
+        gate.withLock {
+            val maxAgeMs = if (unscored) 0L else 60_000L
+            Kuma3Cache.get("forecast", maxAgeMs) { load() }.also { unscored = it == null }
+        }
 
     private suspend fun load(): RwkvOfflineForecastResponse? =
         withCol {

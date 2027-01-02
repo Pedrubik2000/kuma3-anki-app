@@ -87,7 +87,11 @@ class ForestFooter(
                     natureCustom = Kuma3Settings.forestNatureCustom,
                     language = if (Locale.getDefault().language == "es") "es" else "en",
                 )
-            val json = Kuma3Cache.get("forest:$config:${ForestPayload.settled()}") { ForestPayload.build(config) }
+            val instant = ForestPayload.instantReviews()
+            val json =
+                Kuma3Cache.get("forest:$config:${ForestPayload.settled()}", also = instant?.let { it.due?.size?.toLong() ?: -1L }) {
+                    ForestPayload.build(config, instant = instant)
+                }
             show(json.takeIf { it.length > 2 })
         } ?: show(null)
     }

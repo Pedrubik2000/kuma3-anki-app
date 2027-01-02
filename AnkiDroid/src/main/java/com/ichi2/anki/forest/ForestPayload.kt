@@ -6,13 +6,17 @@ package com.ichi2.anki.forest
 import android.database.Cursor
 import com.ichi2.anki.AnkiDroidApp
 import com.ichi2.anki.CollectionManager.withCol
+import com.ichi2.anki.forecast.RwkvForecast
 import com.ichi2.anki.forest.data.ForestDb
 import com.ichi2.anki.forest.data.ForestRow
 import com.ichi2.anki.forest.data.ForestState
 import com.ichi2.anki.forest.data.I18n
+import com.ichi2.anki.forest.data.InstantReviews
 import com.ichi2.anki.forest.data.Payload
 import com.ichi2.anki.forest.data.RecapState
 import com.ichi2.anki.isLoggedIn
+import com.ichi2.anki.kuma3.RwkvWait
+import com.ichi2.anki.kuma3.quietly
 import com.ichi2.anki.libanki.Collection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -59,20 +63,35 @@ object ForestPayload {
         config: ForestConfig,
         locale: (String) -> String?,
         clock: Clock = Clock.systemDefaultZone(),
-    ): String = json(ColDb(col), col.sched.dayCutoff, col.sched.today, config, locale, clock)
+        instant: InstantReviews? = null,
+    ): String = json(ColDb(col), col.sched.dayCutoff, col.sched.today, config, locale, clock, instant = instant)
 
     suspend fun build(
         config: ForestConfig,
         locale: (String) -> String? = ::assetLocale,
         clock: Clock = Clock.systemDefaultZone(),
         cacheDir: File? = File(AnkiDroidApp.instance.noBackupFilesDir, "forest"),
+        instant: InstantReviews? = null,
     ): String =
         gate.withLock {
             withContext(Dispatchers.IO) {
                 val job = coroutineContext.job
                 val (id, day) = withCol { Pair(System.identityHashCode(this) to db.database.path, sched.dayCutoff to sched.today) }
-                json(WithColDb(id.first, id.second, job), day.first, day.second, config, locale, clock, cacheDir, settled())
+                json(WithColDb(id.first, id.second, job), day.first, day.second, config, locale, clock, cacheDir, settled(), instant)
             }
+        }
+
+    /** Null without RWKV-Instant decks, or when RWKV cannot score them: then the forest counts by date. */
+    suspend fun instantReviews(): InstantReviews? =
+        quietly("RWKV-Instant reviews for the forest") {
+            val decks = withCol { RwkvWait.ownInstantDecks(this) }
+            if (decks.isEmpty()) return@quietly null
+            val cards = quietly("RWKV scores for the forest") { RwkvForecast.latest() }?.cardsList
+            if (cards == null) {
+                val loading = withCol { RwkvWait.decks(this) }.isNotEmpty()
+                return@quietly if (loading) InstantReviews(decks, null) else null
+            }
+            InstantReviews(decks, cards.filter { !it.waiting && it.getRecall(0) < it.targetRetention }.associate { it.cardId to it.deckId })
         }
 
     private val gate = Mutex()
@@ -91,10 +110,11 @@ object ForestPayload {
         clock: Clock = Clock.systemDefaultZone(),
         cacheDir: File? = null,
         settled: Boolean = true,
+        instant: InstantReviews? = null,
     ): String {
         val now = LocalDateTime.now(clock)
         val words = I18n(config.language.ifEmpty { "en" }, locale)
-        val built = Payload.build(db, dayCutoff, today, now, clock.zone, config, words, cacheDir, settled)
+        val built = Payload.build(db, dayCutoff, today, now, clock.zone, config, words, cacheDir, settled, instant = instant)
         val year = (built["recap"] as? Map<*, *>)?.get("year")
         val titled = if (year == null) built else built + ("kumaRecapTitle" to words.t("recap.card_title", mapOf("year" to year)))
         return Payload.toJson(titled).toString()

@@ -166,6 +166,8 @@ object StudyLog {
 
     const val HOME_DUE = "case when c.odid != 0 and c.odue != 0 then c.odue else c.due end"
 
+    const val HOME_DECK = "coalesce(nullif(c.odid, 0), c.did)"
+
     const val HAS_DUE_DAY = "c.type != 0 and c.queue in (2, 3, 4)"
 
     const val TIMESTAMP = 1_000_000_000L
@@ -180,12 +182,11 @@ object StudyLog {
     ): Pair<String, String> {
         val out = excluded.joinToString(",")
         val cids = skip.joinToString(",")
-        val home = "coalesce(nullif(c.odid, 0), c.did)"
         val inDecks =
-            (if (out.isNotEmpty()) " and $home not in ($out)" else "") +
+            (if (out.isNotEmpty()) " and $HOME_DECK not in ($out)" else "") +
                 (if (cids.isNotEmpty()) " and c.id not in ($cids)" else "")
         val only =
-            (if (out.isNotEmpty()) " and cid not in (select id from cards c where $home in ($out))" else "") +
+            (if (out.isNotEmpty()) " and cid not in (select id from cards c where $HOME_DECK in ($out))" else "") +
                 (if (cids.isNotEmpty()) " and cid not in ($cids)" else "")
         return inDecks to only
     }
@@ -223,6 +224,7 @@ class StudyReader(
     private val suspended: Boolean,
     private val store: File? = null,
     private val keepEarlier: Boolean = false,
+    private val instant: InstantReviews? = null,
 ) {
     private val cutoff = days.cutoff
     private val cutoffMs = cutoff * 1000
@@ -681,12 +683,22 @@ class StudyReader(
         return out.toList()
     }
 
+    /** False while RWKV-Instant has no scores yet: then its decks are neither late nor cleared. */
+    val backlogKnown get() = instant == null || instant.due != null
+
     fun backlog(
         today: Int,
         back: Int,
     ): Pair<Int, List<Int>> {
-        val overdue =
-            db.scalar("select count() from cards c where ${StudyLog.HAS_DUE_DAY} and (${StudyLog.HOME_DUE}) < ?$inDecks", today)?.int() ?: 0
+        val byDate =
+            if (instant == null) "" else " and not (c.type = 2 and ${StudyLog.HOME_DECK} in (${instant.decks.joinToString(",")}))"
+        val late =
+            db
+                .scalar(
+                    "select count() from cards c where ${StudyLog.HAS_DUE_DAY} and (${StudyLog.HOME_DUE}) < ?$inDecks$byDate",
+                    today,
+                )?.int() ?: 0
+        val overdue = late + (instant?.count(excluded, skip) ?: 0)
         val counts =
             db
                 .all(
