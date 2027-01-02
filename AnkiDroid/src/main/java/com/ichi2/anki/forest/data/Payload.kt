@@ -53,6 +53,7 @@ object Payload {
         cacheDir: File? = null,
         settled: Boolean = true,
         yearLog: YearLogStore? = null,
+        instant: InstantReviews? = null,
     ): Map<String, Any?> {
         val days = AnkiDays(dayCutoff, zone)
         val ankiToday = days.date(0)
@@ -63,7 +64,7 @@ object Payload {
 
         val countsFrom = if (config.keepEarlierTrees && begin != null) days.ago(begin.toDouble()) else null
         val keep = countsFrom != null
-        val reader = StudyReader(db, days, excluded, skip, begin?.let { it * 1000 } ?: 0L, config.keepSuspended, cacheDir, keep)
+        val reader = StudyReader(db, days, excluded, skip, begin?.let { it * 1000 } ?: 0L, config.keepSuspended, cacheDir, keep, instant)
         val rows = reader.loadRows()
         val built = ForestData.buildForest(rows, days, today, nowTs, countsFrom)
         val planted = built.trees.map { it.date to it.n }

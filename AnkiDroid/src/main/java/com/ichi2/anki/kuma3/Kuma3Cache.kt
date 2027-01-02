@@ -8,7 +8,7 @@ import timber.log.Timber
 
 object Kuma3Cache {
     private class Entry(
-        val key: List<Long>,
+        val key: List<Long?>,
         val madeAt: Long,
         val value: Any?,
     )
@@ -21,9 +21,10 @@ object Kuma3Cache {
     suspend fun <T> get(
         name: String,
         maxAgeMs: Long = Long.MAX_VALUE,
+        also: Long? = null,
         load: suspend () -> T,
     ): T {
-        val key = fingerprint()
+        val key = fingerprint() + also
         val now = TimeManager.time.intTimeMS()
         synchronized(entries) { entries[name] }
             ?.takeIf { it.key == key && now - it.madeAt < maxAgeMs }

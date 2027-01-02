@@ -26,6 +26,22 @@ object RwkvWait {
         return instantDecks(col)
     }
 
+    /** The decks whose own preset uses RWKV-Instant, without their parents. */
+    fun ownInstantDecks(col: Collection): Set<Long> {
+        val instantByConfig = HashMap<Long, Boolean>()
+        return col.decks
+            .allNamesAndIds(skipEmptyDefault = false, includeFiltered = false)
+            .map { it.id }
+            .filterTo(HashSet()) { deck ->
+                val config = col.decks.get(deck, default = false)?.conf ?: return@filterTo false
+                instantByConfig.getOrPut(config) {
+                    col.backend
+                        .getDeckConfig(config)
+                        .config.rwkvReviewInstantOrderEnabled
+                }
+            }
+    }
+
     fun instantDecks(col: Collection): Set<Long> =
         try {
             val names = col.decks.allNamesAndIds(skipEmptyDefault = false, includeFiltered = false)
